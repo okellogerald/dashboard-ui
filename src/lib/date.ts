@@ -1,0 +1,108 @@
+import {
+  differenceInCalendarDays,
+  endOfMonth,
+  format,
+  parseISO,
+  startOfDay,
+  startOfMonth,
+  subDays,
+  subMonths,
+} from "date-fns";
+
+export type ResolvedDateRange = {
+  start: Date;
+  end: Date;
+};
+
+export function parseDateInput(value?: string | null) {
+  if (!value) {
+    return null;
+  }
+
+  const parsed = parseISO(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+
+  return startOfDay(parsed);
+}
+
+export function toDateInputValue(date: Date) {
+  return format(startOfDay(date), "yyyy-MM-dd");
+}
+
+export function formatDateLabel(date: Date | string) {
+  const resolved =
+    typeof date === "string" ? parseDateInput(date) : startOfDay(date);
+
+  return resolved ? format(resolved, "dd MMM yyyy") : "—";
+}
+
+export function formatDateTimeLabel(date: Date | string) {
+  const resolved =
+    typeof date === "string" ? new Date(date) : date;
+
+  return format(resolved, "dd MMM yyyy, HH:mm");
+}
+
+export function inclusiveDayCount(start: Date, end: Date) {
+  return differenceInCalendarDays(startOfDay(end), startOfDay(start)) + 1;
+}
+
+export function lastNDaysRange(days: number): ResolvedDateRange {
+  const end = startOfDay(new Date());
+  return {
+    start: subDays(end, days - 1),
+    end,
+  };
+}
+
+export function statementDefaultRange() {
+  return lastNDaysRange(30);
+}
+
+export function thisMonthRange(): ResolvedDateRange {
+  const today = startOfDay(new Date());
+  return {
+    start: startOfMonth(today),
+    end: today,
+  };
+}
+
+export function lastMonthRange(): ResolvedDateRange {
+  const previousMonth = subMonths(startOfDay(new Date()), 1);
+  return {
+    start: startOfMonth(previousMonth),
+    end: startOfDay(endOfMonth(previousMonth)),
+  };
+}
+
+export function resolveHistoryDateRange(
+  startDate?: string | null,
+  endDate?: string | null,
+): ResolvedDateRange {
+  const start = parseDateInput(startDate);
+  const end = parseDateInput(endDate);
+
+  if (!start && !end) {
+    return lastNDaysRange(7);
+  }
+
+  if (start && end) {
+    return { start, end };
+  }
+
+  if (start) {
+    return { start, end: startOfDay(new Date()) };
+  }
+
+  if (end) {
+    return { start: end, end };
+  }
+
+  return lastNDaysRange(7);
+}
+
+export function rangeLabel(range: ResolvedDateRange) {
+  return `${formatDateLabel(range.start)} - ${formatDateLabel(range.end)}`;
+}

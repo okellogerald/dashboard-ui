@@ -78,7 +78,6 @@ export function AppSidebar({
         >
           <div className="space-y-9">
             <div className="space-y-2">
-              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>Accounts</p>
               <Link
                 className={cn(activeNavClasses, collapsed && "justify-center px-0")}
                 href="/wallets"

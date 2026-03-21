@@ -99,7 +99,7 @@ export function AppSidebar({
                 >
                   <Users className="size-4" />
                   <span className={cn(collapsed && "lg:hidden")}>Team</span>
-                  <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="outline">
+                  <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="secondary">
                     Soon
                   </Badge>
                 </div>
@@ -110,7 +110,7 @@ export function AppSidebar({
                 >
                   <Landmark className="size-4" />
                   <span className={cn(collapsed && "lg:hidden")}>Settlements</span>
-                  <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="outline">
+                  <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="secondary">
                     Soon
                   </Badge>
                 </div>
@@ -118,7 +118,6 @@ export function AppSidebar({
             </div>
           </div>
 
-          <div className="mt-auto" />
         </div>
       </div>
     </aside>

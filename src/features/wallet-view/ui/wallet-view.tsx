@@ -5,13 +5,13 @@ import * as React from "react";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeftRight,
+  Bookmark,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
   Download,
-  Pin,
   Filter,
   Info,
   Loader2,
@@ -723,9 +723,7 @@ export function WalletView() {
                   {selectedWallet?.accountName ?? "Wallet"}
                 </CardTitle>
                 {selectedWallet?.accountNo === defaultWalletId ? (
-                  <Badge className="border-transparent bg-primary/10 text-primary" variant="outline">
-                    Default
-                  </Badge>
+                  <Bookmark className="size-4 fill-primary text-primary" />
                 ) : null}
               </div>
               <p className="mt-1 text-sm font-medium text-foreground">
@@ -785,7 +783,7 @@ export function WalletView() {
                         toast.success(`${selectedWallet.accountName} set as default wallet.`);
                       }}
                     >
-                      <Pin className="size-4" />
+                      <Bookmark className="size-4" />
                       Set as Default
                     </DropdownMenuItem>
                   </>
@@ -1582,7 +1580,7 @@ export function WalletView() {
                               {wallet.accountName}
                             </p>
                             {wallet.accountNo === defaultWalletId ? (
-                              <span className="text-[10px] font-medium text-muted-foreground">Default</span>
+                              <Bookmark className="size-3 fill-muted-foreground text-muted-foreground" />
                             ) : null}
                           </div>
                           <p className="mt-0.5 text-xs text-muted-foreground">

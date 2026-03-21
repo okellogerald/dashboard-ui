@@ -1,17 +1,10 @@
 "use client";
 
-import { ChevronDown, LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { AuthQueries } from "@/domains/auth/queries";
 import { Button } from "@/components/ui/button";
-import { buttonVariants } from "@/components/ui/button-variants";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { formatCompactName } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
@@ -64,32 +57,22 @@ export function AppTopbar({
         <h1 className="text-sm font-semibold text-foreground">{title}</h1>
 
         <div className="ml-auto flex items-center gap-3">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className={cn(
-                buttonVariants({ size: "lg", variant: "outline" }),
-                "h-9 gap-2 rounded-lg px-3 text-sm font-medium text-foreground shadow-none",
-              )}
-            >
-              <span className="max-w-[9rem] truncate">{compactName || "User"}</span>
-              <ChevronDown className="size-4 text-muted-foreground" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              <DropdownMenuItem
-                disabled={logoutAction.isPending}
-                onClick={(event) => {
-                  event.preventDefault();
-                  void handleSignOut();
-                }}
-                variant="destructive"
-              >
-                <LogOut
-                  className={cn("size-4", logoutAction.isPending && "animate-pulse")}
-                />
-                Sign out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <span className="text-sm text-muted-foreground">
+            {compactName || "User"}
+          </span>
+          <Button
+            disabled={logoutAction.isPending}
+            onClick={() => {
+              void handleSignOut();
+            }}
+            size="sm"
+            variant="ghost"
+          >
+            <LogOut
+              className={cn("size-4", logoutAction.isPending && "animate-pulse")}
+            />
+            Sign out
+          </Button>
         </div>
       </div>
     </header>

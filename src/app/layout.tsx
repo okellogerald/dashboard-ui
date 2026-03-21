@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 
 import { Providers } from "@/app/providers";
 import "./globals.css";
@@ -24,7 +25,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`h-full antialiased ${GeistSans.variable}`}
+      className={`h-full antialiased ${GeistSans.variable} ${GeistMono.variable}`}
       suppressHydrationWarning
     >
       <body

@@ -51,7 +51,7 @@
 :root {
   --font-sans-stack: var(--font-geist-sans), ui-sans-serif,
     system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono-stack: "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco,
+  --font-mono-stack: var(--font-geist-mono), ui-monospace, Menlo, Monaco,
     Consolas, "Liberation Mono", monospace;
   --background: #f4f7fb;
   --foreground: #16202c;
@@ -63,7 +63,7 @@
   --primary-foreground: #ffffff;
   --secondary: #eef3f6;
   --secondary-foreground: #16202c;
-  --muted: #f2f5f8;
+  --muted: #e9eef4;
   --muted-foreground: #4a5c6e;
   --accent: #edf3f7;
   --accent-foreground: #16202c;
@@ -155,6 +155,12 @@
   select,
   textarea {
     font: inherit;
+  }
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-mono-stack);
   }
 }
 

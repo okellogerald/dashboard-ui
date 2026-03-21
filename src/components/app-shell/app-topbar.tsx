@@ -68,7 +68,7 @@ export function AppTopbar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:backdrop-blur">
-      <div className="flex h-16 items-center gap-4 px-4 sm:px-6">
+      <div className="flex h-14 items-center gap-4 px-4 sm:px-6">
         <Button
           aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           className="hidden lg:inline-flex"
@@ -84,7 +84,7 @@ export function AppTopbar({
           )}
         </Button>
 
-        <h1 className="text-lg font-semibold text-foreground">{title}</h1>
+        <h1 className="text-sm font-semibold text-foreground">{title}</h1>
 
         <div className="ml-auto flex items-center gap-3">
           <Button

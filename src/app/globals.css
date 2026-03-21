@@ -49,11 +49,11 @@
 }
 
 :root {
-  --font-sans-stack: Avenir, "Avenir Next", "Segoe UI", ui-sans-serif,
+  --font-sans-stack: var(--font-geist-sans), ui-sans-serif,
     system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono-stack: "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco,
     Consolas, "Liberation Mono", monospace;
-  --background: #f6f8fb;
+  --background: #f4f7fb;
   --foreground: #16202c;
   --card: #ffffff;
   --card-foreground: #16202c;
@@ -64,7 +64,7 @@
   --secondary: #eef3f6;
   --secondary-foreground: #16202c;
   --muted: #f2f5f8;
-  --muted-foreground: #5f6f82;
+  --muted-foreground: #4a5c6e;
   --accent: #edf3f7;
   --accent-foreground: #16202c;
   --destructive: #da5c62;
@@ -76,7 +76,7 @@
   --chart-3: #f0a33f;
   --chart-4: #da5c62;
   --chart-5: #925cf4;
-  --radius: 0.95rem;
+  --radius: 0.5rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #16202c;
   --sidebar-primary: #16202c;

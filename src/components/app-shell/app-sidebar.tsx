@@ -11,14 +11,14 @@ import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 
-const sectionTitleClasses = "text-xs font-bold uppercase text-muted-foreground";
+const sectionTitleClasses = "text-xs font-medium text-muted-foreground/70 tracking-wide";
 const navItemClasses = cn(
   buttonVariants({ size: "lg", variant: "secondary" }),
   "w-full justify-start gap-2.5 rounded-[calc(var(--radius)+0.1rem)] shadow-none",
 );
 const activeNavClasses = cn(
   navItemClasses,
-  "bg-sidebar-accent text-foreground hover:bg-sidebar-accent",
+  "relative bg-sidebar-accent text-foreground hover:bg-sidebar-accent before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:h-4 before:w-[3px] before:rounded-full before:bg-primary",
 );
 const disabledNavClasses = cn(
   navItemClasses,
@@ -51,7 +51,7 @@ export function AppSidebar({
       <div className="flex h-full flex-col">
         <div
           className={cn(
-            "flex h-16 items-center border-b border-sidebar-border",
+            "flex h-14 items-center border-b border-sidebar-border",
             collapsed ? "px-4 justify-center" : "px-4 sm:px-6",
           )}
         >
@@ -92,7 +92,7 @@ export function AppSidebar({
         >
           <div className="space-y-9">
             <div className="space-y-2">
-              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>ACCOUNTS</p>
+              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>Accounts</p>
               <Link
                 className={cn(activeNavClasses, collapsed && "justify-center px-0")}
                 href="/wallets"
@@ -104,7 +104,7 @@ export function AppSidebar({
             </div>
 
             <div className="space-y-3">
-              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>MANAGEMENT</p>
+              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>Management</p>
               <div className="space-y-0">
                 <div
                   aria-disabled="true"

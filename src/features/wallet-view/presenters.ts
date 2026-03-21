@@ -1,11 +1,6 @@
 import { endOfDay, startOfDay } from "date-fns";
 
-import {
-  COLLECTION_STATUS,
-  CollectionQuery,
-  PAYOUT_STATUS,
-  PayoutQuery,
-} from "@/lib/tembo-dashboard";
+import { CollectionQuery, PayoutQuery } from "@/lib/tembo-dashboard";
 import type {
   Collection,
   Payout,
@@ -32,38 +27,26 @@ const COUNTRY_FLAGS: Record<string, string> = {
   UG: "🇺🇬",
 };
 
-const COLLECTION_FAILED_STATUSES = [
-  COLLECTION_STATUS.GENERIC_FAILURE,
-  COLLECTION_STATUS.PAYMENT_REJECTED,
-  COLLECTION_STATUS.PROVIDER_FAILED,
-] as const;
-
-const DISBURSEMENT_FAILED_STATUSES = [
-  PAYOUT_STATUS.GENERIC_FAILURE,
-  PAYOUT_STATUS.PAYMENT_REJECTED,
-  PAYOUT_STATUS.AMOUNT_EXCEED_MAXIMUM,
-  PAYOUT_STATUS.INVALID_SERVICE,
-  PAYOUT_STATUS.INSUFFICIENT_BALANCE,
-  PAYOUT_STATUS.THIRDPARTY_FAILED,
-  PAYOUT_STATUS.WALLET_DEBITED,
-  PAYOUT_STATUS.REVERSED,
-  PAYOUT_STATUS.PROVIDER_FAILED,
-] as const;
+export const WALLET_TABLE_SIZE_OPTIONS = [10, 20, 30, 50, 80, 100] as const;
+export const WALLET_HISTORY_DOWNLOAD_LIMIT = 100_000;
 
 export const INITIAL_WALLET_VIEW_FILTERS: WalletViewFilters = {
+  channel: "",
   direction: "all",
   endDate: null,
+  id: "",
+  msisdn: "",
   page: 1,
-  pageSize: 10,
-  search: "",
+  pageSize: WALLET_TABLE_SIZE_OPTIONS[1],
+  reference: "",
   startDate: null,
   status: "all",
 };
 
-function formatAccountMask(accountNo: string) {
-  const visible = accountNo.slice(-4);
-  return `••••${visible || accountNo}`;
-}
+type QueryDateRange = {
+  endDate: string | null;
+  startDate: string | null;
+};
 
 function resolveCountryName(countryCode: string) {
   return COUNTRY_NAMES[countryCode] ?? countryCode;
@@ -71,6 +54,14 @@ function resolveCountryName(countryCode: string) {
 
 function resolveCountryFlag(countryCode: string) {
   return COUNTRY_FLAGS[countryCode] ?? "🌍";
+}
+
+function formatWalletTypeLabel(value: string) {
+  return value
+    .split(/[_\s-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(" ");
 }
 
 function toQueryStart(value: string | null) {
@@ -83,100 +74,151 @@ function toQueryEnd(value: string | null) {
   return parsed ? endOfDay(parsed).toISOString() : undefined;
 }
 
+function sanitizeMsisdn(value: string) {
+  return value.replace(/^\+/, "").replace(/\D/g, "");
+}
+
 export function getWalletKind(wallet: Wallet): WalletKind {
   return wallet.isCollectionWallet() ? "collection" : "disbursement";
 }
 
 export function toWalletViewModel(wallet: Wallet): WalletViewModel {
   return {
-    accountMask: formatAccountMask(wallet.accountNo),
     country: resolveCountryName(wallet.countryCode),
     flag: resolveCountryFlag(wallet.countryCode),
     kind: getWalletKind(wallet),
+    typeLabel: formatWalletTypeLabel(wallet.type),
     wallet,
   };
 }
 
-export function buildCollectionActivityQuery(
-  wallet: Wallet,
+function applyCollectionQueryFilters(
+  query: CollectionQuery,
   filters: WalletViewFilters,
+  dateRange: QueryDateRange,
 ) {
-  const query = CollectionQuery.create()
-    .paginate(filters.page, filters.pageSize)
-    .whereAccount(wallet.accountNo)
-    .orderByDesc("createdAt");
-
-  const startDate = toQueryStart(filters.startDate);
-  const endDate = toQueryEnd(filters.endDate);
+  const startDate = toQueryStart(dateRange.startDate);
+  const endDate = toQueryEnd(dateRange.endDate);
 
   if (startDate || endDate) {
     query.whereDateBetween(startDate, endDate);
   }
 
-  if (filters.search.trim()) {
-    query.whereSearch(filters.search.trim());
+  if (filters.status !== "all") {
+    query.whereStatus(filters.status as never);
   }
 
-  switch (filters.status) {
-    case "completed":
-      query.whereStatus(COLLECTION_STATUS.PAYMENT_ACCEPTED);
-      break;
-    case "pending":
-      query.whereStatus(COLLECTION_STATUS.PENDING_ACK);
-      break;
-    case "failed":
-      query.whereIn("status", [...COLLECTION_FAILED_STATUSES]);
-      break;
-    default:
-      break;
+  if (filters.channel.trim()) {
+    query.whereChannel(filters.channel.trim() as never);
+  }
+
+  if (filters.reference.trim()) {
+    query.whereReference(filters.reference.trim());
+  }
+
+  if (filters.id.trim()) {
+    query.where("id", filters.id.trim());
+  }
+
+  if (filters.msisdn.trim()) {
+    query.whereSender(sanitizeMsisdn(filters.msisdn.trim()));
   }
 
   return query;
 }
 
-export function buildDisbursementActivityQuery(
-  wallet: Wallet,
+function applyDisbursementQueryFilters(
+  query: PayoutQuery,
   filters: WalletViewFilters,
+  dateRange: QueryDateRange,
 ) {
-  const query = PayoutQuery.create()
-    .paginate(filters.page, filters.pageSize)
-    .where("walletId", wallet.accountNo)
-    .orderByDesc("createdAt");
-
-  const startDate = toQueryStart(filters.startDate);
-  const endDate = toQueryEnd(filters.endDate);
+  const startDate = toQueryStart(dateRange.startDate);
+  const endDate = toQueryEnd(dateRange.endDate);
 
   if (startDate || endDate) {
     query.whereDateBetween(startDate, endDate);
   }
 
-  if (filters.search.trim()) {
-    query.whereSearch(filters.search.trim());
+  if (filters.status !== "all") {
+    query.whereStatus(filters.status as never);
   }
 
-  switch (filters.status) {
-    case "completed":
-      query.whereStatus(PAYOUT_STATUS.PAYMENT_ACCEPTED);
-      break;
-    case "pending":
-      query.whereIn("statusCodeText", [
-        PAYOUT_STATUS.PENDING,
-        PAYOUT_STATUS.PENDING_ACK,
-      ]);
-      break;
-    case "failed":
-      query.whereIn("statusCodeText", [...DISBURSEMENT_FAILED_STATUSES]);
-      break;
-    default:
-      break;
+  if (filters.channel.trim()) {
+    query.whereChannel(filters.channel.trim() as never);
+  }
+
+  if (filters.reference.trim()) {
+    query.whereReference(filters.reference.trim());
+  }
+
+  if (filters.id.trim()) {
+    query.where("id", filters.id.trim());
+  }
+
+  if (filters.msisdn.trim()) {
+    query.whereRecipient(sanitizeMsisdn(filters.msisdn.trim()));
   }
 
   return query;
 }
 
-function mapCollectionStatus(collection: Collection): WalletActivityRow["status"] {
+export function buildCollectionActivityQuery(filters: WalletViewFilters) {
+  return applyCollectionQueryFilters(
+    CollectionQuery.create()
+      .paginate(filters.page, filters.pageSize)
+      .orderByDesc("createdAt"),
+    filters,
+    {
+      endDate: filters.endDate,
+      startDate: filters.startDate,
+    },
+  );
+}
+
+export function buildDisbursementActivityQuery(filters: WalletViewFilters) {
+  return applyDisbursementQueryFilters(
+    PayoutQuery.create()
+      .paginate(filters.page, filters.pageSize)
+      .orderByDesc("createdAt"),
+    filters,
+    {
+      endDate: filters.endDate,
+      startDate: filters.startDate,
+    },
+  );
+}
+
+export function buildCollectionHistoryDownloadQuery(
+  filters: WalletViewFilters,
+  dateRange: QueryDateRange,
+) {
+  return applyCollectionQueryFilters(
+    CollectionQuery.create()
+      .paginate(1, WALLET_HISTORY_DOWNLOAD_LIMIT)
+      .orderByDesc("createdAt"),
+    filters,
+    dateRange,
+  );
+}
+
+export function buildDisbursementHistoryDownloadQuery(
+  filters: WalletViewFilters,
+  dateRange: QueryDateRange,
+) {
+  return applyDisbursementQueryFilters(
+    PayoutQuery.create()
+      .paginate(1, WALLET_HISTORY_DOWNLOAD_LIMIT)
+      .orderByDesc("createdAt"),
+    filters,
+    dateRange,
+  );
+}
+
+function mapCollectionStatusCategory(
+  collection: Collection,
+): WalletActivityRow["statusCategory"] {
   if (collection.isSuccessful()) {
-    return "completed";
+    return "success";
   }
 
   if (collection.isPending()) {
@@ -186,9 +228,11 @@ function mapCollectionStatus(collection: Collection): WalletActivityRow["status"
   return "failed";
 }
 
-function mapDisbursementStatus(payout: Payout): WalletActivityRow["status"] {
+function mapDisbursementStatusCategory(
+  payout: Payout,
+): WalletActivityRow["statusCategory"] {
   if (payout.isSuccessful()) {
-    return "completed";
+    return "success";
   }
 
   if (payout.isPending()) {
@@ -203,32 +247,36 @@ export function toCollectionActivityRow(
 ): WalletActivityRow {
   return {
     amount: collection.amount.numericValue,
-    channel: collection.getProviderName(),
-    counterparty: collection.msisdn,
+    channel: collection.channel,
     currency: collection.currencyCode,
-    description: collection.narration,
     direction: "credit",
     id: collection.id,
-    phoneNumber: collection.msisdn,
+    kind: "collection",
+    msisdn: collection.msisdn,
+    narration: collection.narration,
     reference: collection.reference,
-    status: mapCollectionStatus(collection),
-    timestamp: collection.transactionDate.toISOString(),
+    status: collection.status,
+    statusCategory: mapCollectionStatusCategory(collection),
+    systemDate: collection.createdAt.toISOString(),
+    transactionDate: collection.transactionDate.toISOString(),
   };
 }
 
 export function toDisbursementActivityRow(payout: Payout): WalletActivityRow {
   return {
     amount: payout.amount.numericValue,
-    channel: payout.getProviderName(),
-    counterparty: payout.recipientNames || payout.getAccountNumber(),
+    channel: payout.serviceCode,
     currency: payout.currencyCode,
-    description: payout.narration,
     direction: "debit",
     id: payout.id,
-    phoneNumber: payout.getAccountNumber(),
+    kind: "disbursement",
+    msisdn: payout.msisdn,
+    narration: payout.narration,
     reference: payout.transactionRef,
-    status: mapDisbursementStatus(payout),
-    timestamp: payout.transactionDate.toISOString(),
+    status: payout.statusCodeText,
+    statusCategory: mapDisbursementStatusCategory(payout),
+    systemDate: payout.createdAt.toISOString(),
+    transactionDate: payout.transactionDate.toISOString(),
   };
 }
 

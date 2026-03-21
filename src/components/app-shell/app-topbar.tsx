@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, LogOut, RefreshCw } from "lucide-react";
+import { ChevronDown, LogOut, PanelLeftClose, PanelLeftOpen, RefreshCw } from "lucide-react";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -23,7 +23,13 @@ const PAGE_TITLES: Record<string, string> = {
   "/wallets": "Wallets",
 };
 
-export function AppTopbar() {
+export function AppTopbar({
+  isSidebarCollapsed,
+  onToggleSidebar,
+}: {
+  isSidebarCollapsed: boolean;
+  onToggleSidebar: () => void;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -63,6 +69,21 @@ export function AppTopbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:backdrop-blur">
       <div className="flex h-16 items-center gap-4 px-4 sm:px-6">
+        <Button
+          aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="hidden lg:inline-flex"
+          onClick={onToggleSidebar}
+          size="icon-sm"
+          title={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          variant="outline"
+        >
+          {isSidebarCollapsed ? (
+            <PanelLeftOpen className="size-4" />
+          ) : (
+            <PanelLeftClose className="size-4" />
+          )}
+        </Button>
+
         <h1 className="text-lg font-semibold text-foreground">{title}</h1>
 
         <div className="ml-auto flex items-center gap-3">

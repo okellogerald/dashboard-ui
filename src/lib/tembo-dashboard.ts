@@ -12,6 +12,7 @@ export type CollectionQuery =
   import("@tembo-dashboard-types/modules/collection/collection.query").CollectionQuery & {
     orderByDesc(field: string): CollectionQuery;
     paginate(page: number, limit: number): CollectionQuery;
+    where(field: string, value: string): CollectionQuery;
     whereDateBetween(startDate?: string, endDate?: string): CollectionQuery;
     whereIn(field: string, values: string[]): CollectionQuery;
   };
@@ -49,6 +50,9 @@ export const AuthUserModel =
 export const COLLECTION_STATUS =
   runtime.COLLECTION_STATUS as typeof import("@tembo-dashboard-types/modules/collection/collection.types").COLLECTION_STATUS;
 
+export const COLLECTION_CHANNEL =
+  runtime.COLLECTION_CHANNEL as typeof import("@tembo-dashboard-types/modules/collection/collection.types").COLLECTION_CHANNEL;
+
 export const CollectionQuery = runtime.CollectionQuery as unknown as {
   create(): CollectionQuery;
   from(
@@ -70,6 +74,12 @@ export const CollectionModel =
 
 export const PAYOUT_STATUS =
   runtime.PAYOUT_STATUS as typeof import("@tembo-dashboard-types/modules/payout/payout.types").PAYOUT_STATUS;
+
+export const MOBILE_PAYOUT_CHANNEL =
+  runtime.MOBILE_PAYOUT_CHANNEL as typeof import("@tembo-dashboard-types/modules/payout/payout.types").MOBILE_PAYOUT_CHANNEL;
+
+export const BANK_PAYOUT_CHANNEL =
+  runtime.BANK_PAYOUT_CHANNEL as typeof import("@tembo-dashboard-types/modules/payout/payout.types").BANK_PAYOUT_CHANNEL;
 
 export const PayoutQuery = runtime.PayoutQuery as unknown as {
   create(): PayoutQuery;

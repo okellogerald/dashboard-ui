@@ -1,14 +1,18 @@
 import type { Wallet } from "@/lib/tembo-dashboard";
 
-export type WalletViewStatus = "all" | "completed" | "pending" | "failed";
+export type WalletStatusCategory = "success" | "pending" | "failed";
+export type WalletViewStatus = "all" | string;
 export type WalletViewDirection = "all" | "credit" | "debit";
 
 export type WalletViewFilters = {
+  channel: string;
   direction: WalletViewDirection;
   endDate: string | null;
+  id: string;
+  msisdn: string;
   page: number;
   pageSize: number;
-  search: string;
+  reference: string;
   startDate: string | null;
   status: WalletViewStatus;
 };
@@ -16,15 +20,17 @@ export type WalletViewFilters = {
 export type WalletActivityRow = {
   amount: number;
   channel: string;
-  counterparty: string;
   currency: string;
-  description: string;
   direction: "credit" | "debit";
   id: string;
-  phoneNumber: string;
+  kind: WalletKind;
+  msisdn: string;
+  narration: string;
   reference: string;
-  status: Exclude<WalletViewStatus, "all">;
-  timestamp: string;
+  status: string;
+  statusCategory: WalletStatusCategory;
+  systemDate: string;
+  transactionDate: string;
 };
 
 export type WalletActivityResult = {
@@ -38,9 +44,9 @@ export type WalletActivityResult = {
 export type WalletKind = "collection" | "disbursement";
 
 export type WalletViewModel = {
-  accountMask: string;
   country: string;
   flag: string;
   kind: WalletKind;
+  typeLabel: string;
   wallet: Wallet;
 };

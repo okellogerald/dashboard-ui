@@ -88,7 +88,7 @@ export function SignInForm() {
           <div className="flex size-12 items-center justify-center rounded-xl bg-card ring-1 ring-border">
             <Image
               alt="TemboPlus"
-              className="size-8"
+              className="size-8 dark:brightness-0 dark:invert"
               height={32}
               priority
               src="/tembo-logo.svg"

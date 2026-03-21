@@ -1,13 +1,5 @@
-import { CollectionRepository } from "@/lib/tembo-dashboard";
-import { getApiBaseUrl } from "@/lib/env";
+import { createCollectionRepository } from "@/lib/tembo-dashboard-server";
 import type { CollectionQuery } from "@/lib/tembo-dashboard";
-
-function createCollectionRepository(token: string) {
-  return new CollectionRepository({
-    root: getApiBaseUrl(),
-    token,
-  });
-}
 
 export async function fetchCollections(
   token: string,

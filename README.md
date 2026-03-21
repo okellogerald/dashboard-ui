@@ -16,6 +16,21 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## API Configuration
+
+Authentication stays on `API_BASE_URL`.
+
+All non-auth dashboard data can be temporarily routed through a separate upstream by setting:
+
+```bash
+DATA_API_BASE_URL=
+DATA_API_ACCOUNT_ID=
+DATA_API_SECRET_KEY=
+```
+
+If those variables are empty, data requests fall back to `API_BASE_URL`.
+To switch back once the dashboard API has the new changes, remove the three `DATA_API_*` variables and restart the app.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

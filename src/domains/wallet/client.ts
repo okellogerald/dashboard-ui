@@ -35,6 +35,35 @@ function reviveWalletInfo(walletInfo: WalletInfoJson) {
   return model;
 }
 
+function escapeCsvValue(value: unknown) {
+  const resolved =
+    value instanceof Date
+      ? value.toISOString()
+      : value == null
+        ? ""
+        : String(value);
+
+  if (resolved.includes(",") || resolved.includes("\"") || resolved.includes("\n")) {
+    return `"${resolved.replace(/"/g, "\"\"")}"`;
+  }
+
+  return resolved;
+}
+
+function triggerFileDownload(filename: string, content: string, mimeType: string) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+
+  URL.revokeObjectURL(url);
+}
+
 export async function fetchAllWallets() {
   const response = await api.get<WalletJson[]>("/api/wallets");
 
@@ -69,4 +98,43 @@ export async function fetchWalletStatement(
   );
 
   return StatementEntryModel.createManyFromJson(response);
+}
+
+export async function downloadWalletStatement(
+  walletId: string,
+  range: WalletStatementRange,
+) {
+  const statement = await fetchWalletStatement(walletId, range);
+  const csvLines = [
+    [
+      "system_date",
+      "value_date",
+      "reference",
+      "narration",
+      "direction",
+      "amount",
+      "balance",
+      "account_no",
+      "currency",
+    ],
+    ...statement.map((entry) => [
+      entry.txnDate ?? "",
+      entry.valueDate ?? "",
+      entry.tranRefNo ?? "",
+      entry.narration ?? "",
+      entry.debitOrCredit,
+      entry.getTransactionAmount()?.numericValue ?? 0,
+      entry.balance.numericValue,
+      entry.accountNo ?? walletId,
+      entry.currency,
+    ]),
+  ]
+    .map((row) => row.map(escapeCsvValue).join(","))
+    .join("\n");
+
+  triggerFileDownload(
+    `wallet-statement-${walletId}-${range.startDate}-to-${range.endDate}.csv`,
+    csvLines,
+    "text/csv;charset=utf-8",
+  );
 }

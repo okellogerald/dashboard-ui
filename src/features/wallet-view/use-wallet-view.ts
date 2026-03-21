@@ -5,7 +5,6 @@ import * as React from "react";
 import { CollectionQueries } from "@/domains/collection/queries";
 import { DisbursementQueries } from "@/domains/disbursement/queries";
 import { WalletQueries } from "@/domains/wallet/queries";
-import type { Wallet } from "@/lib/tembo-dashboard";
 import {
   buildCollectionActivityQuery,
   buildDisbursementActivityQuery,
@@ -21,8 +20,6 @@ import type {
 
 export function useWalletView() {
   const walletsQuery = WalletQueries.useFetchAllWallets();
-  const collectionDownload = CollectionQueries.useDownloadHistory();
-  const disbursementDownload = DisbursementQueries.useDownloadHistory();
 
   const [selectedWalletId, setSelectedWalletId] = React.useState<string | null>(
     null,
@@ -38,12 +35,12 @@ export function useWalletView() {
 
   const collectionQuery =
     selectedWallet?.isCollectionWallet() && filters.direction !== "debit"
-      ? buildCollectionActivityQuery(selectedWallet, filters)
+      ? buildCollectionActivityQuery(filters)
       : null;
 
   const disbursementQuery =
     selectedWallet?.isDisbursementWallet() && filters.direction !== "credit"
-      ? buildDisbursementActivityQuery(selectedWallet, filters)
+      ? buildDisbursementActivityQuery(filters)
       : null;
 
   const collectionsQuery = CollectionQueries.useFetchCollections(collectionQuery, {
@@ -79,29 +76,13 @@ export function useWalletView() {
     };
   }
 
-  async function downloadWalletHistory(wallet: Wallet) {
-    if (wallet.isCollectionWallet()) {
-      await collectionDownload.mutateAsync(
-        buildCollectionActivityQuery(wallet, filters),
-      );
-      return;
-    }
-
-    await disbursementDownload.mutateAsync(
-      buildDisbursementActivityQuery(wallet, filters),
-    );
-  }
-
   return {
     activity,
     activityError:
       (selectedWallet?.isCollectionWallet() ? collectionsQuery.error : null) ??
       (selectedWallet?.isDisbursementWallet() ? disbursementsQuery.error : null) ??
       null,
-    downloadWalletHistory,
     filters,
-    isDownloading:
-      collectionDownload.isPending || disbursementDownload.isPending,
     isLoadingActivity:
       (selectedWallet?.isCollectionWallet() ? collectionsQuery.isLoading : false) ||
       (selectedWallet?.isDisbursementWallet()

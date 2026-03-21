@@ -11,13 +11,25 @@ import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 
-const disabledNavClasses =
-  "flex items-center gap-2.5 rounded-[calc(var(--radius)+0.1rem)] border border-transparent px-3 py-2 text-sm text-muted-foreground";
+const sectionTitleClasses = "text-xs font-bold uppercase text-muted-foreground";
+const navItemClasses = cn(
+  buttonVariants({ size: "lg", variant: "secondary" }),
+  "w-full justify-start gap-2.5 rounded-[calc(var(--radius)+0.1rem)] shadow-none",
+);
+const activeNavClasses = cn(
+  navItemClasses,
+  "bg-sidebar-accent text-foreground hover:bg-sidebar-accent",
+);
+const disabledNavClasses = cn(
+  navItemClasses,
+  "cursor-not-allowed bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-muted-foreground",
+);
 
-const sectionTitleClasses =
-  "text-xs font-medium uppercase text-muted-foreground";
-
-export function AppSidebar() {
+export function AppSidebar({
+  collapsed,
+}: {
+  collapsed: boolean;
+}) {
   const router = useRouter();
   const logoutAction = AuthQueries.useLogout();
 
@@ -30,72 +42,111 @@ export function AppSidebar() {
   }
 
   return (
-    <aside className="border-b border-sidebar-border bg-sidebar lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
+    <aside
+      className={cn(
+        "border-b border-sidebar-border bg-sidebar transition-[width] lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r",
+        collapsed ? "lg:w-[5.5rem]" : "lg:w-[17rem]",
+      )}
+    >
       <div className="flex h-full flex-col">
-        <div className="flex h-16 items-center border-b border-sidebar-border px-4 sm:px-6">
-          <Link className="flex items-center gap-3" href="/wallets">
+        <div
+          className={cn(
+            "flex h-16 items-center border-b border-sidebar-border",
+            collapsed ? "px-4 justify-center" : "px-4 sm:px-6",
+          )}
+        >
+          <Link
+            className={cn(
+              "flex items-center gap-3",
+              collapsed && "lg:justify-center",
+            )}
+            href="/wallets"
+            title="TemboPlus"
+          >
             <div className="flex size-9 items-center justify-center rounded-xl bg-card ring-1 ring-border">
               <Image
                 alt="TemboPlus"
-                className="size-6"
+                className="size-6 dark:brightness-0 dark:invert"
                 height={24}
                 priority
                 src="/tembo-logo.svg"
                 width={24}
               />
             </div>
-            <span className="text-base font-semibold text-sidebar-foreground">
+            <span
+              className={cn(
+                "text-base font-semibold text-sidebar-foreground",
+                collapsed && "lg:hidden",
+              )}
+            >
               TemboPlus
             </span>
           </Link>
         </div>
 
-        <div className="flex flex-1 flex-col px-4 py-6 sm:px-6">
+        <div
+          className={cn(
+            "flex flex-1 flex-col py-6",
+            collapsed ? "px-3" : "px-4 sm:px-6",
+          )}
+        >
           <div className="space-y-9">
             <div className="space-y-2">
-              <p className={sectionTitleClasses}>ACCOUNTS</p>
+              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>ACCOUNTS</p>
               <Link
-                className={cn(
-                  buttonVariants({ size: "lg", variant: "secondary" }),
-                  "w-full justify-start gap-2.5 rounded-[calc(var(--radius)+0.1rem)] bg-sidebar-accent text-foreground shadow-none hover:bg-sidebar-accent",
-                )}
+                className={cn(activeNavClasses, collapsed && "justify-center px-0")}
                 href="/wallets"
+                title="Wallets"
               >
                 <WalletCards className="size-4 text-sidebar-accent-foreground" />
-                Wallets
+                <span className={cn(collapsed && "lg:hidden")}>Wallets</span>
               </Link>
             </div>
 
-            <div className="space-y-0">
-              <p className={sectionTitleClasses}>MANAGEMENT</p>
-              <div className={disabledNavClasses}>
-                <Users className="size-4" />
-                <span>Team</span>
-                <Badge className="ml-auto" variant="outline">
-                  Soon
-                </Badge>
-              </div>
-              <div className={disabledNavClasses}>
-                <Landmark className="size-4" />
-                <span>Settlements</span>
-                <Badge className="ml-auto" variant="outline">
-                  Soon
-                </Badge>
+            <div className="space-y-3">
+              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>MANAGEMENT</p>
+              <div className="space-y-0">
+                <div
+                  aria-disabled="true"
+                  className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
+                  title="Team is coming soon"
+                >
+                  <Users className="size-4" />
+                  <span className={cn(collapsed && "lg:hidden")}>Team</span>
+                  <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="outline">
+                    Soon
+                  </Badge>
+                </div>
+                <div
+                  aria-disabled="true"
+                  className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
+                  title="Settlements is coming soon"
+                >
+                  <Landmark className="size-4" />
+                  <span className={cn(collapsed && "lg:hidden")}>Settlements</span>
+                  <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="outline">
+                    Soon
+                  </Badge>
+                </div>
               </div>
             </div>
           </div>
 
           <div className="mt-auto border-t border-sidebar-border pt-6">
             <Button
-              className="w-full justify-start"
+              className={cn(
+                "w-full",
+                collapsed ? "justify-center px-0" : "justify-start",
+              )}
               disabled={logoutAction.isPending}
               onClick={() => {
                 void handleSignOut();
               }}
+              title="Sign out"
               variant="destructive"
             >
               <LogOut className="size-4" />
-              Sign out
+              <span className={cn(collapsed && "lg:hidden")}>Sign out</span>
             </Button>
           </div>
         </div>

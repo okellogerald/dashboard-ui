@@ -19,7 +19,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     >
       <QueryClientProvider client={queryClient}>
         {children}
-        <Toaster closeButton position="bottom-center" richColors />
+        <Toaster closeButton position="top-right" richColors />
       </QueryClientProvider>
     </ThemeProvider>
   );

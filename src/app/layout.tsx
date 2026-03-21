@@ -9,6 +9,10 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description: "TemboPlus merchant wallet operations dashboard",
+  icons: {
+    icon: [{ type: "image/svg+xml", url: "/favicon.svg" }],
+    shortcut: ["/favicon.svg"],
+  },
 };
 
 export default function RootLayout({

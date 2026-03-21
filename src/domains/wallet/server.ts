@@ -1,13 +1,5 @@
-import { WalletRepository } from "@/lib/tembo-dashboard";
-import { getApiBaseUrl } from "@/lib/env";
+import { createWalletRepository } from "@/lib/tembo-dashboard-server";
 import type { WalletStatementRange } from "@/domains/wallet/types";
-
-function createWalletRepository(token: string) {
-  return new WalletRepository({
-    root: getApiBaseUrl(),
-    token,
-  });
-}
 
 export async function fetchAllWallets(token: string) {
   return createWalletRepository(token).listWallets();

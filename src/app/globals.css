@@ -49,7 +49,7 @@
 }
 
 :root {
-  --font-sans-stack: "Avenir", var(--font-geist-sans), ui-sans-serif,
+  --font-sans-stack: var(--font-geist-sans), ui-sans-serif,
     system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono-stack: "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco,
     Consolas, "Liberation Mono", monospace;

@@ -6,11 +6,12 @@ import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeftRight,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
   Download,
-  EllipsisVertical,
+  Pin,
   Filter,
   Info,
   Loader2,
@@ -22,6 +23,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
+
 import {
   Card,
   CardContent,
@@ -32,6 +34,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
@@ -487,10 +490,12 @@ export function WalletView() {
   const queryClient = useQueryClient();
   const {
     activity,
+    defaultWalletId,
     filters,
     isLoadingActivity,
     selectWallet,
     selectedWallet,
+    setDefaultWallet,
     setFilters,
     wallets,
     walletsQuery,
@@ -713,9 +718,16 @@ export function WalletView() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-lg">
-                {selectedWallet?.accountName ?? "Wallet"}
-              </CardTitle>
+              <div className="flex items-center gap-2">
+                <CardTitle className="text-lg">
+                  {selectedWallet?.accountName ?? "Wallet"}
+                </CardTitle>
+                {selectedWallet?.accountNo === defaultWalletId ? (
+                  <Badge className="border-transparent bg-primary/10 text-primary" variant="outline">
+                    Default
+                  </Badge>
+                ) : null}
+              </div>
               <p className="mt-1 text-sm font-medium text-foreground">
                 {selectedWallet
                   ? formatCurrency(selectedWallet.balance.numericValue, selectedWallet.currency)
@@ -730,8 +742,8 @@ export function WalletView() {
                   "gap-1.5",
                 )}
               >
-                Actions
-                <EllipsisVertical className="size-4" />
+                More
+                <ChevronDown className="size-3.5 text-muted-foreground" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuItem
@@ -763,6 +775,20 @@ export function WalletView() {
                     <ArrowLeftRight className="size-4" />
                     Change Wallet
                   </DropdownMenuItem>
+                ) : null}
+                {selectedWallet && selectedWallet.accountNo !== defaultWalletId ? (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() => {
+                        setDefaultWallet(selectedWallet.accountNo);
+                        toast.success(`${selectedWallet.accountName} set as default wallet.`);
+                      }}
+                    >
+                      <Pin className="size-4" />
+                      Set as Default
+                    </DropdownMenuItem>
+                  </>
                 ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
@@ -874,9 +900,32 @@ export function WalletView() {
                       </TableRow>
                     ))
                   ) : (
-                    <TableRow>
-                      <TableCell className="py-10 text-center text-muted-foreground" colSpan={9}>
-                        No transactions matched the current filters.
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell className="py-16 text-center" colSpan={9}>
+                        <div className="flex flex-col items-center gap-3">
+                          <div className="flex size-10 items-center justify-center rounded-full bg-muted">
+                            <Filter className="size-5 text-muted-foreground" />
+                          </div>
+                          <div className="space-y-1">
+                            <p className="text-sm font-medium text-foreground">No transactions found</p>
+                            <p className="text-xs text-muted-foreground">
+                              {activeFilterCount > 0
+                                ? "Try adjusting your filters to see more results."
+                                : "There are no transactions for this wallet yet."}
+                            </p>
+                          </div>
+                          {activeFilterCount > 0 ? (
+                            <Button
+                              onClick={() => {
+                                setFilters(INITIAL_WALLET_VIEW_FILTERS);
+                              }}
+                              size="sm"
+                              variant="outline"
+                            >
+                              Clear filters
+                            </Button>
+                          ) : null}
+                        </div>
                       </TableCell>
                     </TableRow>
                   )}
@@ -1528,9 +1577,14 @@ export function WalletView() {
                           {isActive ? <Check className="size-3" /> : null}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-foreground">
-                            {wallet.accountName}
-                          </p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-medium text-foreground">
+                              {wallet.accountName}
+                            </p>
+                            {wallet.accountNo === defaultWalletId ? (
+                              <span className="text-[10px] font-medium text-muted-foreground">Default</span>
+                            ) : null}
+                          </div>
                           <p className="mt-0.5 text-xs text-muted-foreground">
                             {formatCurrency(wallet.balance.numericValue, wallet.currency)}
                           </p>

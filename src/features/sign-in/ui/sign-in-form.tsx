@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight, LoaderCircle } from "lucide-react";
+import { LoaderCircle, LogIn } from "lucide-react";
 import Image from "next/image";
 import { startTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -160,9 +160,9 @@ export function SignInForm() {
               {loginAction.isPending ? (
                 <LoaderCircle className="size-4 animate-spin" />
               ) : (
-                <ArrowRight className="size-4" />
+                <LogIn className="size-4" />
               )}
-              Continue
+              Sign in
             </Button>
           </form>
         </CardContent>

@@ -18,9 +18,32 @@ import type {
   WalletViewFilters,
 } from "@/features/wallet-view/types";
 
+const DEFAULT_WALLET_KEY = "temboplus.default-wallet";
+
+function readDefaultWalletId(): string | null {
+  try {
+    return window.localStorage.getItem(DEFAULT_WALLET_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeDefaultWalletId(walletId: string | null) {
+  try {
+    if (walletId) {
+      window.localStorage.setItem(DEFAULT_WALLET_KEY, walletId);
+    } else {
+      window.localStorage.removeItem(DEFAULT_WALLET_KEY);
+    }
+  } catch {
+    // localStorage unavailable
+  }
+}
+
 export function useWalletView() {
   const walletsQuery = WalletQueries.useFetchAllWallets();
 
+  const [defaultWalletId, setDefaultWalletIdState] = React.useState<string | null>(null);
   const [selectedWalletId, setSelectedWalletId] = React.useState<string | null>(
     null,
   );
@@ -28,8 +51,13 @@ export function useWalletView() {
     INITIAL_WALLET_VIEW_FILTERS,
   );
 
+  React.useEffect(() => {
+    setDefaultWalletIdState(readDefaultWalletId());
+  }, []);
+
   const wallets = walletsQuery.data ?? [];
-  const selectedWalletIdValue = selectedWalletId ?? wallets[0]?.accountNo ?? null;
+  const selectedWalletIdValue =
+    selectedWalletId ?? defaultWalletId ?? wallets[0]?.accountNo ?? null;
   const selectedWallet =
     wallets.find((wallet) => wallet.accountNo === selectedWalletIdValue) ?? null;
 
@@ -82,6 +110,7 @@ export function useWalletView() {
       (selectedWallet?.isCollectionWallet() ? collectionsQuery.error : null) ??
       (selectedWallet?.isDisbursementWallet() ? disbursementsQuery.error : null) ??
       null,
+    defaultWalletId,
     filters,
     isLoadingActivity:
       (selectedWallet?.isCollectionWallet() ? collectionsQuery.isLoading : false) ||
@@ -93,6 +122,10 @@ export function useWalletView() {
       setFilters(INITIAL_WALLET_VIEW_FILTERS);
     },
     selectedWallet,
+    setDefaultWallet(walletId: string) {
+      writeDefaultWalletId(walletId);
+      setDefaultWalletIdState(walletId);
+    },
     setFilters,
     wallets,
     walletsQuery,

@@ -229,7 +229,7 @@ function getActiveFilterCount(filters: WalletViewFilters) {
     count += 1;
   }
 
-  if (filters.status !== "all") {
+  if (filters.status !== "Any Status") {
     count += 1;
   }
 
@@ -292,7 +292,7 @@ function CopyableValue({ value }: { value: string | null | undefined }) {
 
   return (
     <div className="flex items-center gap-1.5">
-      <span className="font-mono text-xs text-foreground" title={resolved}>
+      <span className="font-mono text-foreground" title={resolved}>
         {displayValue}
       </span>
       {resolved !== "—" ? (
@@ -867,7 +867,7 @@ export function WalletView() {
                         <TableCell>
                           <CopyableValue value={transaction.id} />
                         </TableCell>
-                        <TableCell className="font-medium">
+                        <TableCell>
                           {resolveText(transaction.msisdn)}
                         </TableCell>
                         <TableCell>
@@ -878,7 +878,7 @@ export function WalletView() {
                         <TableCell>
                           <CopyableValue value={transaction.reference} />
                         </TableCell>
-                        <TableCell className="text-right font-medium">
+                        <TableCell className="text-right">
                           {formatCurrency(transaction.amount, transaction.currency)}
                         </TableCell>
                         <TableCell>
@@ -1009,7 +1009,7 @@ export function WalletView() {
                 </SheetDescription>
               </SheetHeader>
               <SheetBody className="space-y-5">
-                <PanelSection title="Transaction Filters">
+                <PanelSection title="Filters">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <p className="text-xs font-medium text-muted-foreground">
@@ -1018,7 +1018,7 @@ export function WalletView() {
                       <Select
                         onValueChange={(value) => {
                           const nextChannel =
-                            value && value !== "__all__" ? value : "";
+                            value && value !== "Any Channel" ? value : "";
 
                           setDraftFilters((current) => ({
                             ...current,
@@ -1026,13 +1026,13 @@ export function WalletView() {
                             page: 1,
                           }));
                         }}
-                        value={draftFilters.channel || "__all__"}
+                        value={draftFilters.channel || "Any Channel"}
                       >
                         <SelectTrigger className="h-10 w-full bg-background">
                           <SelectValue placeholder="Channel" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="__all__">All channels</SelectItem>
+                          <SelectItem label="Any Channel" value="Any Channel">Any Channel</SelectItem>
                           {channelOptions.map((channel) => (
                             <SelectItem key={channel} value={channel}>
                               {channel}
@@ -1042,6 +1042,38 @@ export function WalletView() {
                       </Select>
                     </div>
 
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        Status
+                      </p>
+                      <Select
+                        onValueChange={(value) => {
+                          setDraftFilters((current) => ({
+                            ...current,
+                            page: 1,
+                            status: value as WalletViewStatus,
+                          }));
+                        }}
+                        value={draftFilters.status}
+                      >
+                        <SelectTrigger className="h-10 w-full bg-background">
+                          <SelectValue placeholder="Status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem label="Any Status" value="Any Status">Any Status</SelectItem>
+                          {statusOptions.map((status) => (
+                            <SelectItem key={status} value={status}>
+                              {status}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </PanelSection>
+
+                <PanelSection title="Search">
+                  <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <p className="text-xs font-medium text-muted-foreground">
                         Transaction ID
@@ -1095,37 +1127,6 @@ export function WalletView() {
                         value={draftFilters.msisdn}
                       />
                     </div>
-
-                  </div>
-                </PanelSection>
-
-                <PanelSection title="Status">
-                  <div className="space-y-2">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      Status
-                    </p>
-                    <Select
-                      onValueChange={(value) => {
-                        setDraftFilters((current) => ({
-                          ...current,
-                          page: 1,
-                          status: value as WalletViewStatus,
-                        }));
-                      }}
-                      value={draftFilters.status}
-                    >
-                      <SelectTrigger className="h-10 w-full bg-background">
-                        <SelectValue placeholder="Status" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All statuses</SelectItem>
-                        {statusOptions.map((status) => (
-                          <SelectItem key={status} value={status}>
-                            {status}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
                   </div>
                 </PanelSection>
 
@@ -1260,24 +1261,21 @@ export function WalletView() {
                         },
                         {
                           label: "Channel",
-                          value: filters.channel.trim() || "All channels",
+                          value: filters.channel.trim() || "Any Channel",
                         },
                         {
                           label: "Status",
-                          value: filters.status === "all" ? "All statuses" : filters.status,
+                          value: filters.status,
                         },
-                        {
-                          label: "Transaction ID",
-                          value: filters.id.trim() || "Any",
-                        },
-                        {
-                          label: "Reference",
-                          value: filters.reference.trim() || "Any",
-                        },
-                        {
-                          label: "MSISDN",
-                          value: filters.msisdn.trim() || "Any",
-                        },
+                        ...(filters.id.trim()
+                          ? [{ label: "Transaction ID", value: filters.id.trim() }]
+                          : []),
+                        ...(filters.reference.trim()
+                          ? [{ label: "Reference", value: filters.reference.trim() }]
+                          : []),
+                        ...(filters.msisdn.trim()
+                          ? [{ label: "MSISDN", value: filters.msisdn.trim() }]
+                          : []),
                       ]}
                     />
                   </PanelSection>

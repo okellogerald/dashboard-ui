@@ -42,7 +42,7 @@ export function formatDateTimeLabel(date: Date | string) {
   const resolved =
     typeof date === "string" ? new Date(date) : date;
 
-  return format(resolved, "dd MMM yyyy, HH:mm");
+  return format(resolved, "dd MMM yyyy, HH:mm:ss");
 }
 
 export function inclusiveDayCount(start: Date, end: Date) {

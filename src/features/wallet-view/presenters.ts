@@ -40,7 +40,7 @@ export const INITIAL_WALLET_VIEW_FILTERS: WalletViewFilters = {
   pageSize: WALLET_TABLE_SIZE_OPTIONS[1],
   reference: "",
   startDate: null,
-  status: "all",
+  status: "Any Status",
 };
 
 type QueryDateRange = {
@@ -104,7 +104,7 @@ function applyCollectionQueryFilters(
     query.whereDateBetween(startDate, endDate);
   }
 
-  if (filters.status !== "all") {
+  if (filters.status !== "Any Status") {
     query.whereStatus(filters.status as never);
   }
 
@@ -139,7 +139,7 @@ function applyDisbursementQueryFilters(
     query.whereDateBetween(startDate, endDate);
   }
 
-  if (filters.status !== "all") {
+  if (filters.status !== "Any Status") {
     query.whereStatus(filters.status as never);
   }
 

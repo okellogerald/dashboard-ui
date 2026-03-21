@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Landmark, WalletCards, Users } from "lucide-react";
+import { ArrowLeftRight, Landmark, WalletCards, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -77,15 +77,29 @@ export function AppSidebar({
           )}
         >
           <div className="space-y-9">
-            <div className="space-y-2">
-              <Link
-                className={cn(activeNavClasses, collapsed && "justify-center px-0")}
-                href="/wallets"
-                title="Wallets"
-              >
-                <WalletCards className="size-4 text-sidebar-accent-foreground" />
-                <span className={cn(collapsed && "lg:hidden")}>Wallets</span>
-              </Link>
+            <div className="space-y-3">
+              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>Accounts</p>
+              <div className="space-y-0">
+                <Link
+                  className={cn(activeNavClasses, collapsed && "justify-center px-0")}
+                  href="/wallets"
+                  title="Wallets"
+                >
+                  <WalletCards className="size-4 text-sidebar-accent-foreground" />
+                  <span className={cn(collapsed && "lg:hidden")}>Wallets</span>
+                </Link>
+                <div
+                  aria-disabled="true"
+                  className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
+                  title="Transfers is coming soon"
+                >
+                  <ArrowLeftRight className="size-4" />
+                  <span className={cn(collapsed && "lg:hidden")}>Transfers</span>
+                  <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="secondary">
+                    Soon
+                  </Badge>
+                </div>
+              </div>
             </div>
 
             <div className="space-y-3">
@@ -94,10 +108,10 @@ export function AppSidebar({
                 <div
                   aria-disabled="true"
                   className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
-                  title="Team is coming soon"
+                  title="Settlements is coming soon"
                 >
-                  <Users className="size-4" />
-                  <span className={cn(collapsed && "lg:hidden")}>Team</span>
+                  <Landmark className="size-4" />
+                  <span className={cn(collapsed && "lg:hidden")}>Settlements</span>
                   <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="secondary">
                     Soon
                   </Badge>
@@ -105,10 +119,10 @@ export function AppSidebar({
                 <div
                   aria-disabled="true"
                   className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
-                  title="Settlements is coming soon"
+                  title="Team is coming soon"
                 >
-                  <Landmark className="size-4" />
-                  <span className={cn(collapsed && "lg:hidden")}>Settlements</span>
+                  <Users className="size-4" />
+                  <span className={cn(collapsed && "lg:hidden")}>Team</span>
                   <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="secondary">
                     Soon
                   </Badge>

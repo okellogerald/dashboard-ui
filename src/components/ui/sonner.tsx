@@ -4,6 +4,20 @@ import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
+function ToastIcon({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className: string;
+}) {
+  return (
+    <span className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full ${className}`}>
+      {children}
+    </span>
+  );
+}
+
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
 
@@ -13,19 +27,29 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       icons={{
         success: (
-          <CircleCheckIcon className="size-4" />
+          <ToastIcon className="bg-emerald-500/15 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
+            <CircleCheckIcon className="size-3.5" />
+          </ToastIcon>
         ),
         info: (
-          <InfoIcon className="size-4" />
+          <ToastIcon className="bg-primary/12 text-primary dark:bg-primary/20">
+            <InfoIcon className="size-3.5" />
+          </ToastIcon>
         ),
         warning: (
-          <TriangleAlertIcon className="size-4" />
+          <ToastIcon className="bg-amber-500/15 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
+            <TriangleAlertIcon className="size-3.5" />
+          </ToastIcon>
         ),
         error: (
-          <OctagonXIcon className="size-4" />
+          <ToastIcon className="bg-rose-500/15 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400">
+            <OctagonXIcon className="size-3.5" />
+          </ToastIcon>
         ),
         loading: (
-          <Loader2Icon className="size-4 animate-spin" />
+          <ToastIcon className="bg-muted text-muted-foreground">
+            <Loader2Icon className="size-3.5 animate-spin" />
+          </ToastIcon>
         ),
       }}
       style={

@@ -1,7 +1,7 @@
 import type { Wallet } from "@/lib/tembo-dashboard";
 
 export type WalletStatusCategory = "success" | "pending" | "failed";
-export type WalletViewStatus = "all" | string;
+export type WalletViewStatus = "Any Status" | string;
 export type WalletViewDirection = "all" | "credit" | "debit";
 
 export type WalletViewFilters = {

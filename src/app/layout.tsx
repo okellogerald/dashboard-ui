@@ -22,8 +22,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`h-full antialiased ${GeistSans.variable}`} suppressHydrationWarning>
-      <body className={`${GeistSans.className} min-h-full bg-background text-foreground`}>
+    <html
+      lang="en"
+      className={`h-full antialiased ${GeistSans.variable}`}
+      suppressHydrationWarning
+    >
+      <body
+        className={`${GeistSans.className} min-h-full bg-background text-foreground`}
+      >
         <Providers>{children}</Providers>
       </body>
     </html>

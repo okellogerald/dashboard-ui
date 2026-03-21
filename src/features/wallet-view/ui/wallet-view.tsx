@@ -4,11 +4,13 @@ import * as React from "react";
 
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import {
+  ArrowLeftRight,
   Check,
   ChevronLeft,
   ChevronRight,
   Copy,
   Download,
+  EllipsisVertical,
   Filter,
   Info,
   Loader2,
@@ -19,13 +21,20 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import {
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -81,7 +90,6 @@ import {
   buildCollectionHistoryDownloadQuery,
   buildDisbursementHistoryDownloadQuery,
   INITIAL_WALLET_VIEW_FILTERS,
-  WALLET_TABLE_SIZE_OPTIONS,
   toWalletViewModel,
 } from "@/features/wallet-view/presenters";
 import { useWalletView } from "@/features/wallet-view/use-wallet-view";
@@ -93,6 +101,7 @@ import type {
 } from "@/features/wallet-view/types";
 
 type PanelState =
+  | { kind: "change-wallet" }
   | { kind: "filters" }
   | { kind: "results-download" }
   | { kind: "statement"; walletId: string }
@@ -349,113 +358,6 @@ function getVisiblePageNumbers(currentPage: number, totalPages: number) {
   }
 
   return Array.from({ length: end - start + 1 }, (_, index) => start + index);
-}
-
-function WalletCard({
-  active,
-  onOpenInfo,
-  onOpenStatement,
-  onSelect,
-  wallet,
-}: {
-  active: boolean;
-  onOpenInfo: () => void;
-  onOpenStatement: () => void;
-  onSelect: () => void;
-  wallet: Wallet;
-}) {
-  const viewModel = toWalletViewModel(wallet);
-
-  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "Enter" && event.key !== " ") {
-      return;
-    }
-
-    event.preventDefault();
-    onSelect();
-  }
-
-  return (
-    <Card
-      className={cn(
-        "cursor-pointer border border-border/70 bg-card transition-all",
-        active
-          ? "ring-2 ring-primary/25 shadow-[0_16px_38px_-30px_rgba(22,32,44,0.4)]"
-          : "hover:ring-2 hover:ring-primary/12 hover:shadow-[0_14px_34px_-30px_rgba(22,32,44,0.28)]",
-      )}
-      onClick={onSelect}
-      onKeyDown={handleKeyDown}
-      role="button"
-      tabIndex={0}
-    >
-      <CardHeader className="space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl leading-none">{viewModel.flag}</span>
-              <CardTitle className="text-base">{wallet.accountName}</CardTitle>
-            </div>
-            <Badge
-              className="border-border/80 bg-muted/60 text-muted-foreground"
-              variant="outline"
-            >
-              {viewModel.typeLabel}
-            </Badge>
-          </div>
-          <span
-            aria-hidden="true"
-            className={cn(
-              "mt-1 size-3.5 rounded-full border-2",
-              active
-                ? "border-primary bg-primary shadow-[0_0_0_4px_rgba(40,171,227,0.14)]"
-                : "border-muted-foreground/20 bg-transparent",
-            )}
-          />
-        </div>
-      </CardHeader>
-      <CardContent>
-        <p className="text-sm font-medium text-muted-foreground">
-          Available Balance
-        </p>
-        <p className="mt-2 text-[1.75rem] font-semibold text-foreground">
-          {formatCurrency(wallet.balance.numericValue, wallet.currency)}
-        </p>
-      </CardContent>
-      {active ? (
-        <CardFooter className="grid grid-cols-[1fr_auto_1fr] gap-0 border-t bg-transparent p-0">
-          <Button
-            className="h-14 w-full rounded-none border-0 bg-transparent px-4 text-foreground hover:bg-muted/30"
-            onClick={(event) => {
-              event.stopPropagation();
-              onOpenInfo();
-            }}
-            size="sm"
-            variant="ghost"
-          >
-            <span className="inline-flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Info className="size-4" />
-            </span>
-            <span>View Info</span>
-          </Button>
-          <div className="h-full w-px bg-border" />
-          <Button
-            className="h-14 w-full rounded-none border-0 bg-transparent px-4 text-foreground hover:bg-muted/30"
-            onClick={(event) => {
-              event.stopPropagation();
-              onOpenStatement();
-            }}
-            size="sm"
-            variant="ghost"
-          >
-            <span className="inline-flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Download className="size-4" />
-            </span>
-            <span>Download Statement</span>
-          </Button>
-        </CardFooter>
-      ) : null}
-    </Card>
-  );
 }
 
 function renderWalletInfoItems(wallet: Wallet, balance: WalletInfo | null): DetailItem[] {
@@ -807,74 +709,107 @@ export function WalletView() {
 
   return (
     <>
-      <div className="space-y-6">
-        <section className="grid gap-4 xl:grid-cols-3">
-          {wallets.map((wallet) => (
-            <WalletCard
-              active={wallet.accountNo === selectedWallet?.accountNo}
-              key={wallet.accountNo}
-              onOpenInfo={() => {
-                openWalletInfoPanel(wallet.accountNo);
-              }}
-              onOpenStatement={() => {
-                openStatementPanel(wallet.accountNo);
-              }}
-              onSelect={() => {
-                selectWallet(wallet.accountNo);
-              }}
-              wallet={wallet}
-            />
-          ))}
-        </section>
-
-        <Card>
-          <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
             <div>
               <CardTitle className="text-lg">
-                {selectedWallet
-                  ? `${selectedWallet.accountName} Transactions History`
-                  : "Transactions History"}
+                {selectedWallet?.accountName ?? "Wallet"}
               </CardTitle>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Select a wallet card to review transaction history and open detail flows.
+              <p className="mt-1 text-sm font-medium text-foreground">
+                {selectedWallet
+                  ? formatCurrency(selectedWallet.balance.numericValue, selectedWallet.currency)
+                  : "—"}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Button onClick={openHistoryDownloadPanel} size="sm" variant="outline">
-                <Download className="size-4" />
-                Download Results
-              </Button>
-              <Button onClick={openFiltersPanel} size="sm" variant="outline">
-                <Filter className="size-4" />
-                Filters
-                {activeFilterCount ? (
-                  <Badge className="ml-1 bg-primary/10 text-primary" variant="outline">
-                    {activeFilterCount}
-                  </Badge>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={cn(
+                  buttonVariants({ size: "sm", variant: "outline" }),
+                  "gap-1.5",
+                )}
+              >
+                Actions
+                <EllipsisVertical className="size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem
+                  onClick={() => {
+                    if (selectedWallet) {
+                      openWalletInfoPanel(selectedWallet.accountNo);
+                    }
+                  }}
+                >
+                  <Info className="size-4" />
+                  View Info
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => {
+                    if (selectedWallet) {
+                      openStatementPanel(selectedWallet.accountNo);
+                    }
+                  }}
+                >
+                  <Download className="size-4" />
+                  Download Statement
+                </DropdownMenuItem>
+                {wallets.length > 1 ? (
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setPanelState({ kind: "change-wallet" });
+                    }}
+                  >
+                    <ArrowLeftRight className="size-4" />
+                    Change Wallet
+                  </DropdownMenuItem>
                 ) : null}
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex flex-col gap-2 text-sm text-muted-foreground lg:flex-row lg:items-center lg:justify-between">
-              <p>{activity.matchingCount} matching records</p>
-            </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </CardHeader>
 
-            <div className="overflow-hidden rounded-xl border">
+        <Separator />
+
+        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <CardTitle className="text-base">Transactions</CardTitle>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {activity.matchingCount} matching records
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button onClick={openHistoryDownloadPanel} size="sm" variant="outline">
+              <Download className="size-4" />
+              Download
+            </Button>
+            <Button onClick={openFiltersPanel} size="sm" variant="outline">
+              <Filter className="size-4" />
+              Filters
+              {activeFilterCount ? (
+                <Badge className="ml-1 border-primary/20 bg-primary/10 text-primary" variant="outline">
+                  {activeFilterCount}
+                </Badge>
+              ) : null}
+            </Button>
+          </div>
+        </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="overflow-hidden rounded-lg border">
               <div className="max-h-[38rem] overflow-y-auto">
                 <Table className="min-w-[1080px] table-auto">
-                  <TableHeader className="sticky top-0 z-10 bg-card shadow-[0_1px_0_rgba(15,23,42,0.08)]">
-                  <TableRow>
+                  <TableHeader className="sticky top-0 z-10 bg-muted/50 shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+                  <TableRow className="hover:bg-transparent">
                     <TableHead className="w-14">#</TableHead>
-                    <TableHead className="min-w-[11rem] bg-card">System Date</TableHead>
-                    <TableHead className="w-[10rem] bg-card">ID</TableHead>
-                    <TableHead className="min-w-[9rem] bg-card">MSISDN</TableHead>
-                    <TableHead className="min-w-[10rem] max-w-[12rem] bg-card">Channel</TableHead>
-                    <TableHead className="w-[10rem] bg-card">Reference</TableHead>
-                    <TableHead className="min-w-[8rem] bg-card text-right">Amount</TableHead>
-                    <TableHead className="min-w-[9rem] bg-card">Status</TableHead>
-                    <TableHead className="min-w-[14rem] max-w-[18rem] bg-card">Narration</TableHead>
+                    <TableHead className="min-w-[11rem]">System Date</TableHead>
+                    <TableHead className="w-[10rem]">ID</TableHead>
+                    <TableHead className="min-w-[9rem]">MSISDN</TableHead>
+                    <TableHead className="min-w-[10rem] max-w-[12rem]">Channel</TableHead>
+                    <TableHead className="w-[10rem]">Reference</TableHead>
+                    <TableHead className="min-w-[8rem] text-right">Amount</TableHead>
+                    <TableHead className="min-w-[9rem]">Status</TableHead>
+                    <TableHead className="min-w-[14rem] max-w-[18rem]">Narration</TableHead>
                   </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -890,7 +825,7 @@ export function WalletView() {
                   ) : activity.rows.length ? (
                     activity.rows.map((transaction, index) => (
                       <TableRow
-                        className="cursor-pointer"
+                        className="cursor-pointer even:bg-muted/30"
                         key={transaction.id}
                         onClick={() => {
                           setPanelState({
@@ -951,36 +886,9 @@ export function WalletView() {
             </div>
 
             <div className="flex flex-col gap-3 border-t pt-4 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-col gap-3 text-sm text-muted-foreground sm:flex-row sm:items-center">
-                <div className="flex items-center gap-2">
-                  <span>Show</span>
-                  <Select
-                    onValueChange={(value) => {
-                      setFilters((current) => ({
-                        ...current,
-                        page: 1,
-                        pageSize: Number(value),
-                      }));
-                    }}
-                    value={String(filters.pageSize)}
-                  >
-                    <SelectTrigger className="h-9 w-[92px] shrink-0 bg-background">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {WALLET_TABLE_SIZE_OPTIONS.map((option) => (
-                        <SelectItem key={option} value={String(option)}>
-                          {option}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <span>entries</span>
-                </div>
-                <p>
-                  Showing {pageStart} to {pageEnd} of {activity.matchingCount} entries
-                </p>
-              </div>
+              <p className="text-sm text-muted-foreground">
+                Showing {pageStart} to {pageEnd} of {activity.matchingCount} entries
+              </p>
 
               {activity.totalPages > 1 ? (
                 <div className="flex flex-wrap items-center gap-2">
@@ -1034,8 +942,7 @@ export function WalletView() {
               ) : null}
             </div>
           </CardContent>
-        </Card>
-      </div>
+      </Card>
 
       <Sheet
         onOpenChange={(open) => {
@@ -1584,6 +1491,55 @@ export function WalletView() {
                   Close
                 </Button>
               </SheetFooter>
+            </div>
+          ) : null}
+
+          {panelState?.kind === "change-wallet" ? (
+            <div className="flex h-full flex-col">
+              <SheetHeader>
+                <SheetTitle>Change Wallet</SheetTitle>
+                <SheetDescription>
+                  Select a wallet to view its transactions.
+                </SheetDescription>
+              </SheetHeader>
+              <SheetBody>
+                <div className="divide-y divide-border">
+                  {wallets.map((wallet) => {
+                    const isActive = wallet.accountNo === selectedWallet?.accountNo;
+
+                    return (
+                      <button
+                        className="flex w-full items-center gap-3 px-1 py-3.5 text-left transition-colors hover:bg-muted/50"
+                        key={wallet.accountNo}
+                        onClick={() => {
+                          selectWallet(wallet.accountNo);
+                          window.setTimeout(() => {
+                            closePanel();
+                          }, 400);
+                        }}
+                        type="button"
+                      >
+                        <span className={cn(
+                          "flex size-5 shrink-0 items-center justify-center rounded-full",
+                          isActive
+                            ? "bg-primary text-primary-foreground"
+                            : "border border-border",
+                        )}>
+                          {isActive ? <Check className="size-3" /> : null}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium text-foreground">
+                            {wallet.accountName}
+                          </p>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {formatCurrency(wallet.balance.numericValue, wallet.currency)}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </SheetBody>
             </div>
           ) : null}
         </SheetContent>

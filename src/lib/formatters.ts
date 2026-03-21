@@ -1,6 +1,6 @@
 import { formatDateTimeLabel } from "@/lib/date";
 
-export function formatCurrency(amount: number, currency: string) {
+export function formatCurrency(amount: number, currency: string = "TZS") {
   try {
     return new Intl.NumberFormat("en-US", {
       currency,

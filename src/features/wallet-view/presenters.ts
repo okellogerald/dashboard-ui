@@ -158,7 +158,7 @@ function applyDisbursementQueryFilters(
     query.whereStatus(filters.status as never);
   }
 
-  if (filters.channel.trim()) {
+  if (filters.channel.trim() !== "Any Channel") {
     query.whereChannel(filters.channel.trim() as never);
   }
 

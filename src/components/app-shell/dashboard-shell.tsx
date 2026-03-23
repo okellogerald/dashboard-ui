@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { AppSidebar } from "@/components/app-shell/app-sidebar";
 import { AppTopbar } from "@/components/app-shell/app-topbar";
+import { FlowOutlet } from "@/lib/flows";
 import { cn } from "@/lib/utils";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
@@ -44,6 +45,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
       </div>
+      <FlowOutlet />
     </div>
   );
 }

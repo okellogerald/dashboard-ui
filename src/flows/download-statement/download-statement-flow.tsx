@@ -1,0 +1,161 @@
+"use client";
+
+import * as React from "react";
+import { Download, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  SheetBody,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { downloadWalletStatement } from "@/domains/wallet/client";
+import type { WalletStatementRange } from "@/domains/wallet/types";
+import { parseDateInput, statementDefaultRange, toDateInputValue } from "@/lib/date";
+import { formatCurrency } from "@/lib/formatters";
+import { useFlow, type FlowPropsMap, Flow } from "@/lib/flows";
+import { UnauthorizedError } from "@/lib/api";
+import { toWalletViewModel } from "@/features/wallet-view/presenters";
+
+type Props = FlowPropsMap[Flow.DownloadStatement];
+
+function getDefaultRange(): WalletStatementRange {
+  const range = statementDefaultRange();
+  return {
+    endDate: toDateInputValue(range.end),
+    startDate: toDateInputValue(range.start),
+  };
+}
+
+export default function DownloadStatementFlow({ wallet }: Props) {
+  const { closeFlow } = useFlow();
+  const [range, setRange] = React.useState<WalletStatementRange>(getDefaultRange);
+  const [isPending, setIsPending] = React.useState(false);
+
+  async function handleDownload() {
+    const startDate = parseDateInput(range.startDate);
+    const endDate = parseDateInput(range.endDate);
+
+    if (!startDate || !endDate || startDate.getTime() > endDate.getTime()) {
+      toast.error("Choose a valid statement date range.");
+      return;
+    }
+
+    try {
+      setIsPending(true);
+      await downloadWalletStatement(wallet.accountNo, range);
+      toast.success("Wallet statement downloaded.");
+      closeFlow();
+    } catch (error) {
+      if (error instanceof UnauthorizedError) {
+        return;
+      }
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Wallet statement download failed.",
+      );
+    } finally {
+      setIsPending(false);
+    }
+  }
+
+  const viewModel = toWalletViewModel(wallet);
+
+  return (
+    <div className="flex h-full flex-col">
+      <SheetHeader>
+        <SheetTitle>Download Statement</SheetTitle>
+        <SheetDescription>
+          Export a statement for {wallet.accountName}.
+        </SheetDescription>
+      </SheetHeader>
+      <SheetBody className="space-y-5">
+        <section className="space-y-3">
+          <h3 className="text-sm font-semibold text-foreground">Wallet</h3>
+          <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-muted-foreground">Account Name</p>
+              <div className="text-sm text-foreground">{wallet.accountName}</div>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-muted-foreground">Type</p>
+              <div className="text-sm text-foreground">{viewModel.typeLabel}</div>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-muted-foreground">Available Balance</p>
+              <div className="text-sm text-foreground">
+                {formatCurrency(wallet.balance.numericValue, wallet.currency)}
+              </div>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-muted-foreground">Account Number</p>
+              <div className="text-sm text-foreground">
+                <span className="font-mono text-xs">{wallet.accountNo}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h3 className="text-sm font-semibold text-foreground">Statement Range</h3>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground">Start Date</p>
+              <Input
+                onChange={(event) => {
+                  setRange((current) => ({
+                    ...current,
+                    startDate: event.target.value,
+                  }));
+                }}
+                type="date"
+                value={range.startDate}
+              />
+            </div>
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground">End Date</p>
+              <Input
+                onChange={(event) => {
+                  setRange((current) => ({
+                    ...current,
+                    endDate: event.target.value,
+                  }));
+                }}
+                type="date"
+                value={range.endDate}
+              />
+            </div>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            A CSV file will be generated from the wallet statement endpoint for
+            the selected date range.
+          </p>
+        </section>
+      </SheetBody>
+      <SheetFooter>
+        <Button onClick={closeFlow} variant="ghost">
+          Cancel
+        </Button>
+        <Button
+          disabled={isPending}
+          onClick={() => {
+            void handleDownload();
+          }}
+        >
+          {isPending ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <Download className="size-4" />
+          )}
+          Download CSV
+        </Button>
+      </SheetFooter>
+    </div>
+  );
+}

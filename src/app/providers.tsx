@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 
 import { Toaster } from "@/components/ui/sonner";
+import { FlowProvider } from "@/lib/flows";
 import { makeQueryClient } from "@/lib/query-client";
 import { useIdleTimeout } from "@/lib/use-idle-timeout";
 import * as AuthClient from "@/domains/auth/client";
@@ -46,9 +47,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
       enableSystem
     >
       <QueryClientProvider client={queryClient}>
-        <IdleTimeoutGuard>
-          {children}
-        </IdleTimeoutGuard>
+        <FlowProvider>
+          <IdleTimeoutGuard>
+            {children}
+          </IdleTimeoutGuard>
+        </FlowProvider>
         <Toaster closeButton position="top-right" />
       </QueryClientProvider>
     </ThemeProvider>

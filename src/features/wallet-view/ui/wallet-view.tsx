@@ -63,23 +63,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { downloadCollectionHistory } from "@/domains/collection/client";
-import { CollectionQueries, collectionQueryKeys } from "@/domains/collection/queries";
-import { downloadDisbursementHistory } from "@/domains/disbursement/client";
-import { DisbursementQueries, disbursementQueryKeys } from "@/domains/disbursement/queries";
-import { downloadWalletStatement } from "@/domains/wallet/client";
-import { WalletQueries, walletQueryKeys } from "@/domains/wallet/queries";
-import type { WalletStatementRange } from "@/domains/wallet/types";
+import { collectionQueryKeys } from "@/domains/collection/queries";
+import { disbursementQueryKeys } from "@/domains/disbursement/queries";
+import { walletQueryKeys } from "@/domains/wallet/queries";
 import { authQueryKeys } from "@/domains/auth/queries";
-import { UnauthorizedError } from "@/lib/api";
-import {
-  inclusiveDayCount,
-  parseDateInput,
-  resolveHistoryDateRange,
-  statementDefaultRange,
-  toDateInputValue,
-} from "@/lib/date";
 import { formatCurrency, formatTransactionTimestamp } from "@/lib/formatters";
+import { Flow, useFlow } from "@/lib/flows";
 import {
   BANK_PAYOUT_CHANNEL,
   COLLECTION_STATUS,
@@ -87,34 +76,28 @@ import {
   MOBILE_PAYOUT_CHANNEL,
   PAYOUT_STATUS,
 } from "@/lib/tembo-dashboard";
-import type { Collection, Payout, Wallet, WalletInfo } from "@/lib/tembo-dashboard";
+import type { Wallet } from "@/lib/tembo-dashboard";
 import { cn } from "@/lib/utils";
 import {
-  buildCollectionHistoryDownloadQuery,
-  buildDisbursementHistoryDownloadQuery,
+  getWalletKind,
   INITIAL_WALLET_VIEW_FILTERS,
-  toWalletViewModel,
 } from "@/features/wallet-view/presenters";
 import { useWalletView } from "@/features/wallet-view/use-wallet-view";
 import type {
-  WalletActivityRow,
   WalletStatusCategory,
   WalletViewFilters,
   WalletViewStatus,
 } from "@/features/wallet-view/types";
 
-type PanelState =
-  | { kind: "change-wallet" }
-  | { kind: "filters" }
-  | { kind: "results-download" }
-  | { kind: "statement"; walletId: string }
-  | { kind: "transaction"; transaction: WalletActivityRow }
-  | { kind: "wallet-info"; walletId: string };
+// ---------------------------------------------------------------------------
+// Filters panel state — kept local because it's specific to wallet-view
+// ---------------------------------------------------------------------------
 
-type DetailItem = {
-  label: string;
-  value: React.ReactNode;
-};
+type FiltersPanelState = { open: boolean };
+
+// ---------------------------------------------------------------------------
+// Shared presentational helpers
+// ---------------------------------------------------------------------------
 
 function StatusBadge({
   category,
@@ -140,38 +123,6 @@ function StatusBadge({
   return <Badge className="bg-rose-500/15 text-rose-700">{value}</Badge>;
 }
 
-function PanelSection({
-  children,
-  title,
-}: {
-  children: React.ReactNode;
-  title: string;
-}) {
-  return (
-    <section className="space-y-3">
-      <div>
-        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function DetailGrid({ items }: { items: DetailItem[] }) {
-  return (
-    <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-      {items.map((item) => (
-        <div className="space-y-1" key={item.label}>
-          <p className="text-xs font-medium text-muted-foreground">
-            {item.label}
-          </p>
-          <div className="text-sm text-foreground">{item.value}</div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function resolveText(value: string | null | undefined) {
   if (!value) {
     return "—";
@@ -179,81 +130,6 @@ function resolveText(value: string | null | undefined) {
 
   const trimmed = value.trim();
   return trimmed ? trimmed : "—";
-}
-
-function getStatementRangeFromFilters(
-  filters: WalletViewFilters,
-): WalletStatementRange {
-  const fallbackRange = statementDefaultRange();
-
-  return {
-    endDate: filters.endDate ?? toDateInputValue(fallbackRange.end),
-    startDate: filters.startDate ?? toDateInputValue(fallbackRange.start),
-  };
-}
-
-function getHistoryDownloadRangeFromFilters(
-  filters: WalletViewFilters,
-): WalletStatementRange {
-  const resolved = resolveHistoryDateRange(filters.startDate, filters.endDate);
-
-  return {
-    endDate: toDateInputValue(resolved.end),
-    startDate: toDateInputValue(resolved.start),
-  };
-}
-
-function getHistoryDownloadValidationMessage(range: WalletStatementRange) {
-  const startDate = parseDateInput(range.startDate);
-  const endDate = parseDateInput(range.endDate);
-
-  if (!startDate || !endDate) {
-    return "Choose a valid start and end date.";
-  }
-
-  if (startDate.getTime() > endDate.getTime()) {
-    return "Start date cannot be after end date.";
-  }
-
-  if (inclusiveDayCount(startDate, endDate) > 7) {
-    return "Date range cannot exceed 7 days.";
-  }
-
-  return null;
-}
-
-function getActiveFilterCount(filters: WalletViewFilters) {
-  let count = 0;
-
-  if (filters.channel.trim()) {
-    count += 1;
-  }
-
-  if (filters.status !== "Any Status") {
-    count += 1;
-  }
-
-  if (filters.id.trim()) {
-    count += 1;
-  }
-
-  if (filters.msisdn.trim()) {
-    count += 1;
-  }
-
-  if (filters.reference.trim()) {
-    count += 1;
-  }
-
-  if (filters.startDate) {
-    count += 1;
-  }
-
-  if (filters.endDate) {
-    count += 1;
-  }
-
-  return count;
 }
 
 function formatCompactValue(value: string | null | undefined) {
@@ -310,6 +186,61 @@ function CopyableValue({ value }: { value: string | null | undefined }) {
   );
 }
 
+function PanelSection({
+  children,
+  title,
+}: {
+  children: React.ReactNode;
+  title: string;
+}) {
+  return (
+    <section className="space-y-3">
+      <div>
+        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Pure helpers
+// ---------------------------------------------------------------------------
+
+function getActiveFilterCount(filters: WalletViewFilters) {
+  let count = 0;
+
+  if (filters.channel.trim()) {
+    count += 1;
+  }
+
+  if (filters.status !== "Any Status") {
+    count += 1;
+  }
+
+  if (filters.id.trim()) {
+    count += 1;
+  }
+
+  if (filters.msisdn.trim()) {
+    count += 1;
+  }
+
+  if (filters.reference.trim()) {
+    count += 1;
+  }
+
+  if (filters.startDate) {
+    count += 1;
+  }
+
+  if (filters.endDate) {
+    count += 1;
+  }
+
+  return count;
+}
+
 function getStatusOptions(wallet: Wallet | null) {
   const statuses = wallet?.isCollectionWallet()
     ? COLLECTION_STATUS
@@ -363,131 +294,13 @@ function getVisiblePageNumbers(currentPage: number, totalPages: number) {
   return Array.from({ length: end - start + 1 }, (_, index) => start + index);
 }
 
-function renderWalletInfoItems(wallet: Wallet, balance: WalletInfo | null): DetailItem[] {
-  const viewModel = toWalletViewModel(wallet);
-
-  return [
-    { label: "Account Name", value: wallet.accountName },
-    { label: "Type", value: viewModel.typeLabel },
-    { label: "Country", value: `${viewModel.flag} ${viewModel.country}` },
-    { label: "Account Number", value: <span className="font-mono text-xs">{wallet.accountNo}</span> },
-    { label: "Currency", value: wallet.currency },
-    {
-      label: "Available Balance",
-      value: formatCurrency(
-        balance?.availableBalance.numericValue ?? wallet.balance.numericValue,
-        balance?.currencyCode ?? wallet.currency,
-      ),
-    },
-    {
-      label: "Current Balance",
-      value: balance
-        ? formatCurrency(balance.currentBalance.numericValue, balance.currencyCode)
-        : "—",
-    },
-    {
-      label: "Actual Balance",
-      value: balance
-        ? formatCurrency(balance.actualBalance.numericValue, balance.currencyCode)
-        : "—",
-    },
-    { label: "Account Status", value: resolveText(balance?.accountStatus) },
-  ];
-}
-
-function renderCollectionDetailItems(collection: Collection): DetailItem[] {
-  return [
-    { label: "ID", value: <span className="font-mono text-xs">{collection.id}</span> },
-    {
-      label: "System Date",
-      value: formatTransactionTimestamp(collection.createdAt.toISOString()),
-    },
-    {
-      label: "Transaction Date",
-      value: formatTransactionTimestamp(collection.transactionDate.toISOString()),
-    },
-    { label: "Status", value: resolveText(collection.status) },
-    { label: "Status Message", value: resolveText(collection.statusMessage) },
-    { label: "MSISDN", value: resolveText(collection.msisdn) },
-    { label: "Channel", value: resolveText(collection.channel) },
-    { label: "Reference", value: resolveText(collection.reference) },
-    { label: "Partner Reference", value: resolveText(collection.partnerReference) },
-    {
-      label: "Amount",
-      value: formatCurrency(collection.amount.numericValue, collection.currencyCode),
-    },
-    {
-      label: "Posted Amount",
-      value: collection.postedAmount
-        ? formatCurrency(collection.postedAmount.numericValue, collection.currencyCode)
-        : "—",
-    },
-    {
-      label: "Service Fee",
-      value: collection.serviceFee
-        ? formatCurrency(collection.serviceFee.numericValue, collection.currencyCode)
-        : "—",
-    },
-    { label: "Wallet ID", value: resolveText(collection.walletId) },
-    { label: "Account Number", value: <span className="font-mono text-xs">{collection.accountNo}</span> },
-    { label: "Transaction ID", value: resolveText(collection.transactionId) },
-    { label: "Request ID", value: resolveText(collection.requestId) },
-    {
-      label: "Completed At",
-      value: collection.completedAt
-        ? formatTransactionTimestamp(collection.completedAt.toISOString())
-        : "—",
-    },
-    { label: "Narration", value: resolveText(collection.narration) },
-    { label: "Notes", value: resolveText(collection.notes) },
-  ];
-}
-
-function renderDisbursementDetailItems(payout: Payout): DetailItem[] {
-  return [
-    { label: "ID", value: <span className="font-mono text-xs">{payout.id}</span> },
-    {
-      label: "System Date",
-      value: formatTransactionTimestamp(payout.createdAt.toISOString()),
-    },
-    {
-      label: "Transaction Date",
-      value: formatTransactionTimestamp(payout.transactionDate.toISOString()),
-    },
-    { label: "Status", value: resolveText(payout.statusCodeText) },
-    { label: "Status Description", value: resolveText(payout.statusDescription) },
-    { label: "MSISDN", value: resolveText(payout.msisdn) },
-    { label: "Channel", value: resolveText(payout.serviceCode) },
-    { label: "Reference", value: resolveText(payout.transactionRef) },
-    { label: "Transaction ID", value: resolveText(payout.transactionId) },
-    { label: "Request ID", value: resolveText(payout.requestId) },
-    { label: "Recipient", value: resolveText(payout.recipientNames) },
-    {
-      label: "Amount",
-      value: formatCurrency(payout.amount.numericValue, payout.currencyCode),
-    },
-    {
-      label: "Posted Amount",
-      value: payout.postedAmount
-        ? formatCurrency(payout.postedAmount.numericValue, payout.currencyCode)
-        : "—",
-    },
-    {
-      label: "Service Fee",
-      value: payout.serviceFee
-        ? formatCurrency(payout.serviceFee.numericValue, payout.currencyCode)
-        : "—",
-    },
-    { label: "Wallet ID", value: resolveText(payout.walletId) },
-    { label: "External ID", value: resolveText(payout.externalId) },
-    { label: "Receipt Number", value: resolveText(payout.receiptNumber) },
-    { label: "Narration", value: resolveText(payout.narration) },
-    { label: "Notes", value: resolveText(payout.notes) },
-  ];
-}
+// ---------------------------------------------------------------------------
+// Main component
+// ---------------------------------------------------------------------------
 
 export function WalletView() {
   const queryClient = useQueryClient();
+  const { startFlow } = useFlow();
   const {
     activity,
     defaultWalletId,
@@ -501,52 +314,11 @@ export function WalletView() {
     walletsQuery,
   } = useWalletView();
 
-  const [panelState, setPanelState] = React.useState<PanelState | null>(null);
+  const [filtersPanel, setFiltersPanel] = React.useState<FiltersPanelState>({
+    open: false,
+  });
   const [draftFilters, setDraftFilters] = React.useState<WalletViewFilters>(
     INITIAL_WALLET_VIEW_FILTERS,
-  );
-  const [statementRange, setStatementRange] = React.useState<WalletStatementRange>(
-    () => getStatementRangeFromFilters(INITIAL_WALLET_VIEW_FILTERS),
-  );
-  const [historyDownloadRange, setHistoryDownloadRange] =
-    React.useState<WalletStatementRange>(() =>
-      getHistoryDownloadRangeFromFilters(INITIAL_WALLET_VIEW_FILTERS),
-    );
-  const [isStatementDownloadPending, setIsStatementDownloadPending] =
-    React.useState(false);
-  const [isHistoryDownloadPending, setIsHistoryDownloadPending] =
-    React.useState(false);
-
-  const panelWalletId =
-    panelState?.kind === "wallet-info" || panelState?.kind === "statement"
-      ? panelState.walletId
-      : null;
-  const panelWallet =
-    wallets.find((wallet) => wallet.accountNo === panelWalletId) ?? null;
-  const panelTransaction =
-    panelState?.kind === "transaction" ? panelState.transaction : null;
-
-  const walletInfoQuery = WalletQueries.useFetchWalletInfo(panelWalletId, {
-    enabled: panelState?.kind === "wallet-info" && Boolean(panelWalletId),
-  });
-  const walletBalanceQuery = WalletQueries.useFetchWalletBalance(panelWalletId, {
-    enabled: panelState?.kind === "wallet-info" && Boolean(panelWalletId),
-  });
-  const collectionDetailQuery = CollectionQueries.useFetchCollection(
-    panelTransaction?.kind === "collection" ? panelTransaction.id : null,
-    {
-      enabled:
-        panelState?.kind === "transaction" &&
-        panelTransaction?.kind === "collection",
-    },
-  );
-  const disbursementDetailQuery = DisbursementQueries.useFetchDisbursement(
-    panelTransaction?.kind === "disbursement" ? panelTransaction.id : null,
-    {
-      enabled:
-        panelState?.kind === "transaction" &&
-        panelTransaction?.kind === "disbursement",
-    },
   );
 
   const isRefreshing =
@@ -568,8 +340,6 @@ export function WalletView() {
     ? Math.min(activity.page * activity.pageSize, activity.matchingCount)
     : 0;
   const visiblePageNumbers = getVisiblePageNumbers(activity.page, activity.totalPages);
-  const historyDownloadValidationMessage =
-    getHistoryDownloadValidationMessage(historyDownloadRange);
 
   async function refreshDashboard() {
     await Promise.all([
@@ -582,101 +352,11 @@ export function WalletView() {
 
   function openFiltersPanel() {
     setDraftFilters(filters);
-    setPanelState({ kind: "filters" });
+    setFiltersPanel({ open: true });
   }
 
-  function openHistoryDownloadPanel() {
-    setHistoryDownloadRange(getHistoryDownloadRangeFromFilters(filters));
-    setPanelState({ kind: "results-download" });
-  }
-
-  function openWalletInfoPanel(walletId: string) {
-    setPanelState({ kind: "wallet-info", walletId });
-  }
-
-  function openStatementPanel(walletId: string) {
-    setStatementRange(getStatementRangeFromFilters(filters));
-    setPanelState({ kind: "statement", walletId });
-  }
-
-  function closePanel() {
-    setPanelState(null);
-  }
-
-  async function handleStatementDownload() {
-    if (panelState?.kind !== "statement") {
-      return;
-    }
-
-    const startDate = parseDateInput(statementRange.startDate);
-    const endDate = parseDateInput(statementRange.endDate);
-
-    if (!startDate || !endDate || startDate.getTime() > endDate.getTime()) {
-      toast.error("Choose a valid statement date range.");
-      return;
-    }
-
-    try {
-      setIsStatementDownloadPending(true);
-      await downloadWalletStatement(panelState.walletId, statementRange);
-      toast.success("Wallet statement downloaded.");
-      closePanel();
-    } catch (error) {
-      if (error instanceof UnauthorizedError) {
-        return;
-      }
-
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Wallet statement download failed.",
-      );
-    } finally {
-      setIsStatementDownloadPending(false);
-    }
-  }
-
-  async function handleHistoryDownload() {
-    if (!selectedWallet) {
-      return;
-    }
-
-    const validationMessage =
-      getHistoryDownloadValidationMessage(historyDownloadRange);
-
-    if (validationMessage) {
-      toast.error(validationMessage);
-      return;
-    }
-
-    try {
-      setIsHistoryDownloadPending(true);
-
-      if (selectedWallet.isCollectionWallet()) {
-        await downloadCollectionHistory(
-          buildCollectionHistoryDownloadQuery(filters, historyDownloadRange),
-        );
-      } else {
-        await downloadDisbursementHistory(
-          buildDisbursementHistoryDownloadQuery(filters, historyDownloadRange),
-        );
-      }
-
-      toast.success("Transactions history downloaded.");
-      closePanel();
-    } catch (error) {
-      if (error instanceof UnauthorizedError) {
-        return;
-      }
-
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Transactions history download failed.",
-      );
-    } finally {
-      setIsHistoryDownloadPending(false);
-    }
+  function closeFiltersPanel() {
+    setFiltersPanel({ open: false });
   }
 
   if (walletsQuery.isLoading) {
@@ -738,7 +418,12 @@ export function WalletView() {
                 <Button
                   className="rounded-r-none border-r-0"
                   onClick={() => {
-                    setPanelState({ kind: "change-wallet" });
+                    startFlow(Flow.ChangeWallet, {
+                      defaultWalletId,
+                      onSelectWallet: selectWallet,
+                      selectedWalletId: selectedWallet?.accountNo ?? null,
+                      wallets,
+                    });
                   }}
                   size="sm"
                   variant="outline"
@@ -761,7 +446,9 @@ export function WalletView() {
                   <DropdownMenuItem
                     onClick={() => {
                       if (selectedWallet) {
-                        openWalletInfoPanel(selectedWallet.accountNo);
+                        startFlow(Flow.WalletInfo, {
+                          walletId: selectedWallet.accountNo,
+                        });
                       }
                     }}
                   >
@@ -771,7 +458,9 @@ export function WalletView() {
                   <DropdownMenuItem
                     onClick={() => {
                       if (selectedWallet) {
-                        openStatementPanel(selectedWallet.accountNo);
+                        startFlow(Flow.DownloadStatement, {
+                          wallet: selectedWallet,
+                        });
                       }
                     }}
                   >
@@ -809,7 +498,19 @@ export function WalletView() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button onClick={openHistoryDownloadPanel} size="sm" variant="outline">
+            <Button
+              onClick={() => {
+                if (selectedWallet) {
+                  startFlow(Flow.DownloadHistory, {
+                    filters,
+                    kind: getWalletKind(selectedWallet),
+                    wallet: selectedWallet,
+                  });
+                }
+              }}
+              size="sm"
+              variant="outline"
+            >
               <Download className="size-4" />
               Download
             </Button>
@@ -857,10 +558,7 @@ export function WalletView() {
                         className="cursor-pointer even:bg-muted/30"
                         key={transaction.id}
                         onClick={() => {
-                          setPanelState({
-                            kind: "transaction",
-                            transaction,
-                          });
+                          startFlow(Flow.TransactionDetails, { transaction });
                         }}
                       >
                         <TableCell>
@@ -996,607 +694,214 @@ export function WalletView() {
           </CardContent>
       </Card>
 
+      {/* Filters panel — stays local because it manages wallet-view-specific draft state */}
       <Sheet
         onOpenChange={(open) => {
           if (!open) {
-            closePanel();
+            closeFiltersPanel();
           }
         }}
-        open={Boolean(panelState)}
+        open={filtersPanel.open}
       >
         <SheetContent side="right">
-          {panelState?.kind === "filters" ? (
-            <div className="flex h-full flex-col">
-              <SheetHeader>
-                <SheetTitle>Filter Transactions</SheetTitle>
-                <SheetDescription>
-                  Adjust the history table filters for the selected wallet.
-                </SheetDescription>
-              </SheetHeader>
-              <SheetBody className="space-y-5">
-                <PanelSection title="Filters">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        Channel
-                      </p>
-                      <Select
-                        onValueChange={(value) => {
-                          const nextChannel =
-                            value && value !== "Any Channel" ? value : "";
-
-                          setDraftFilters((current) => ({
-                            ...current,
-                            channel: nextChannel,
-                            page: 1,
-                          }));
-                        }}
-                        value={draftFilters.channel || "Any Channel"}
-                      >
-                        <SelectTrigger className="h-10 w-full bg-background">
-                          <SelectValue placeholder="Channel" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem label="Any Channel" value="Any Channel">Any Channel</SelectItem>
-                          {channelOptions.map((channel) => (
-                            <SelectItem key={channel} value={channel}>
-                              {channel}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        Status
-                      </p>
-                      <Select
-                        onValueChange={(value) => {
-                          setDraftFilters((current) => ({
-                            ...current,
-                            page: 1,
-                            status: value as WalletViewStatus,
-                          }));
-                        }}
-                        value={draftFilters.status}
-                      >
-                        <SelectTrigger className="h-10 w-full bg-background">
-                          <SelectValue placeholder="Status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem label="Any Status" value="Any Status">Any Status</SelectItem>
-                          {statusOptions.map((status) => (
-                            <SelectItem key={status} value={status}>
-                              {status}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                </PanelSection>
-
-                <PanelSection title="Search">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        Transaction ID
-                      </p>
-                      <Input
-                        className="h-10 bg-background"
-                        onChange={(event) => {
-                          setDraftFilters((current) => ({
-                            ...current,
-                            id: event.target.value,
-                            page: 1,
-                          }));
-                        }}
-                        placeholder="Exact transaction ID"
-                        value={draftFilters.id}
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        Reference
-                      </p>
-                      <Input
-                        className="h-10 bg-background"
-                        onChange={(event) => {
-                          setDraftFilters((current) => ({
-                            ...current,
-                            page: 1,
-                            reference: event.target.value,
-                          }));
-                        }}
-                        placeholder="Reference value"
-                        value={draftFilters.reference}
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        MSISDN
-                      </p>
-                      <Input
-                        className="h-10 bg-background"
-                        onChange={(event) => {
-                          setDraftFilters((current) => ({
-                            ...current,
-                            msisdn: event.target.value,
-                            page: 1,
-                          }));
-                        }}
-                        placeholder="Recipient or sender number"
-                        value={draftFilters.msisdn}
-                      />
-                    </div>
-                  </div>
-                </PanelSection>
-
-                <PanelSection title="Date Range">
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        Start Date
-                      </p>
-                      <Input
-                        className="h-10 bg-background"
-                        onChange={(event) => {
-                          setDraftFilters((current) => ({
-                            ...current,
-                            page: 1,
-                            startDate: event.target.value || null,
-                          }));
-                        }}
-                        type="date"
-                        value={draftFilters.startDate ?? ""}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        End Date
-                      </p>
-                      <Input
-                        className="h-10 bg-background"
-                        onChange={(event) => {
-                          setDraftFilters((current) => ({
-                            ...current,
-                            endDate: event.target.value || null,
-                            page: 1,
-                          }));
-                        }}
-                        type="date"
-                        value={draftFilters.endDate ?? ""}
-                      />
-                    </div>
-                  </div>
-                </PanelSection>
-              </SheetBody>
-              <SheetFooter className="justify-between">
-                <Button
-                  onClick={() => {
-                    setDraftFilters(INITIAL_WALLET_VIEW_FILTERS);
-                    setFilters(INITIAL_WALLET_VIEW_FILTERS);
-                    closePanel();
-                  }}
-                  variant="outline"
-                >
-                  Reset
-                </Button>
-                <div className="flex items-center gap-2">
-                  <Button onClick={closePanel} variant="ghost">
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      setFilters({
-                        ...draftFilters,
-                        direction: "all",
-                        page: 1,
-                      });
-                      closePanel();
-                    }}
-                  >
-                    Apply Filters
-                  </Button>
-                </div>
-              </SheetFooter>
-            </div>
-          ) : null}
-
-          {panelState?.kind === "wallet-info" ? (
-            <div className="flex h-full flex-col">
-              <SheetHeader>
-                <SheetTitle>Wallet Information</SheetTitle>
-                <SheetDescription>
-                  {panelWallet ? panelWallet.accountName : "Selected wallet"}
-                </SheetDescription>
-              </SheetHeader>
-              <SheetBody className="space-y-5">
-                {walletInfoQuery.isLoading || walletBalanceQuery.isLoading ? (
-                  <div className="flex min-h-[12rem] items-center justify-center">
-                    <Loader2 className="size-5 animate-spin text-muted-foreground" />
-                  </div>
-                ) : panelWallet ? (
-                  <PanelSection title="Overview">
-                    <DetailGrid
-                      items={renderWalletInfoItems(
-                        walletInfoQuery.data ?? panelWallet,
-                        walletBalanceQuery.data ?? null,
-                      )}
-                    />
-                  </PanelSection>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    Wallet information is unavailable.
-                  </p>
-                )}
-              </SheetBody>
-              <SheetFooter>
-                <Button onClick={closePanel} variant="outline">
-                  Close
-                </Button>
-              </SheetFooter>
-            </div>
-          ) : null}
-
-          {panelState?.kind === "results-download" ? (
-            <div className="flex h-full flex-col">
-              <SheetHeader>
-                <SheetTitle>Download Results</SheetTitle>
-                <SheetDescription>
-                  Export the current transaction history filters for the selected wallet
-                  type.
-                </SheetDescription>
-              </SheetHeader>
-              <SheetBody className="space-y-5">
-                {selectedWallet ? (
-                  <PanelSection title="Scope">
-                    <DetailGrid
-                      items={[
-                        {
-                          label: "Wallet",
-                          value: selectedWallet.accountName,
-                        },
-                        {
-                          label: "Type",
-                          value: toWalletViewModel(selectedWallet).typeLabel,
-                        },
-                        {
-                          label: "Channel",
-                          value: filters.channel.trim() || "Any Channel",
-                        },
-                        {
-                          label: "Status",
-                          value: filters.status,
-                        },
-                        ...(filters.id.trim()
-                          ? [{ label: "Transaction ID", value: filters.id.trim() }]
-                          : []),
-                        ...(filters.reference.trim()
-                          ? [{ label: "Reference", value: filters.reference.trim() }]
-                          : []),
-                        ...(filters.msisdn.trim()
-                          ? [{ label: "MSISDN", value: filters.msisdn.trim() }]
-                          : []),
-                      ]}
-                    />
-                  </PanelSection>
-                ) : null}
-
-                <PanelSection title="Export Range">
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        Start Date
-                      </p>
-                      <Input
-                        className="h-10 bg-background"
-                        onChange={(event) => {
-                          setHistoryDownloadRange((current) => ({
-                            ...current,
-                            startDate: event.target.value,
-                          }));
-                        }}
-                        type="date"
-                        value={historyDownloadRange.startDate}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        End Date
-                      </p>
-                      <Input
-                        className="h-10 bg-background"
-                        onChange={(event) => {
-                          setHistoryDownloadRange((current) => ({
-                            ...current,
-                            endDate: event.target.value,
-                          }));
-                        }}
-                        type="date"
-                        value={historyDownloadRange.endDate}
-                      />
-                    </div>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    A maximum of 7 days can be exported. If the table had no date
-                    range, the last 7 days are preselected automatically.
-                  </p>
-                  {historyDownloadValidationMessage ? (
-                    <p className="text-sm font-medium text-rose-600">
-                      {historyDownloadValidationMessage}
+          <div className="flex h-full flex-col">
+            <SheetHeader>
+              <SheetTitle>Filter Transactions</SheetTitle>
+              <SheetDescription>
+                Adjust the history table filters for the selected wallet.
+              </SheetDescription>
+            </SheetHeader>
+            <SheetBody className="space-y-5">
+              <PanelSection title="Filters">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Channel
                     </p>
-                  ) : null}
-                </PanelSection>
-              </SheetBody>
-              <SheetFooter>
-                <Button onClick={closePanel} variant="ghost">
+                    <Select
+                      onValueChange={(value) => {
+                        const nextChannel =
+                          value && value !== "Any Channel" ? value : "";
+
+                        setDraftFilters((current) => ({
+                          ...current,
+                          channel: nextChannel,
+                          page: 1,
+                        }));
+                      }}
+                      value={draftFilters.channel || "Any Channel"}
+                    >
+                      <SelectTrigger className="h-10 w-full bg-background">
+                        <SelectValue placeholder="Channel" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem label="Any Channel" value="Any Channel">Any Channel</SelectItem>
+                        {channelOptions.map((channel) => (
+                          <SelectItem key={channel} value={channel}>
+                            {channel}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Status
+                    </p>
+                    <Select
+                      onValueChange={(value) => {
+                        setDraftFilters((current) => ({
+                          ...current,
+                          page: 1,
+                          status: value as WalletViewStatus,
+                        }));
+                      }}
+                      value={draftFilters.status}
+                    >
+                      <SelectTrigger className="h-10 w-full bg-background">
+                        <SelectValue placeholder="Status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem label="Any Status" value="Any Status">Any Status</SelectItem>
+                        {statusOptions.map((status) => (
+                          <SelectItem key={status} value={status}>
+                            {status}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </PanelSection>
+
+              <PanelSection title="Search">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Transaction ID
+                    </p>
+                    <Input
+                      className="h-10 bg-background"
+                      onChange={(event) => {
+                        setDraftFilters((current) => ({
+                          ...current,
+                          id: event.target.value,
+                          page: 1,
+                        }));
+                      }}
+                      placeholder="Exact transaction ID"
+                      value={draftFilters.id}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Reference
+                    </p>
+                    <Input
+                      className="h-10 bg-background"
+                      onChange={(event) => {
+                        setDraftFilters((current) => ({
+                          ...current,
+                          page: 1,
+                          reference: event.target.value,
+                        }));
+                      }}
+                      placeholder="Reference value"
+                      value={draftFilters.reference}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      MSISDN
+                    </p>
+                    <Input
+                      className="h-10 bg-background"
+                      onChange={(event) => {
+                        setDraftFilters((current) => ({
+                          ...current,
+                          msisdn: event.target.value,
+                          page: 1,
+                        }));
+                      }}
+                      placeholder="Recipient or sender number"
+                      value={draftFilters.msisdn}
+                    />
+                  </div>
+                </div>
+              </PanelSection>
+
+              <PanelSection title="Date Range">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Start Date
+                    </p>
+                    <Input
+                      className="h-10 bg-background"
+                      onChange={(event) => {
+                        setDraftFilters((current) => ({
+                          ...current,
+                          page: 1,
+                          startDate: event.target.value || null,
+                        }));
+                      }}
+                      type="date"
+                      value={draftFilters.startDate ?? ""}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      End Date
+                    </p>
+                    <Input
+                      className="h-10 bg-background"
+                      onChange={(event) => {
+                        setDraftFilters((current) => ({
+                          ...current,
+                          endDate: event.target.value || null,
+                          page: 1,
+                        }));
+                      }}
+                      type="date"
+                      value={draftFilters.endDate ?? ""}
+                    />
+                  </div>
+                </div>
+              </PanelSection>
+            </SheetBody>
+            <SheetFooter className="justify-between">
+              <Button
+                onClick={() => {
+                  setDraftFilters(INITIAL_WALLET_VIEW_FILTERS);
+                  setFilters(INITIAL_WALLET_VIEW_FILTERS);
+                  closeFiltersPanel();
+                }}
+                variant="outline"
+              >
+                Reset
+              </Button>
+              <div className="flex items-center gap-2">
+                <Button onClick={closeFiltersPanel} variant="ghost">
                   Cancel
                 </Button>
                 <Button
-                  disabled={Boolean(historyDownloadValidationMessage) || isHistoryDownloadPending}
                   onClick={() => {
-                    void handleHistoryDownload();
+                    setFilters({
+                      ...draftFilters,
+                      direction: "all",
+                      page: 1,
+                    });
+                    closeFiltersPanel();
                   }}
                 >
-                  {isHistoryDownloadPending ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Download className="size-4" />
-                  )}
-                  Download Results
+                  Apply Filters
                 </Button>
-              </SheetFooter>
-            </div>
-          ) : null}
-
-          {panelState?.kind === "statement" ? (
-            <div className="flex h-full flex-col">
-              <SheetHeader>
-                <SheetTitle>Download Statement</SheetTitle>
-                <SheetDescription>
-                  {panelWallet
-                    ? `Export a statement for ${panelWallet.accountName}.`
-                    : "Export a wallet statement."}
-                </SheetDescription>
-              </SheetHeader>
-              <SheetBody className="space-y-5">
-                {panelWallet ? (
-                  <PanelSection title="Wallet">
-                    <DetailGrid
-                      items={[
-                        { label: "Account Name", value: panelWallet.accountName },
-                        {
-                          label: "Type",
-                          value: toWalletViewModel(panelWallet).typeLabel,
-                        },
-                        {
-                          label: "Available Balance",
-                          value: formatCurrency(
-                            panelWallet.balance.numericValue,
-                            panelWallet.currency,
-                          ),
-                        },
-                        {
-                          label: "Account Number",
-                          value: (
-                            <span className="font-mono text-xs">
-                              {panelWallet.accountNo}
-                            </span>
-                          ),
-                        },
-                      ]}
-                    />
-                  </PanelSection>
-                ) : null}
-
-                <PanelSection title="Statement Range">
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        Start Date
-                      </p>
-                      <Input
-                        onChange={(event) => {
-                          setStatementRange((current) => ({
-                            ...current,
-                            startDate: event.target.value,
-                          }));
-                        }}
-                        type="date"
-                        value={statementRange.startDate}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        End Date
-                      </p>
-                      <Input
-                        onChange={(event) => {
-                          setStatementRange((current) => ({
-                            ...current,
-                            endDate: event.target.value,
-                          }));
-                        }}
-                        type="date"
-                        value={statementRange.endDate}
-                      />
-                    </div>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    A CSV file will be generated from the wallet statement endpoint for the selected date range.
-                  </p>
-                </PanelSection>
-              </SheetBody>
-              <SheetFooter>
-                <Button onClick={closePanel} variant="ghost">
-                  Cancel
-                </Button>
-                <Button
-                  disabled={isStatementDownloadPending}
-                  onClick={() => {
-                    void handleStatementDownload();
-                  }}
-                >
-                  {isStatementDownloadPending ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Download className="size-4" />
-                  )}
-                  Download CSV
-                </Button>
-              </SheetFooter>
-            </div>
-          ) : null}
-
-          {panelState?.kind === "transaction" ? (
-            <div className="flex h-full flex-col">
-              <SheetHeader>
-                <SheetTitle>Transaction Details</SheetTitle>
-                <SheetDescription>
-                  Reference {resolveText(panelTransaction?.reference)}
-                </SheetDescription>
-              </SheetHeader>
-              <SheetBody className="space-y-5">
-                {panelTransaction ? (
-                  <PanelSection title="Selected Transaction">
-                    <DetailGrid
-                      items={[
-                        { label: "ID", value: <span className="font-mono text-xs">{panelTransaction.id}</span> },
-                        {
-                          label: "System Date",
-                          value: formatTransactionTimestamp(panelTransaction.systemDate),
-                        },
-                        {
-                          label: "Transaction Date",
-                          value: formatTransactionTimestamp(panelTransaction.transactionDate),
-                        },
-                        { label: "MSISDN", value: resolveText(panelTransaction.msisdn) },
-                        { label: "Channel", value: panelTransaction.channel },
-                        { label: "Reference", value: resolveText(panelTransaction.reference) },
-                        {
-                          label: "Amount",
-                          value: formatCurrency(
-                            panelTransaction.amount,
-                            panelTransaction.currency,
-                          ),
-                        },
-                        {
-                          label: "Status",
-                          value: (
-                            <StatusBadge
-                              category={panelTransaction.statusCategory}
-                              value={panelTransaction.status}
-                            />
-                          ),
-                        },
-                        {
-                          label: "Narration",
-                          value: resolveText(panelTransaction.narration),
-                        },
-                      ]}
-                    />
-                  </PanelSection>
-                ) : null}
-
-                {panelTransaction?.kind === "collection" ? (
-                  collectionDetailQuery.isLoading ? (
-                    <div className="flex min-h-[12rem] items-center justify-center">
-                      <Loader2 className="size-5 animate-spin text-muted-foreground" />
-                    </div>
-                  ) : collectionDetailQuery.isError ? (
-                    <p className="text-sm text-muted-foreground">
-                      {collectionDetailQuery.error.message}
-                    </p>
-                  ) : collectionDetailQuery.data ? (
-                    <PanelSection title="Full Collection Details">
-                      <DetailGrid items={renderCollectionDetailItems(collectionDetailQuery.data)} />
-                    </PanelSection>
-                  ) : null
-                ) : null}
-
-                {panelTransaction?.kind === "disbursement" ? (
-                  disbursementDetailQuery.isLoading ? (
-                    <div className="flex min-h-[12rem] items-center justify-center">
-                      <Loader2 className="size-5 animate-spin text-muted-foreground" />
-                    </div>
-                  ) : disbursementDetailQuery.isError ? (
-                    <p className="text-sm text-muted-foreground">
-                      {disbursementDetailQuery.error.message}
-                    </p>
-                  ) : disbursementDetailQuery.data ? (
-                    <PanelSection title="Full Disbursement Details">
-                      <DetailGrid
-                        items={renderDisbursementDetailItems(disbursementDetailQuery.data)}
-                      />
-                    </PanelSection>
-                  ) : null
-                ) : null}
-              </SheetBody>
-              <SheetFooter>
-                <Button onClick={closePanel} variant="outline">
-                  Close
-                </Button>
-              </SheetFooter>
-            </div>
-          ) : null}
-
-          {panelState?.kind === "change-wallet" ? (
-            <div className="flex h-full flex-col">
-              <SheetHeader>
-                <SheetTitle>Change Wallet</SheetTitle>
-                <SheetDescription>
-                  Select a wallet to view its transactions.
-                </SheetDescription>
-              </SheetHeader>
-              <SheetBody>
-                <div className="divide-y divide-border">
-                  {wallets.map((wallet) => {
-                    const isActive = wallet.accountNo === selectedWallet?.accountNo;
-
-                    return (
-                      <button
-                        className="flex w-full items-center gap-3 px-1 py-3.5 text-left transition-colors hover:bg-muted/50"
-                        key={wallet.accountNo}
-                        onClick={() => {
-                          selectWallet(wallet.accountNo);
-                          window.setTimeout(() => {
-                            closePanel();
-                          }, 400);
-                        }}
-                        type="button"
-                      >
-                        <span className={cn(
-                          "flex size-5 shrink-0 items-center justify-center rounded-full",
-                          isActive
-                            ? "bg-primary text-primary-foreground"
-                            : "border border-border",
-                        )}>
-                          {isActive ? <Check className="size-3" /> : null}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-medium text-foreground">
-                              {wallet.accountName}
-                            </p>
-                            {wallet.accountNo === defaultWalletId ? (
-                              <Bookmark className="size-3 fill-muted-foreground text-muted-foreground" />
-                            ) : null}
-                          </div>
-                          <p className="mt-0.5 text-xs text-muted-foreground">
-                            {formatCurrency(wallet.balance.numericValue, wallet.currency)}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </SheetBody>
-            </div>
-          ) : null}
+              </div>
+            </SheetFooter>
+          </div>
         </SheetContent>
       </Sheet>
     </>

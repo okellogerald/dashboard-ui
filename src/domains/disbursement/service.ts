@@ -1,4 +1,5 @@
-import { createPayoutRepository } from "@/lib/tembo-dashboard-server";
+import { getApiBaseUrl } from "@/lib/env";
+import { PayoutRepository } from "@/lib/tembo-dashboard";
 import type { PayoutQuery } from "@/lib/tembo-dashboard";
 
 export const DisbursementService = {
@@ -6,10 +7,10 @@ export const DisbursementService = {
     token: string,
     query?: PayoutQuery | URLSearchParams,
   ) {
-    return createPayoutRepository(token).getPayouts(query);
+    return new PayoutRepository({ root: getApiBaseUrl(), token }).getPayouts(query);
   },
 
   async fetchDisbursementStats(token: string) {
-    return createPayoutRepository(token).getPayoutStats();
+    return new PayoutRepository({ root: getApiBaseUrl(), token }).getPayoutStats();
   },
 };

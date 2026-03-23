@@ -27,7 +27,7 @@ export const WalletQueries = {
     return useQuery({
       queryFn: WalletClient.fetchAllWallets,
       queryKey: walletQueryKeys.list(),
-      staleTime: 60_000,
+      staleTime: 0,
     });
   },
 
@@ -38,6 +38,7 @@ export const WalletQueries = {
       queryKey: walletId
         ? walletQueryKeys.detail(walletId)
         : [...walletQueryKeys.all, "detail", "idle"] as const,
+      staleTime: 0,
     });
   },
 
@@ -51,6 +52,7 @@ export const WalletQueries = {
       queryKey: walletId
         ? walletQueryKeys.balance(walletId)
         : [...walletQueryKeys.all, "balance", "idle"] as const,
+      staleTime: 0,
     });
   },
 
@@ -66,6 +68,7 @@ export const WalletQueries = {
         walletId && range
           ? walletQueryKeys.statement(walletId, range)
           : [...walletQueryKeys.all, "statement", "idle"] as const,
+      staleTime: 0,
     });
   },
 };

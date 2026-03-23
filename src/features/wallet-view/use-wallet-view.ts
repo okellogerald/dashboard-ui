@@ -63,23 +63,24 @@ export function useWalletView() {
 
   const collectionQuery =
     selectedWallet?.isCollectionWallet() && filters.direction !== "debit"
-      ? buildCollectionActivityQuery(filters)
+      ? buildCollectionActivityQuery(selectedWallet.accountNo, filters)
       : null;
 
   const disbursementQuery =
     selectedWallet?.isDisbursementWallet() && filters.direction !== "credit"
-      ? buildDisbursementActivityQuery(filters)
+      ? buildDisbursementActivityQuery(selectedWallet.accountNo, filters)
       : null;
 
-  const collectionsQuery = CollectionQueries.useFetchCollections(collectionQuery, {
-    enabled: Boolean(collectionQuery),
-  });
+  const collectionsQuery = CollectionQueries.useFetchCollections(
+    selectedWallet?.accountNo ?? null,
+    collectionQuery,
+    { enabled: Boolean(collectionQuery) },
+  );
 
   const disbursementsQuery = DisbursementQueries.useFetchDisbursements(
+    selectedWallet?.accountNo ?? null,
     disbursementQuery,
-    {
-      enabled: Boolean(disbursementQuery),
-    },
+    { enabled: Boolean(disbursementQuery) },
   );
 
   let activity: WalletActivityResult = createEmptyWalletActivityResult(filters);

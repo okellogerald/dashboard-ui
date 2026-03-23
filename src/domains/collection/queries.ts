@@ -9,19 +9,24 @@ import type { CollectionQuery } from "@/lib/tembo-dashboard";
 
 export const collectionQueryKeys = {
   all: ["collections"] as const,
-  list: (queryString: string) =>
-    [...collectionQueryKeys.all, "list", queryString] as const,
+  list: (walletId: string, queryString: string) =>
+    [...collectionQueryKeys.all, "list", walletId, queryString] as const,
   stats: () => [...collectionQueryKeys.all, "stats"] as const,
 };
 
 export const CollectionQueries = {
-  useFetchCollections(query: CollectionQuery | null, options?: { enabled?: boolean }) {
+  useFetchCollections(
+    walletId: string | null,
+    query: CollectionQuery | null,
+    options?: { enabled?: boolean },
+  ) {
     return useQuery({
-      enabled: Boolean(query) && options?.enabled !== false,
+      enabled: Boolean(walletId && query) && options?.enabled !== false,
       queryFn: () => CollectionClient.fetchCollections(query!),
-      queryKey: query
-        ? collectionQueryKeys.list(query.toQueryString())
-        : [...collectionQueryKeys.all, "list", "idle"] as const,
+      queryKey:
+        walletId && query
+          ? collectionQueryKeys.list(walletId, query.toQueryString())
+          : [...collectionQueryKeys.all, "list", "idle"] as const,
     });
   },
 

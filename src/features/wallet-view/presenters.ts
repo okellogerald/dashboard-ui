@@ -163,9 +163,10 @@ function applyDisbursementQueryFilters(
   return query;
 }
 
-export function buildCollectionActivityQuery(filters: WalletViewFilters) {
+export function buildCollectionActivityQuery(walletId: string, filters: WalletViewFilters) {
   return applyCollectionQueryFilters(
     CollectionQuery.create()
+      .whereAccount(walletId)
       .paginate(filters.page, filters.pageSize)
       .orderByDesc("createdAt"),
     filters,
@@ -176,9 +177,10 @@ export function buildCollectionActivityQuery(filters: WalletViewFilters) {
   );
 }
 
-export function buildDisbursementActivityQuery(filters: WalletViewFilters) {
+export function buildDisbursementActivityQuery(walletId: string, filters: WalletViewFilters) {
   return applyDisbursementQueryFilters(
     PayoutQuery.create()
+      .where("accountNo", walletId)
       .paginate(filters.page, filters.pageSize)
       .orderByDesc("createdAt"),
     filters,
@@ -190,11 +192,13 @@ export function buildDisbursementActivityQuery(filters: WalletViewFilters) {
 }
 
 export function buildCollectionHistoryDownloadQuery(
+  walletId: string,
   filters: WalletViewFilters,
   dateRange: QueryDateRange,
 ) {
   return applyCollectionQueryFilters(
     CollectionQuery.create()
+      .whereAccount(walletId)
       .paginate(1, WALLET_HISTORY_DOWNLOAD_LIMIT)
       .orderByDesc("createdAt"),
     filters,
@@ -203,11 +207,13 @@ export function buildCollectionHistoryDownloadQuery(
 }
 
 export function buildDisbursementHistoryDownloadQuery(
+  walletId: string,
   filters: WalletViewFilters,
   dateRange: QueryDateRange,
 ) {
   return applyDisbursementQueryFilters(
     PayoutQuery.create()
+      .where("accountNo", walletId)
       .paginate(1, WALLET_HISTORY_DOWNLOAD_LIMIT)
       .orderByDesc("createdAt"),
     filters,

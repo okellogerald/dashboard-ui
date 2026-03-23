@@ -3,3 +3,43 @@
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
+
+# currentDate
+Today's date is 2026-03-23.
+
+# Code Organization
+
+## Domain Layer (`src/domains/<domain>/`)
+
+Each domain (auth, wallet, collection, disbursement, transfer) has up to four files:
+
+| File | Name Pattern | Runs On | Purpose |
+|------|-------------|---------|---------|
+| `client.ts` | `WalletClient` | Browser | Calls internal `/api/*` routes. Used by queries/hooks. |
+| `service.ts` | `WalletService` | Server | Calls the real TemboPlus API. Used by API route handlers. |
+| `queries.ts` | `WalletQueries` | Browser | React Query hooks wrapping the client. e.g. `WalletQueries.useFetchAllWallets()` |
+| `types.ts` | — | Both | Shared TypeScript types for the domain. |
+
+**Data flow:** Component → `WalletQueries.useFetchX()` → `WalletClient.fetchX()` → `/api/wallets` → `WalletService.fetchX(token)` → TemboPlus API
+
+## API Routes (`src/app/api/`)
+
+- Protected routes use `withAuth` from `@/lib/auth` — no manual session checks.
+- Login route (`/api/auth/login`) is the only unprotected POST.
+- Session route (`/api/auth/session`) has special cookie-clearing logic and uses `getDashboardSession` directly.
+
+```ts
+// Standard pattern:
+export const GET = withAuth(async (session, request, context) => { ... });
+```
+
+## Features vs Flows
+
+- **Features** (`src/features/`) — Page-level UI tied to a route (e.g. `wallet-view`, `sign-in`).
+- **Flows** (`src/flows/`) — Global UI triggered from anywhere via `useFlow()`. Render as sheets/modals. See `src/lib/flows/` for the registry.
+
+## Naming Conventions
+
+- Domain objects: `XxxClient`, `XxxService`, `XxxQueries` (e.g. `CollectionClient`, `CollectionService`, `CollectionQueries`)
+- Query keys: `xxxQueryKeys` (e.g. `walletQueryKeys`)
+- Always use the namespace when calling: `WalletQueries.useFetchAllWallets()`, `WalletClient.fetchAllWallets()`, `WalletService.fetchAllWallets(token)`

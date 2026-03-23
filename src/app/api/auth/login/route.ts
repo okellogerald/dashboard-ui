@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { authenticateUser } from "@/domains/auth/server";
+import { AuthService } from "@/domains/auth/service";
 import { loginSchema } from "@/domains/auth/types";
 import {
   buildDashboardSession,
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { token, user } = await authenticateUser(parsed.data);
+    const { token, user } = await AuthService.authenticateUser(parsed.data);
     const response = NextResponse.json({
       user: {
         email: user.email,

@@ -19,16 +19,6 @@ type CollectionListResponse = {
   pagination: PaginationDTO;
 };
 
-function reviveCollection(collection: CollectionJson) {
-  const model = CollectionModel.fromJSON(collection);
-
-  if (!model) {
-    throw new Error("Invalid collection data received.");
-  }
-
-  return model;
-}
-
 function reviveSummary(summary: TransactionSummaryJson) {
   const model = TransactionSummaryModel.fromJSON(summary);
 
@@ -39,33 +29,29 @@ function reviveSummary(summary: TransactionSummaryJson) {
   return model;
 }
 
-export async function fetchCollections(query: CollectionQuery) {
-  const response = await api.get<CollectionListResponse>(
-    `/api/collections?${query.toSearchParams().toString()}`,
-  );
+export const CollectionClient = {
+  async fetchCollections(query: CollectionQuery) {
+    const response = await api.get<CollectionListResponse>(
+      `/api/collections?${query.toSearchParams().toString()}`,
+    );
 
-  return {
-    collections: CollectionModel.createManyFromJson(response.collections),
-    pagination: response.pagination,
-  };
-}
+    return {
+      collections: CollectionModel.createManyFromJson(response.collections),
+      pagination: response.pagination,
+    };
+  },
 
-export async function fetchCollection(collectionId: string) {
-  const response = await api.get<CollectionJson>(`/api/collections/${collectionId}`);
+  async fetchCollectionStats() {
+    const response = await api.get<TransactionSummaryJson>("/api/collections/stats");
 
-  return reviveCollection(response);
-}
+    return reviveSummary(response);
+  },
 
-export async function fetchCollectionStats() {
-  const response = await api.get<TransactionSummaryJson>("/api/collections/stats");
+  async downloadCollectionHistory(query: CollectionQuery) {
+    const report = await api.get<ReportDownloadResult>(
+      `/api/collections/download-history?${query.toSearchParams().toString()}`,
+    );
 
-  return reviveSummary(response);
-}
-
-export async function downloadCollectionHistory(query: CollectionQuery) {
-  const report = await api.get<ReportDownloadResult>(
-    `/api/collections/download-history?${query.toSearchParams().toString()}`,
-  );
-
-  await downloadReport(report);
-}
+    await downloadReport(report);
+  },
+};

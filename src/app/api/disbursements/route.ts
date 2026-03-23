@@ -1,19 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-import { fetchDisbursements } from "@/domains/disbursement/server";
+import { DisbursementService } from "@/domains/disbursement/service";
 import { PayoutQuery } from "@/lib/tembo-dashboard";
-import { getDashboardSession } from "@/lib/auth";
+import { withAuth } from "@/lib/auth";
 
-export async function GET(request: NextRequest) {
-  const session = await getDashboardSession(request);
-
-  if (!session) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-
+export const GET = withAuth(async (session, request) => {
   try {
-    const query = PayoutQuery.fromSearchParams(request.nextUrl.searchParams);
-    const disbursements = await fetchDisbursements(session.token, query);
+    const url = new URL(request.url);
+    const query = PayoutQuery.fromSearchParams(url.searchParams);
+    const disbursements = await DisbursementService.fetchDisbursements(session.token, query);
 
     return NextResponse.json(disbursements);
   } catch (error) {
@@ -22,4 +17,4 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ message }, { status: 502 });
   }
-}
+});

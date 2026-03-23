@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { executeTransfer } from "@/domains/transfer/server";
-import { getDashboardSession } from "@/lib/auth";
+import { TransferService } from "@/domains/transfer/service";
+import { withAuth } from "@/lib/auth";
 
 const transferBodySchema = z.object({
   amount: z.number().int().positive("Amount must be a positive integer."),
@@ -11,13 +11,7 @@ const transferBodySchema = z.object({
   to: z.string().min(1, "Destination wallet is required."),
 });
 
-export async function POST(request: Request) {
-  const session = await getDashboardSession(request);
-
-  if (!session) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-
+export const POST = withAuth(async (session, request) => {
   let body: unknown;
 
   try {
@@ -38,7 +32,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await executeTransfer(session.token, parsed.data);
+    const result = await TransferService.executeTransfer(session.token, parsed.data);
 
     return NextResponse.json(result);
   } catch (error) {
@@ -47,4 +41,4 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ message }, { status: 502 });
   }
-}
+});

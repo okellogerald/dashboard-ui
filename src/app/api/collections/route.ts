@@ -1,19 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-import { fetchCollections } from "@/domains/collection/server";
+import { CollectionService } from "@/domains/collection/service";
 import { CollectionQuery } from "@/lib/tembo-dashboard";
-import { getDashboardSession } from "@/lib/auth";
+import { withAuth } from "@/lib/auth";
 
-export async function GET(request: NextRequest) {
-  const session = await getDashboardSession(request);
-
-  if (!session) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-
+export const GET = withAuth(async (session, request) => {
   try {
-    const query = CollectionQuery.fromSearchParams(request.nextUrl.searchParams);
-    const collections = await fetchCollections(session.token, query);
+    const url = new URL(request.url);
+    const query = CollectionQuery.fromSearchParams(url.searchParams);
+    const collections = await CollectionService.fetchCollections(session.token, query);
 
     return NextResponse.json(collections);
   } catch (error) {
@@ -22,4 +17,4 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ message }, { status: 502 });
   }
-}
+});

@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import * as WalletClient from "@/domains/wallet/client";
+import { WalletClient } from "@/domains/wallet/client";
 import type { WalletStatementRange } from "@/domains/wallet/types";
 
 export const walletQueryKeys = {

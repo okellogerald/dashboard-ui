@@ -61,10 +61,9 @@ export default function TransferFlow({ fromWalletId }: Props) {
   const walletsQuery = WalletQueries.useFetchAllWallets();
   const transferMutation = TransferMutations.useTransfer();
 
-  const allWallets = walletsQuery.data ?? [];
   const transferableWallets = React.useMemo(
-    () => getTransferableWallets(allWallets),
-    [allWallets],
+    () => getTransferableWallets(walletsQuery.data ?? []),
+    [walletsQuery.data],
   );
 
   const [sourceId, setSourceId] = React.useState(fromWalletId ?? "");

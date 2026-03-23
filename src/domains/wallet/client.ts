@@ -64,77 +64,79 @@ function triggerFileDownload(filename: string, content: string, mimeType: string
   URL.revokeObjectURL(url);
 }
 
-export async function fetchAllWallets() {
-  const response = await api.get<WalletJson[]>("/api/wallets");
+export const WalletClient = {
+  async fetchAllWallets() {
+    const response = await api.get<WalletJson[]>("/api/wallets");
 
-  return response.map(reviveWallet);
-}
+    return response.map(reviveWallet);
+  },
 
-export async function fetchWalletInfo(walletId: string) {
-  const response = await api.get<WalletJson>(`/api/wallets/${walletId}`);
+  async fetchWalletInfo(walletId: string) {
+    const response = await api.get<WalletJson>(`/api/wallets/${walletId}`);
 
-  return reviveWallet(response);
-}
+    return reviveWallet(response);
+  },
 
-export async function fetchWalletBalance(walletId: string) {
-  const response = await api.get<WalletInfoJson>(
-    `/api/wallets/${walletId}/balance`,
-  );
+  async fetchWalletBalance(walletId: string) {
+    const response = await api.get<WalletInfoJson>(
+      `/api/wallets/${walletId}/balance`,
+    );
 
-  return reviveWalletInfo(response);
-}
+    return reviveWalletInfo(response);
+  },
 
-export async function fetchWalletStatement(
-  walletId: string,
-  range: WalletStatementRange,
-) {
-  const params = new URLSearchParams({
-    endDate: range.endDate,
-    startDate: range.startDate,
-  });
+  async fetchWalletStatement(
+    walletId: string,
+    range: WalletStatementRange,
+  ) {
+    const params = new URLSearchParams({
+      endDate: range.endDate,
+      startDate: range.startDate,
+    });
 
-  const response = await api.get<StatementEntryJson[]>(
-    `/api/wallets/${walletId}/statement?${params.toString()}`,
-  );
+    const response = await api.get<StatementEntryJson[]>(
+      `/api/wallets/${walletId}/statement?${params.toString()}`,
+    );
 
-  return StatementEntryModel.createManyFromJson(response);
-}
+    return StatementEntryModel.createManyFromJson(response);
+  },
 
-export async function downloadWalletStatement(
-  walletId: string,
-  range: WalletStatementRange,
-) {
-  const statement = await fetchWalletStatement(walletId, range);
-  const csvLines = [
-    [
-      "system_date",
-      "value_date",
-      "reference",
-      "narration",
-      "direction",
-      "amount",
-      "balance",
-      "account_no",
-      "currency",
-    ],
-    ...statement.map((entry) => [
-      entry.txnDate ?? "",
-      entry.valueDate ?? "",
-      entry.tranRefNo ?? "",
-      entry.narration ?? "",
-      entry.debitOrCredit,
-      entry.getTransactionAmount()?.numericValue ?? 0,
-      entry.balance.numericValue,
-      entry.accountNo ?? walletId,
-      entry.currency,
-    ]),
-  ]
-    .map((row) => row.map(escapeCsvValue).join(","))
-    .join("\n");
+  async downloadWalletStatement(
+    walletId: string,
+    range: WalletStatementRange,
+  ) {
+    const statement = await WalletClient.fetchWalletStatement(walletId, range);
+    const csvLines = [
+      [
+        "system_date",
+        "value_date",
+        "reference",
+        "narration",
+        "direction",
+        "amount",
+        "balance",
+        "account_no",
+        "currency",
+      ],
+      ...statement.map((entry) => [
+        entry.txnDate ?? "",
+        entry.valueDate ?? "",
+        entry.tranRefNo ?? "",
+        entry.narration ?? "",
+        entry.debitOrCredit,
+        entry.getTransactionAmount()?.numericValue ?? 0,
+        entry.balance.numericValue,
+        entry.accountNo ?? walletId,
+        entry.currency,
+      ]),
+    ]
+      .map((row) => row.map(escapeCsvValue).join(","))
+      .join("\n");
 
-  triggerFileDownload(
-    `wallet-statement-${walletId}-${range.startDate}-to-${range.endDate}.csv`,
-    csvLines,
-    "text/csv;charset=utf-8",
-  );
-}
+    triggerFileDownload(
+      `wallet-statement-${walletId}-${range.startDate}-to-${range.endDate}.csv`,
+      csvLines,
+      "text/csv;charset=utf-8",
+    );
+  },
+};

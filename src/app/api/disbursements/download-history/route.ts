@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
 import {
   ConfigService,
@@ -8,24 +8,19 @@ import {
   ReportType,
 } from "@/lib/frontend-core";
 import { PayoutQuery } from "@/lib/tembo-dashboard";
-import { getDashboardSession } from "@/lib/auth";
+import { withAuth } from "@/lib/auth";
 import { getPdfMakerBaseUrl } from "@/lib/env";
 
 type BuiltReportQuery = {
   build(): Record<string, string | number | boolean | undefined>;
 };
 
-export async function GET(request: NextRequest) {
-  const session = await getDashboardSession(request);
-
-  if (!session) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-
+export const GET = withAuth(async (session, request) => {
   try {
+    const url = new URL(request.url);
     const query = (
       PayoutQuery.fromSearchParams(
-        request.nextUrl.searchParams,
+        url.searchParams,
       ) as unknown as BuiltReportQuery
     ).build();
 
@@ -50,4 +45,4 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ message }, { status: 502 });
   }
-}
+});

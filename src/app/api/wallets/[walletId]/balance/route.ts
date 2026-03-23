@@ -1,22 +1,13 @@
 import { NextResponse } from "next/server";
 
-import { fetchWalletBalance } from "@/domains/wallet/server";
-import { getDashboardSession } from "@/lib/auth";
+import { WalletService } from "@/domains/wallet/service";
+import { withAuth } from "@/lib/auth";
 
-export async function GET(
-  request: Request,
-  context: { params: Promise<{ walletId: string }> },
-) {
-  const session = await getDashboardSession(request);
-
-  if (!session) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-
+export const GET = withAuth(async (session, _request, context) => {
   const { walletId } = await context.params;
 
   try {
-    const balance = await fetchWalletBalance(session.token, walletId);
+    const balance = await WalletService.fetchWalletBalance(session.token, walletId);
 
     return NextResponse.json(balance);
   } catch (error) {
@@ -27,4 +18,4 @@ export async function GET(
 
     return NextResponse.json({ message }, { status: 502 });
   }
-}
+});

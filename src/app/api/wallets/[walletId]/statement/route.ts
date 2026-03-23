@@ -1,24 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { fetchWalletStatement } from "@/domains/wallet/server";
-import { getDashboardSession } from "@/lib/auth";
+import { WalletService } from "@/domains/wallet/service";
+import { withAuth } from "@/lib/auth";
 
 const statementRangeSchema = z.object({
   endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 
-export async function GET(
-  request: Request,
-  context: { params: Promise<{ walletId: string }> },
-) {
-  const session = await getDashboardSession(request);
-
-  if (!session) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-
+export const GET = withAuth(async (session, request, context) => {
   const { walletId } = await context.params;
   const url = new URL(request.url);
   const parsed = statementRangeSchema.safeParse({
@@ -34,7 +25,7 @@ export async function GET(
   }
 
   try {
-    const statement = await fetchWalletStatement(
+    const statement = await WalletService.fetchWalletStatement(
       session.token,
       walletId,
       parsed.data,
@@ -49,4 +40,4 @@ export async function GET(
 
     return NextResponse.json({ message }, { status: 502 });
   }
-}
+});

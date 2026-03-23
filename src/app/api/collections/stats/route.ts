@@ -1,17 +1,11 @@
 import { NextResponse } from "next/server";
 
-import { fetchCollectionStats } from "@/domains/collection/server";
-import { getDashboardSession } from "@/lib/auth";
+import { CollectionService } from "@/domains/collection/service";
+import { withAuth } from "@/lib/auth";
 
-export async function GET(request: Request) {
-  const session = await getDashboardSession(request);
-
-  if (!session) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-
+export const GET = withAuth(async (session) => {
   try {
-    const summary = await fetchCollectionStats(session.token);
+    const summary = await CollectionService.fetchCollectionStats(session.token);
 
     return NextResponse.json(summary);
   } catch (error) {
@@ -22,4 +16,4 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ message }, { status: 502 });
   }
-}
+});

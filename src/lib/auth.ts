@@ -12,7 +12,7 @@ const dashboardSessionSchema = z.object({
   issuedAt: z.string(),
   token: z.string().min(1),
   user: z.object({
-    email: z.email(),
+    email: z.email().min(1),
     name: z.string().min(1),
   }),
 });
@@ -201,6 +201,44 @@ export async function setDashboardSession(
     secure: process.env.NODE_ENV === "production",
     value: await createDashboardSessionValue(session),
   });
+}
+
+/**
+ * Wraps an API route handler with session authentication.
+ *
+ * Checks for a valid dashboard session before calling the handler.
+ * If no session exists, returns a 401 JSON response immediately.
+ * The handler receives the authenticated session as its first argument,
+ * followed by the original request and optional route context.
+ *
+ * Usage:
+ * ```ts
+ * export const GET = withAuth(async (session, request, context) => {
+ *   const data = await SomeService.fetch(session.token);
+ *   return NextResponse.json(data);
+ * });
+ * ```
+ */
+export function withAuth<
+  C extends { params: Promise<Record<string, string>> } = {
+    params: Promise<Record<string, string>>;
+  },
+>(
+  handler: (
+    session: DashboardSession,
+    request: Request,
+    context: C,
+  ) => Promise<NextResponse>,
+) {
+  return async (request: Request, context: C) => {
+    const session = await getDashboardSession(request);
+
+    if (!session) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    return handler(session, request, context);
+  };
 }
 
 export function clearDashboardSession(response: NextResponse) {

@@ -13,8 +13,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { downloadCollectionHistory } from "@/domains/collection/client";
-import { downloadDisbursementHistory } from "@/domains/disbursement/client";
+import { CollectionClient } from "@/domains/collection/client";
+import { DisbursementClient } from "@/domains/disbursement/client";
 import type { WalletStatementRange } from "@/domains/wallet/types";
 import {
   inclusiveDayCount,
@@ -79,11 +79,11 @@ export default function DownloadHistoryFlow({ filters, kind, wallet }: Props) {
       setIsPending(true);
 
       if (kind === "collection") {
-        await downloadCollectionHistory(
+        await CollectionClient.downloadCollectionHistory(
           buildCollectionHistoryDownloadQuery(filters, range),
         );
       } else {
-        await downloadDisbursementHistory(
+        await DisbursementClient.downloadDisbursementHistory(
           buildDisbursementHistoryDownloadQuery(filters, range),
         );
       }

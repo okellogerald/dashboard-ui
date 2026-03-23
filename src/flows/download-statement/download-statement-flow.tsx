@@ -13,7 +13,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { downloadWalletStatement } from "@/domains/wallet/client";
+import { WalletClient } from "@/domains/wallet/client";
 import type { WalletStatementRange } from "@/domains/wallet/types";
 import { parseDateInput, statementDefaultRange, toDateInputValue } from "@/lib/date";
 import { formatCurrency } from "@/lib/formatters";
@@ -47,7 +47,7 @@ export default function DownloadStatementFlow({ wallet }: Props) {
 
     try {
       setIsPending(true);
-      await downloadWalletStatement(wallet.accountNo, range);
+      await WalletClient.downloadWalletStatement(wallet.accountNo, range);
       toast.success("Wallet statement downloaded.");
       closeFlow();
     } catch (error) {

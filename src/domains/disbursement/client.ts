@@ -19,16 +19,6 @@ type DisbursementListResponse = {
   payouts: PayoutJson[];
 };
 
-function reviveDisbursement(disbursement: PayoutJson) {
-  const model = PayoutModel.fromJSON(disbursement);
-
-  if (!model) {
-    throw new Error("Invalid disbursement data received.");
-  }
-
-  return model;
-}
-
 function reviveSummary(summary: TransactionSummaryJson) {
   const model = TransactionSummaryModel.fromJSON(summary);
 
@@ -39,37 +29,31 @@ function reviveSummary(summary: TransactionSummaryJson) {
   return model;
 }
 
-export async function fetchDisbursements(query: PayoutQuery) {
-  const response = await api.get<DisbursementListResponse>(
-    `/api/disbursements?${query.toSearchParams().toString()}`,
-  );
+export const DisbursementClient = {
+  async fetchDisbursements(query: PayoutQuery) {
+    const response = await api.get<DisbursementListResponse>(
+      `/api/disbursements?${query.toSearchParams().toString()}`,
+    );
 
-  return {
-    pagination: response.pagination,
-    payouts: PayoutModel.createManyFromJson(response.payouts),
-  };
-}
+    return {
+      pagination: response.pagination,
+      payouts: PayoutModel.createManyFromJson(response.payouts),
+    };
+  },
 
-export async function fetchDisbursement(disbursementId: string) {
-  const response = await api.get<PayoutJson>(
-    `/api/disbursements/${disbursementId}`,
-  );
+  async fetchDisbursementStats() {
+    const response = await api.get<TransactionSummaryJson>(
+      "/api/disbursements/stats",
+    );
 
-  return reviveDisbursement(response);
-}
+    return reviveSummary(response);
+  },
 
-export async function fetchDisbursementStats() {
-  const response = await api.get<TransactionSummaryJson>(
-    "/api/disbursements/stats",
-  );
+  async downloadDisbursementHistory(query: PayoutQuery) {
+    const report = await api.get<ReportDownloadResult>(
+      `/api/disbursements/download-history?${query.toSearchParams().toString()}`,
+    );
 
-  return reviveSummary(response);
-}
-
-export async function downloadDisbursementHistory(query: PayoutQuery) {
-  const report = await api.get<ReportDownloadResult>(
-    `/api/disbursements/download-history?${query.toSearchParams().toString()}`,
-  );
-
-  await downloadReport(report);
-}
+    await downloadReport(report);
+  },
+};

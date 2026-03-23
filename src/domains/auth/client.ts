@@ -16,18 +16,20 @@ function reviveSessionUser(user: SessionUser): AuthUser {
   });
 }
 
-export async function fetchSession() {
-  const response = await api.get<SessionResponse>("/api/auth/session");
+export const AuthClient = {
+  async fetchSession() {
+    const response = await api.get<SessionResponse>("/api/auth/session");
 
-  return reviveSessionUser(response.user);
-}
+    return reviveSessionUser(response.user);
+  },
 
-export async function login(credentials: LoginCredentials) {
-  const response = await api.post<LoginResponse>("/api/auth/login", credentials);
+  async login(credentials: LoginCredentials) {
+    const response = await api.post<LoginResponse>("/api/auth/login", credentials);
 
-  return reviveSessionUser(response.user);
-}
+    return reviveSessionUser(response.user);
+  },
 
-export async function logout() {
-  return api.post<LogoutResponse>("/api/auth/logout", {});
-}
+  async logout() {
+    return api.post<LogoutResponse>("/api/auth/logout", {});
+  },
+};

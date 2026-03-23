@@ -10,7 +10,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { FlowProvider } from "@/lib/flows";
 import { makeQueryClient } from "@/lib/query-client";
 import { useIdleTimeout } from "@/lib/use-idle-timeout";
-import * as AuthClient from "@/domains/auth/client";
+import { AuthClient } from "@/domains/auth/client";
 
 function IdleTimeoutGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

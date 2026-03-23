@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import * as AuthClient from "@/domains/auth/client";
+import { AuthClient } from "@/domains/auth/client";
 import type { LoginCredentials } from "@/domains/auth/types";
 
 export const authQueryKeys = {

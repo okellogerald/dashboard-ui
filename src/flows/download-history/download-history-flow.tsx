@@ -84,7 +84,7 @@ export default function DownloadHistoryFlow({ filters, kind, wallet }: Props) {
         );
       } else {
         await DisbursementClient.downloadDisbursementHistory(
-          buildDisbursementHistoryDownloadQuery(wallet.accountNo, filters, range),
+          buildDisbursementHistoryDownloadQuery(wallet.id, filters, range),
         );
       }
 

@@ -79,8 +79,22 @@ function sanitizeMsisdn(value: string) {
   return value.replace(/^\+/, "").replace(/\D/g, "");
 }
 
+export function resolveWalletKind(wallet: Wallet): WalletKind | null {
+  const normalizedType = wallet.type.trim().toUpperCase();
+
+  if (normalizedType.includes("COLLECTION")) {
+    return "collection";
+  }
+
+  if (normalizedType.includes("DISBURSEMENT")) {
+    return "disbursement";
+  }
+
+  return null;
+}
+
 export function getWalletKind(wallet: Wallet): WalletKind {
-  return wallet.isCollectionWallet() ? "collection" : "disbursement";
+  return resolveWalletKind(wallet) ?? "disbursement";
 }
 
 export function toWalletViewModel(wallet: Wallet): WalletViewModel {
@@ -180,7 +194,7 @@ export function buildCollectionActivityQuery(walletId: string, filters: WalletVi
 export function buildDisbursementActivityQuery(walletId: string, filters: WalletViewFilters) {
   return applyDisbursementQueryFilters(
     PayoutQuery.create()
-      .where("accountNo", walletId)
+      .whereWalletId(walletId)
       .paginate(filters.page, filters.pageSize)
       .orderByDesc("createdAt"),
     filters,
@@ -213,7 +227,7 @@ export function buildDisbursementHistoryDownloadQuery(
 ) {
   return applyDisbursementQueryFilters(
     PayoutQuery.create()
-      .where("accountNo", walletId)
+      .whereWalletId(walletId)
       .paginate(1, WALLET_HISTORY_DOWNLOAD_LIMIT)
       .orderByDesc("createdAt"),
     filters,

@@ -7,11 +7,11 @@ import {
   ArrowLeftRight,
   Bookmark,
   Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
   Download,
+  EllipsisVertical,
   Filter,
   Info,
   Loader2,
@@ -733,63 +733,68 @@ export function WalletView() {
               </p>
             </div>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                className={cn(
-                  buttonVariants({ size: "sm", variant: "outline" }),
-                  "gap-1.5",
-                )}
-              >
-                More
-                <ChevronDown className="size-3.5 text-muted-foreground" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem
+            <div className="flex items-center">
+              {wallets.length > 1 ? (
+                <Button
+                  className="rounded-r-none border-r-0"
                   onClick={() => {
-                    if (selectedWallet) {
-                      openWalletInfoPanel(selectedWallet.accountNo);
-                    }
+                    setPanelState({ kind: "change-wallet" });
                   }}
+                  size="sm"
+                  variant="outline"
                 >
-                  <Info className="size-4" />
-                  View Info
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    if (selectedWallet) {
-                      openStatementPanel(selectedWallet.accountNo);
-                    }
-                  }}
+                  <ArrowLeftRight className="size-4" />
+                  Change Wallet
+                </Button>
+              ) : null}
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  aria-label="Wallet actions"
+                  className={cn(
+                    buttonVariants({ size: "sm", variant: "outline" }),
+                    wallets.length > 1 ? "rounded-l-none px-2" : "px-2",
+                  )}
                 >
-                  <Download className="size-4" />
-                  Download Statement
-                </DropdownMenuItem>
-                {wallets.length > 1 ? (
+                  <EllipsisVertical className="size-4 text-muted-foreground" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
                   <DropdownMenuItem
                     onClick={() => {
-                      setPanelState({ kind: "change-wallet" });
+                      if (selectedWallet) {
+                        openWalletInfoPanel(selectedWallet.accountNo);
+                      }
                     }}
                   >
-                    <ArrowLeftRight className="size-4" />
-                    Change Wallet
+                    <Info className="size-4" />
+                    View Info
                   </DropdownMenuItem>
-                ) : null}
-                {selectedWallet && selectedWallet.accountNo !== defaultWalletId ? (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onClick={() => {
-                        setDefaultWallet(selectedWallet.accountNo);
-                        toast.success(`${selectedWallet.accountName} set as default wallet.`);
-                      }}
-                    >
-                      <Bookmark className="size-4" />
-                      Set as Default
-                    </DropdownMenuItem>
-                  </>
-                ) : null}
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      if (selectedWallet) {
+                        openStatementPanel(selectedWallet.accountNo);
+                      }
+                    }}
+                  >
+                    <Download className="size-4" />
+                    Download Statement
+                  </DropdownMenuItem>
+                  {selectedWallet && selectedWallet.accountNo !== defaultWalletId ? (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => {
+                          setDefaultWallet(selectedWallet.accountNo);
+                          toast.success(`${selectedWallet.accountName} set as default wallet.`);
+                        }}
+                      >
+                        <Bookmark className="size-4" />
+                        Set as Default
+                      </DropdownMenuItem>
+                    </>
+                  ) : null}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
         </CardHeader>
 

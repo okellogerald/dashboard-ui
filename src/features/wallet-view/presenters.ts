@@ -1,12 +1,9 @@
 import { endOfDay, startOfDay } from "date-fns";
 
 import { CollectionQuery, PayoutQuery } from "@/lib/tembo-dashboard";
-import type {
-  Collection,
-  Payout,
-  Wallet,
-} from "@/lib/tembo-dashboard";
+import type { Collection, Payout, Wallet } from "@/lib/tembo-dashboard";
 import { parseDateInput } from "@/lib/date";
+import { Country } from "@/lib/frontend-core";
 import type {
   WalletActivityResult,
   WalletActivityRow,
@@ -14,19 +11,6 @@ import type {
   WalletViewFilters,
   WalletViewModel,
 } from "@/features/wallet-view/types";
-import { Country } from "@frontend-core-types/models";
-
-// const COUNTRY_NAMES: Record<string, string> = {
-//   KE: "Kenya",
-//   TZ: "Tanzania",
-//   UG: "Uganda",
-// };
-
-// const COUNTRY_FLAGS: Record<string, string> = {
-//   KE: "🇰🇪",
-//   TZ: "🇹🇿",
-//   UG: "🇺🇬",
-// };
 
 export const WALLET_TABLE_SIZE_OPTIONS = [10, 20, 30, 50, 80, 100] as const;
 export const WALLET_HISTORY_DOWNLOAD_LIMIT = 100_000;
@@ -50,26 +34,26 @@ type QueryDateRange = {
 };
 
 function resolveCountryName(countryCode: string) {
-  let result: string | undefined
-  
+  let result: string | undefined;
+
   try {
     result = Country.from(countryCode)?.name;
   } catch (error) {
-    console.log(error)
+    console.log(error);
   }
-  
-  return result ?? countryCode
+
+  return result ?? countryCode;
 }
 
 function resolveCountryFlag(countryCode: string) {
-  let result: string | undefined
-  
+  let result: string | undefined;
+
   try {
     result = Country.from(countryCode)?.flagEmoji;
   } catch (error) {
-    console.log(error)
+    console.log(error);
   }
-  
+
   return result ?? "🌍";
 }
 

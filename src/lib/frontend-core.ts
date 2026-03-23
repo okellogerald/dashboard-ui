@@ -1,5 +1,6 @@
 export {
   ConfigService,
+  Country,
   FileFormat,
   ProjectType,
   ReportManager,

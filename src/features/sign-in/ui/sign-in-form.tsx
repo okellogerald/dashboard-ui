@@ -99,11 +99,11 @@ export function SignInForm() {
         </div>
         <div className="space-y-3">
           <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">
-            Merchant dashboard
+            Partner Dashboard
           </h1>
           <p className="max-w-md text-sm leading-7 text-muted-foreground sm:text-base">
-            Sign in to review wallet balances, transaction activity, and
-            downloadable reports from one workspace.
+            Sign in to manage wallets, monitor transactions, and download
+            reports — all in one place.
           </p>
         </div>
       </section>
@@ -112,7 +112,7 @@ export function SignInForm() {
         <CardHeader className="space-y-1 border-b border-border">
           <CardTitle>Sign in</CardTitle>
           <CardDescription>
-            Use your TemboPlus merchant credentials to continue.
+            Use your TemboPlus credentials to continue.
           </CardDescription>
         </CardHeader>
 
@@ -126,7 +126,7 @@ export function SignInForm() {
                 id="email"
                 inputMode="email"
                 onChange={(event) => updateValue("email", event.target.value)}
-                placeholder="merchant@temboplus.com"
+                placeholder="you@company.com"
                 type="email"
                 value={values.email}
               />
@@ -169,7 +169,7 @@ export function SignInForm() {
 
         <CardFooter className="items-start border-t border-border bg-muted/35">
           <p className="text-sm leading-6 text-muted-foreground">
-            Access is restricted to approved merchant accounts. Contact TemboPlus
+            Access is restricted to approved partner accounts. Contact TemboPlus
             support if you need help with your credentials.
           </p>
         </CardFooter>

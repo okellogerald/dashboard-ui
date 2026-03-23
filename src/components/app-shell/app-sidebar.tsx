@@ -6,6 +6,7 @@ import { ArrowLeftRight, Landmark, WalletCards, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { Flow, useFlow } from "@/lib/flows";
 import { cn } from "@/lib/utils";
 
 const sectionTitleClasses = "text-xs font-medium text-muted-foreground/70 tracking-wide";
@@ -27,6 +28,8 @@ export function AppSidebar({
 }: {
   collapsed: boolean;
 }) {
+  const { startFlow } = useFlow();
+
   return (
     <aside
       className={cn(
@@ -88,17 +91,21 @@ export function AppSidebar({
                   <WalletCards className="size-4 text-sidebar-accent-foreground" />
                   <span className={cn(collapsed && "lg:hidden")}>Wallets</span>
                 </Link>
-                <div
-                  aria-disabled="true"
-                  className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
-                  title="Transfers is coming soon"
+                <button
+                  className={cn(
+                    buttonVariants({ size: "lg", variant: "ghost" }),
+                    "w-full justify-start gap-2.5 rounded-[calc(var(--radius)+0.1rem)] shadow-none text-muted-foreground",
+                    collapsed && "justify-center px-0",
+                  )}
+                  onClick={() => {
+                    startFlow(Flow.Transfer, {});
+                  }}
+                  title="Transfers"
+                  type="button"
                 >
                   <ArrowLeftRight className="size-4" />
                   <span className={cn(collapsed && "lg:hidden")}>Transfers</span>
-                  <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="secondary">
-                    Soon
-                  </Badge>
-                </div>
+                </button>
               </div>
             </div>
 

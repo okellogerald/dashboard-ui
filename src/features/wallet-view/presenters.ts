@@ -13,7 +13,7 @@ import type {
 } from "@/features/wallet-view/types";
 
 export const WALLET_TABLE_SIZE_OPTIONS = [10, 20, 30, 50, 80, 100] as const;
-export const WALLET_HISTORY_DOWNLOAD_LIMIT = 100_000;
+export const WALLET_HISTORY_DOWNLOAD_LIMIT = 10_000;
 
 export const INITIAL_WALLET_VIEW_FILTERS: WalletViewFilters = {
   channel: "",

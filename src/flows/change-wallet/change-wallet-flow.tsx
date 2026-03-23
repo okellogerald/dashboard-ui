@@ -61,7 +61,7 @@ export default function ChangeWalletFlow({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-medium text-foreground">
-                      {wallet.accountName}
+                      {wallet.accountName} ({wallet.currency})
                     </p>
                     {wallet.accountNo === defaultWalletId ? (
                       <Bookmark className="size-3 fill-muted-foreground text-muted-foreground" />

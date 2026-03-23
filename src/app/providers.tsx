@@ -1,11 +1,39 @@
 "use client";
 
 import * as React from "react";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
+import { usePathname } from "next/navigation";
+import { toast } from "sonner";
 
 import { Toaster } from "@/components/ui/sonner";
 import { makeQueryClient } from "@/lib/query-client";
+import { useIdleTimeout } from "@/lib/use-idle-timeout";
+import * as AuthClient from "@/domains/auth/client";
+
+function IdleTimeoutGuard({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const queryClient = useQueryClient();
+  const isLoginPage = pathname === "/login";
+
+  useIdleTimeout(
+    React.useCallback(() => {
+      if (isLoginPage) {
+        return;
+      }
+
+      void AuthClient.logout()
+        .catch(() => {})
+        .finally(() => {
+          queryClient.clear();
+          toast.info("You have been logged out due to inactivity.");
+          window.location.href = "/login";
+        });
+    }, [isLoginPage, queryClient]),
+  );
+
+  return children;
+}
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = React.useState(makeQueryClient);
@@ -18,7 +46,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
       enableSystem
     >
       <QueryClientProvider client={queryClient}>
-        {children}
+        <IdleTimeoutGuard>
+          {children}
+        </IdleTimeoutGuard>
         <Toaster closeButton position="top-right" />
       </QueryClientProvider>
     </ThemeProvider>

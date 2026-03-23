@@ -5,14 +5,14 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 export const DASHBOARD_SESSION_COOKIE = "tembo_dashboard_session";
-export const DASHBOARD_SESSION_MAX_AGE = 60 * 60 * 12;
+export const DASHBOARD_SESSION_MAX_AGE = 60 * 60 * 2;
 
 const dashboardSessionSchema = z.object({
   expiresAt: z.string(),
   issuedAt: z.string(),
   token: z.string().min(1),
   user: z.object({
-    email: z.string().email(),
+    email: z.email(),
     name: z.string().min(1),
   }),
 });

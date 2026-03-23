@@ -1,10 +1,11 @@
 import { getDashboardSession } from "@/lib/auth";
-import { createAuthRepository } from "@/lib/tembo-dashboard-server";
+import { getApiBaseUrl } from "@/lib/env";
+import { AuthRepository } from "@/lib/tembo-dashboard";
 import type { LoginCredentials, SessionUser } from "@/domains/auth/types";
 
 export const AuthService = {
   async authenticateUser(credentials: LoginCredentials) {
-    return createAuthRepository().login(credentials);
+    return new AuthRepository({ root: getApiBaseUrl() }).login(credentials);
   },
 
   async getSessionUser(request: Request): Promise<SessionUser | null> {

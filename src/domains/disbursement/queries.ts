@@ -9,22 +9,24 @@ import type { PayoutQuery } from "@/lib/tembo-dashboard";
 
 export const disbursementQueryKeys = {
   all: ["disbursements"] as const,
-  list: (queryString: string) =>
-    [...disbursementQueryKeys.all, "list", queryString] as const,
+  list: (walletId: string, queryString: string) =>
+    [...disbursementQueryKeys.all, "list", walletId, queryString] as const,
   stats: () => [...disbursementQueryKeys.all, "stats"] as const,
 };
 
 export const DisbursementQueries = {
   useFetchDisbursements(
+    walletId: string | null,
     query: PayoutQuery | null,
     options?: { enabled?: boolean },
   ) {
     return useQuery({
-      enabled: Boolean(query) && options?.enabled !== false,
+      enabled: Boolean(walletId && query) && options?.enabled !== false,
       queryFn: () => DisbursementClient.fetchDisbursements(query!),
-      queryKey: query
-        ? disbursementQueryKeys.list(query.toQueryString())
-        : [...disbursementQueryKeys.all, "list", "idle"] as const,
+      queryKey:
+        walletId && query
+          ? disbursementQueryKeys.list(walletId, query.toQueryString())
+          : [...disbursementQueryKeys.all, "list", "idle"] as const,
     });
   },
 

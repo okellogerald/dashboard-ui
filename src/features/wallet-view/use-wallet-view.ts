@@ -10,6 +10,7 @@ import {
   buildDisbursementActivityQuery,
   createEmptyWalletActivityResult,
   INITIAL_WALLET_VIEW_FILTERS,
+  resolveWalletKind,
   toCollectionActivityRow,
   toDisbursementActivityRow,
 } from "@/features/wallet-view/presenters";
@@ -17,6 +18,7 @@ import type {
   WalletActivityResult,
   WalletViewFilters,
 } from "@/features/wallet-view/types";
+import type { Wallet } from "@/lib/tembo-dashboard";
 
 const DEFAULT_WALLET_KEY = "temboplus.default-wallet";
 
@@ -40,6 +42,27 @@ function writeDefaultWalletId(walletId: string | null) {
   }
 }
 
+function resolveWalletAccountNo(
+  wallets: Wallet[],
+  walletIdentifier: string | null,
+): string | null {
+  if (!walletIdentifier) {
+    return null;
+  }
+
+  const byAccountNo =
+    wallets.find((wallet) => wallet.accountNo === walletIdentifier) ?? null;
+
+  if (byAccountNo) {
+    return byAccountNo.accountNo;
+  }
+
+  const legacyById =
+    wallets.find((wallet) => wallet.id === walletIdentifier) ?? null;
+
+  return legacyById?.accountNo ?? null;
+}
+
 export function useWalletView() {
   const walletsQuery = WalletQueries.useFetchAllWallets();
 
@@ -56,35 +79,51 @@ export function useWalletView() {
   }, []);
 
   const wallets = walletsQuery.data ?? [];
+  const resolvedDefaultWalletId = resolveWalletAccountNo(wallets, defaultWalletId);
+  const resolvedSelectedWalletId = resolveWalletAccountNo(wallets, selectedWalletId);
+
+  React.useEffect(() => {
+    if (defaultWalletId && resolvedDefaultWalletId && defaultWalletId !== resolvedDefaultWalletId) {
+      writeDefaultWalletId(resolvedDefaultWalletId);
+      setDefaultWalletIdState(resolvedDefaultWalletId);
+    }
+  }, [defaultWalletId, resolvedDefaultWalletId]);
+
   const selectedWalletIdValue =
-    selectedWalletId ?? defaultWalletId ?? wallets[0]?.accountNo ?? null;
+    resolvedSelectedWalletId ?? resolvedDefaultWalletId ?? wallets[0]?.accountNo ?? null;
   const selectedWallet =
     wallets.find((wallet) => wallet.accountNo === selectedWalletIdValue) ?? null;
+  const selectedWalletKind = selectedWallet ? resolveWalletKind(selectedWallet) : null;
 
   const collectionQuery =
-    selectedWallet?.isCollectionWallet() && filters.direction !== "debit"
-      ? buildCollectionActivityQuery(filters)
+    selectedWallet &&
+    filters.direction !== "debit" &&
+    selectedWalletKind !== "disbursement"
+      ? buildCollectionActivityQuery(selectedWallet.accountNo, filters)
       : null;
 
   const disbursementQuery =
-    selectedWallet?.isDisbursementWallet() && filters.direction !== "credit"
-      ? buildDisbursementActivityQuery(filters)
+    selectedWallet &&
+    filters.direction !== "credit" &&
+    selectedWalletKind !== "collection"
+      ? buildDisbursementActivityQuery(selectedWallet.id, filters)
       : null;
 
-  const collectionsQuery = CollectionQueries.useFetchCollections(collectionQuery, {
-    enabled: Boolean(collectionQuery),
-  });
+  const collectionsQuery = CollectionQueries.useFetchCollections(
+    selectedWallet?.accountNo ?? null,
+    collectionQuery,
+    { enabled: Boolean(collectionQuery) },
+  );
 
   const disbursementsQuery = DisbursementQueries.useFetchDisbursements(
+    selectedWallet?.id ?? null,
     disbursementQuery,
-    {
-      enabled: Boolean(disbursementQuery),
-    },
+    { enabled: Boolean(disbursementQuery) },
   );
 
   let activity: WalletActivityResult = createEmptyWalletActivityResult(filters);
 
-  if (selectedWallet?.isCollectionWallet() && collectionsQuery.data) {
+  if (selectedWalletKind === "collection" && collectionsQuery.data) {
     activity = {
       matchingCount: collectionsQuery.data.pagination.total,
       page: collectionsQuery.data.pagination.page,
@@ -94,7 +133,7 @@ export function useWalletView() {
     };
   }
 
-  if (selectedWallet?.isDisbursementWallet() && disbursementsQuery.data) {
+  if (selectedWalletKind === "disbursement" && disbursementsQuery.data) {
     activity = {
       matchingCount: disbursementsQuery.data.pagination.total,
       page: disbursementsQuery.data.pagination.page,
@@ -104,19 +143,46 @@ export function useWalletView() {
     };
   }
 
+  if (selectedWalletKind == null) {
+    const collectionCount = collectionsQuery.data?.pagination.total ?? 0;
+    const disbursementCount = disbursementsQuery.data?.pagination.total ?? 0;
+
+    if (collectionCount >= disbursementCount && collectionsQuery.data) {
+      activity = {
+        matchingCount: collectionsQuery.data.pagination.total,
+        page: collectionsQuery.data.pagination.page,
+        pageSize: collectionsQuery.data.pagination.limit,
+        rows: collectionsQuery.data.collections.map(toCollectionActivityRow),
+        totalPages: collectionsQuery.data.pagination.totalPages,
+      };
+    } else if (disbursementsQuery.data) {
+      activity = {
+        matchingCount: disbursementsQuery.data.pagination.total,
+        page: disbursementsQuery.data.pagination.page,
+        pageSize: disbursementsQuery.data.pagination.limit,
+        rows: disbursementsQuery.data.payouts.map(toDisbursementActivityRow),
+        totalPages: disbursementsQuery.data.pagination.totalPages,
+      };
+    }
+  }
+
   return {
     activity,
     activityError:
-      (selectedWallet?.isCollectionWallet() ? collectionsQuery.error : null) ??
-      (selectedWallet?.isDisbursementWallet() ? disbursementsQuery.error : null) ??
+      (selectedWalletKind === "collection" ? collectionsQuery.error : null) ??
+      (selectedWalletKind === "disbursement" ? disbursementsQuery.error : null) ??
+      collectionsQuery.error ??
+      disbursementsQuery.error ??
       null,
     defaultWalletId,
     filters,
     isLoadingActivity:
-      (selectedWallet?.isCollectionWallet() ? collectionsQuery.isLoading : false) ||
-      (selectedWallet?.isDisbursementWallet()
+      (selectedWalletKind === "collection" ? collectionsQuery.isLoading : false) ||
+      (selectedWalletKind === "disbursement"
         ? disbursementsQuery.isLoading
-        : false),
+        : false) ||
+      (selectedWalletKind == null &&
+        (collectionsQuery.isLoading || disbursementsQuery.isLoading)),
     selectWallet(walletId: string) {
       setSelectedWalletId(walletId);
       setFilters(INITIAL_WALLET_VIEW_FILTERS);

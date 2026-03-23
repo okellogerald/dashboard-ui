@@ -81,6 +81,7 @@ import { cn } from "@/lib/utils";
 import {
   getWalletKind,
   INITIAL_WALLET_VIEW_FILTERS,
+  resolveWalletKind,
 } from "@/features/wallet-view/presenters";
 import { useWalletView } from "@/features/wallet-view/use-wallet-view";
 import type {
@@ -242,11 +243,12 @@ function getActiveFilterCount(filters: WalletViewFilters) {
 }
 
 function getStatusOptions(wallet: Wallet | null) {
-  const statuses = wallet?.isCollectionWallet()
+  const walletKind = wallet ? resolveWalletKind(wallet) : null;
+  const statuses = walletKind === "collection"
     ? COLLECTION_STATUS
-    : wallet?.isDisbursementWallet()
+    : walletKind === "disbursement"
       ? PAYOUT_STATUS
-      : null;
+      : { ...COLLECTION_STATUS, ...PAYOUT_STATUS };
 
   if (!statuses) {
     return [];
@@ -263,18 +265,24 @@ function getStatusOptions(wallet: Wallet | null) {
 }
 
 function getChannelOptions(wallet: Wallet | null) {
-  if (wallet?.isCollectionWallet()) {
+  const walletKind = wallet ? resolveWalletKind(wallet) : null;
+
+  if (walletKind === "collection") {
     return Object.values(COLLECTION_CHANNEL);
   }
 
-  if (wallet?.isDisbursementWallet()) {
+  if (walletKind === "disbursement") {
     return [
       ...Object.values(MOBILE_PAYOUT_CHANNEL),
       BANK_PAYOUT_CHANNEL.BANK,
     ];
   }
 
-  return [];
+  return [
+    ...Object.values(COLLECTION_CHANNEL),
+    ...Object.values(MOBILE_PAYOUT_CHANNEL),
+    BANK_PAYOUT_CHANNEL.BANK,
+  ];
 }
 
 function getVisiblePageNumbers(currentPage: number, totalPages: number) {
@@ -303,6 +311,7 @@ export function WalletView() {
   const { startFlow } = useFlow();
   const {
     activity,
+    activityError,
     defaultWalletId,
     filters,
     isLoadingActivity,
@@ -549,6 +558,28 @@ export function WalletView() {
                         <div className="inline-flex items-center gap-2 text-muted-foreground">
                           <Loader2 className="size-4 animate-spin" />
                           Loading transactions
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ) : activityError ? (
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell className="py-16 text-center" colSpan={9}>
+                        <div className="flex flex-col items-center gap-2">
+                          <p className="text-sm font-medium text-foreground">
+                            Unable to load transactions
+                          </p>
+                          <p className="max-w-md text-xs text-muted-foreground">
+                            {activityError.message || "An unexpected error occurred while loading wallet activity."}
+                          </p>
+                          <Button
+                            onClick={() => {
+                              void refreshDashboard();
+                            }}
+                            size="sm"
+                            variant="outline"
+                          >
+                            Retry
+                          </Button>
                         </div>
                       </TableCell>
                     </TableRow>

@@ -18,18 +18,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## API Configuration
 
-Authentication stays on `API_BASE_URL`.
-
-All non-auth dashboard data can be temporarily routed through a separate upstream by setting:
-
-```bash
-DATA_API_BASE_URL=
-DATA_API_ACCOUNT_ID=
-DATA_API_SECRET_KEY=
-```
-
-If those variables are empty, data requests fall back to `API_BASE_URL`.
-To switch back once the dashboard API has the new changes, remove the three `DATA_API_*` variables and restart the app.
+All API requests use `API_BASE_URL`. PDF report generation uses `PDF_MAKER_BASE_URL`.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

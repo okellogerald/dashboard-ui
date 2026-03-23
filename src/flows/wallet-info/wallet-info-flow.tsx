@@ -86,15 +86,16 @@ export default function WalletInfoFlow({ walletId }: Props) {
   const { closeFlow } = useFlow();
 
   const walletsQuery = WalletQueries.useFetchAllWallets();
-  const walletInfoQuery = WalletQueries.useFetchWalletInfo(walletId, {
-    enabled: Boolean(walletId),
-  });
-  const walletBalanceQuery = WalletQueries.useFetchWalletBalance(walletId, {
-    enabled: Boolean(walletId),
-  });
 
   const wallet =
-    walletsQuery.data?.find((w) => w.accountNo === walletId) ?? null;
+    walletsQuery.data?.find((w) => w.id === walletId || w.accountNo === walletId) ?? null;
+
+  const walletInfoQuery = WalletQueries.useFetchWalletInfo(wallet?.accountNo ?? null, {
+    enabled: Boolean(wallet),
+  });
+  const walletBalanceQuery = WalletQueries.useFetchWalletBalance(wallet?.accountNo ?? null, {
+    enabled: Boolean(wallet),
+  });
 
   return (
     <div className="flex h-full flex-col">

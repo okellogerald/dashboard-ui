@@ -1,17 +1,18 @@
-import { createWalletRepository } from "@/lib/tembo-dashboard-server";
+import { getApiBaseUrl } from "@/lib/env";
+import { WalletRepository } from "@/lib/tembo-dashboard";
 import type { WalletStatementRange } from "@/domains/wallet/types";
 
 export const WalletService = {
   async fetchAllWallets(token: string) {
-    return createWalletRepository(token).listWallets();
+    return new WalletRepository({ root: getApiBaseUrl(), token }).listWallets();
   },
 
   async fetchWalletInfo(token: string, walletId: string) {
-    return createWalletRepository(token).getWalletInfo(walletId);
+    return new WalletRepository({ root: getApiBaseUrl(), token }).getWalletInfo(walletId);
   },
 
   async fetchWalletBalance(token: string, walletId: string) {
-    return createWalletRepository(token).getWalletBalance(walletId);
+    return new WalletRepository({ root: getApiBaseUrl(), token }).getWalletBalance(walletId);
   },
 
   async fetchWalletStatement(
@@ -19,7 +20,7 @@ export const WalletService = {
     walletId: string,
     range: WalletStatementRange,
   ) {
-    return createWalletRepository(token).getWalletStatement({
+    return new WalletRepository({ root: getApiBaseUrl(), token }).getWalletStatement({
       accountNo: walletId,
       endDate: range.endDate,
       startDate: range.startDate,

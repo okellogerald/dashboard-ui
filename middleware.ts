@@ -8,6 +8,13 @@ import {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Public assets must remain reachable before authentication so the login page
+  // can load logos, favicons, and other static files.
+  if (pathname.includes(".")) {
+    return NextResponse.next();
+  }
+
   const session = await getDashboardSession(request);
   const hasSessionCookie = request.cookies.has(DASHBOARD_SESSION_COOKIE);
 
@@ -45,5 +52,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|.*\\..*).*)"],
 };

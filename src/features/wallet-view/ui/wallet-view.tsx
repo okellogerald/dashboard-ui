@@ -32,11 +32,12 @@ import {
 import { useWalletActivity } from "@/features/wallet-view/use-wallet-activity";
 import { useWalletSelection } from "@/features/wallet-view/use-wallet-selection";
 import { Flow, useFlow } from "@/lib/flows";
+import { UserPreferences } from "@/lib/user-preferences";
 import type {
   WalletViewFilters,
 } from "@/features/wallet-view/types";
 
-export function WalletView() {
+export function WalletTransactionsView() {
   const queryClient = useQueryClient();
   const { startFlow } = useFlow();
   const {
@@ -54,6 +55,10 @@ export function WalletView() {
     INITIAL_WALLET_VIEW_FILTERS,
   );
   const [isFiltersOpen, setIsFiltersOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    UserPreferences.setDefaultWalletTab("transactions");
+  }, []);
   const { activity, activityError, isLoadingActivity } = useWalletActivity(
     selectedWallet,
     filters,

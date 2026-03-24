@@ -1,8 +1,16 @@
 "use client";
 
+import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeftRight, Landmark, WalletCards, Users } from "lucide-react";
+import { usePathname } from "next/navigation";
+import {
+  ArrowLeftRight,
+  ChevronDown,
+  Landmark,
+  Users,
+  WalletCards,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -14,21 +22,94 @@ const navItemClasses = cn(
   buttonVariants({ size: "lg", variant: "secondary" }),
   "w-full justify-start gap-2.5 rounded-[calc(var(--radius)+0.1rem)] shadow-none",
 );
-const activeNavClasses = cn(
-  navItemClasses,
-  "relative bg-sidebar-accent text-foreground hover:bg-sidebar-accent before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:h-4 before:w-[3px] before:rounded-full before:bg-primary",
-);
 const disabledNavClasses = cn(
   navItemClasses,
   "cursor-not-allowed bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-muted-foreground",
 );
+
+const subNavLinkClasses = cn(
+  buttonVariants({ size: "sm", variant: "ghost" }),
+  "w-full justify-start gap-2.5 rounded-[calc(var(--radius)+0.1rem)] shadow-none text-muted-foreground",
+);
+const activeSubNavLinkClasses = cn(
+  subNavLinkClasses,
+  "bg-sidebar-accent text-foreground hover:bg-sidebar-accent",
+);
+
+/**
+ * Renders a single tree-branch connector: a vertical trunk on the left with
+ * a smooth curve that flows into the child element. Uses an inline SVG so
+ * the curve radius, stroke width and alignment are pixel-perfect.
+ *
+ *   │
+ *   │          ← trunk (continues for non-last items)
+ *   ╰───      ← curved branch
+ *       Item
+ */
+function NavTreeItem({
+  children,
+  last,
+}: {
+  children: React.ReactNode;
+  last: boolean;
+}) {
+  const strokeWidth = 1.5;
+  const curveRadius = 10;
+  const branchWidth = 20;
+  const halfRow = 16;
+
+  const svgHeight = halfRow * 2;
+
+  const trunkEnd = last ? halfRow : svgHeight;
+  const d = [
+    `M${strokeWidth / 2} 0 V${halfRow - curveRadius}`,
+    `Q${strokeWidth / 2} ${halfRow} ${strokeWidth / 2 + curveRadius} ${halfRow}`,
+    `H${branchWidth}`,
+    ...(last
+      ? []
+      : [`M${strokeWidth / 2} ${halfRow} V${trunkEnd}`]),
+  ].join(" ");
+
+  return (
+    <div className="relative flex items-center">
+      <svg
+        aria-hidden
+        className="shrink-0 text-border"
+        fill="none"
+        height={svgHeight}
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={strokeWidth}
+        width={branchWidth}
+      >
+        <path d={d} />
+      </svg>
+      <div className="flex-1 min-w-0">{children}</div>
+    </div>
+  );
+}
 
 export function AppSidebar({
   collapsed,
 }: {
   collapsed: boolean;
 }) {
+  const pathname = usePathname();
   const { startFlow } = useFlow();
+
+  const isWalletSection = pathname.startsWith("/wallets");
+  const isBalancesActive = pathname === "/wallets/balances";
+  const isTransactionsActive = pathname === "/wallets/transactions";
+
+  const [isWalletsExpanded, setIsWalletsExpanded] = React.useState(false);
+
+  // Expand when navigating to a wallet sub-page
+  React.useEffect(() => {
+    if (isBalancesActive) {
+      setIsWalletsExpanded(true);
+    }
+  }, [isBalancesActive]);
 
   return (
     <aside
@@ -79,18 +160,64 @@ export function AppSidebar({
             collapsed ? "px-3" : "px-4 sm:px-6",
           )}
         >
-          <div className="space-y-9">
-            <div className="space-y-3">
+          <div className="space-y-6">
+            <div className="space-y-1.5">
               <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>Accounts</p>
               <div className="space-y-0">
-                <Link
-                  className={cn(activeNavClasses, collapsed && "justify-center px-0")}
-                  href="/wallets"
-                  title="Wallets"
-                >
-                  <WalletCards className="size-4 text-sidebar-accent-foreground" />
-                  <span className={cn(collapsed && "lg:hidden")}>Wallets</span>
-                </Link>
+                <div>
+                  <button
+                    className={cn(
+                      navItemClasses,
+                      isWalletSection
+                        ? (collapsed || !isWalletsExpanded)
+                          ? "!bg-sidebar-accent text-foreground hover:!bg-sidebar-accent"
+                          : "!bg-transparent text-foreground hover:bg-muted/60"
+                        : "!bg-transparent text-muted-foreground hover:bg-muted/60",
+                      collapsed && "justify-center px-0",
+                    )}
+                    onClick={() => {
+                      setIsWalletsExpanded((current) => !current);
+                    }}
+                    type="button"
+                  >
+                    <WalletCards className="size-4 text-sidebar-accent-foreground" />
+                    <span className={cn("flex-1 text-left", collapsed && "lg:hidden")}>Wallets</span>
+                    <ChevronDown
+                      className={cn(
+                        "size-3.5 text-muted-foreground transition-transform duration-200",
+                        isWalletsExpanded && "rotate-180",
+                        collapsed && "lg:hidden",
+                      )}
+                      strokeWidth={2.5}
+                    />
+                  </button>
+                  {!collapsed && isWalletsExpanded ? (
+                    <div className="relative ml-[1.35rem]">
+                      <NavTreeItem last={false}>
+                        <Link
+                          className={cn(
+                            isBalancesActive ? activeSubNavLinkClasses : subNavLinkClasses,
+                          )}
+                          href="/wallets/balances"
+                          title="Balances"
+                        >
+                          Balances
+                        </Link>
+                      </NavTreeItem>
+                      <NavTreeItem last>
+                        <Link
+                          className={cn(
+                            isTransactionsActive ? activeSubNavLinkClasses : subNavLinkClasses,
+                          )}
+                          href="/wallets/transactions"
+                          title="Transactions"
+                        >
+                          Transactions
+                        </Link>
+                      </NavTreeItem>
+                    </div>
+                  ) : null}
+                </div>
                 <button
                   className={cn(
                     buttonVariants({ size: "lg", variant: "ghost" }),
@@ -109,7 +236,7 @@ export function AppSidebar({
               </div>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-1.5">
               <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>Management</p>
               <div className="space-y-0">
                 <div

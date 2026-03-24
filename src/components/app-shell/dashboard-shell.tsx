@@ -5,21 +5,18 @@ import * as React from "react";
 import { AppSidebar } from "@/components/app-shell/app-sidebar";
 import { AppTopbar } from "@/components/app-shell/app-topbar";
 import { FlowOutlet } from "@/lib/flows";
+import { UserPreferences } from "@/lib/user-preferences";
 import { cn } from "@/lib/utils";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
 
   React.useEffect(() => {
-    const storedValue = window.localStorage.getItem("temboplus.sidebar.collapsed");
-    setIsSidebarCollapsed(storedValue === "true");
+    setIsSidebarCollapsed(UserPreferences.getSidebarCollapsed());
   }, []);
 
   React.useEffect(() => {
-    window.localStorage.setItem(
-      "temboplus.sidebar.collapsed",
-      String(isSidebarCollapsed),
-    );
+    UserPreferences.setSidebarCollapsed(isSidebarCollapsed);
   }, [isSidebarCollapsed]);
 
   return (

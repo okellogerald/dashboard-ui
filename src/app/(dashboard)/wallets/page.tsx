@@ -1,11 +1,17 @@
-import type { Metadata } from "next";
+"use client";
 
-import { WalletView } from "@/features/wallet-view/ui/wallet-view";
+import { useRouter } from "next/navigation";
+import * as React from "react";
 
-export const metadata: Metadata = {
-  title: "Wallets",
-};
+import { UserPreferences } from "@/lib/user-preferences";
 
 export default function WalletsPage() {
-  return <WalletView />;
+  const router = useRouter();
+
+  React.useEffect(() => {
+    const tab = UserPreferences.getDefaultWalletTab();
+    router.replace(`/wallets/${tab}`);
+  }, [router]);
+
+  return null;
 }

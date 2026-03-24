@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 
 const PAGE_TITLES: Record<string, string> = {
   "/wallets": "Wallets",
+  "/wallets/balances": "Wallets",
+  "/wallets/transactions": "Wallets",
 };
 
 export function AppTopbar({

@@ -2,29 +2,9 @@ import * as React from "react";
 
 import { WalletQueries } from "@/domains/wallet/queries";
 import type { Wallet } from "@/lib/tembo-dashboard";
+import { UserPreferences } from "@/lib/user-preferences";
 
-const DEFAULT_WALLET_ID_KEY = "temboplus.default-wallet";
 const EMPTY_WALLETS: Wallet[] = [];
-
-function readDefaultWalletId(): string | null {
-  try {
-    return window.localStorage.getItem(DEFAULT_WALLET_ID_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function writeDefaultWalletId(walletId: string | null) {
-  try {
-    if (walletId) {
-      window.localStorage.setItem(DEFAULT_WALLET_ID_KEY, walletId);
-    } else {
-      window.localStorage.removeItem(DEFAULT_WALLET_ID_KEY);
-    }
-  } catch {
-    // localStorage unavailable
-  }
-}
 
 function hasWalletId(wallets: Wallet[], walletId: string | null) {
   return Boolean(walletId && wallets.some((wallet) => wallet.id === walletId));
@@ -38,12 +18,12 @@ export function useWalletSelection() {
   const [selectedWalletId, setSelectedWalletId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    setDefaultWalletIdState(readDefaultWalletId());
+    setDefaultWalletIdState(UserPreferences.getDefaultWalletId());
   }, []);
 
   React.useEffect(() => {
     if (defaultWalletId && !hasWalletId(wallets, defaultWalletId)) {
-      writeDefaultWalletId(null);
+      UserPreferences.setDefaultWalletId(null);
       setDefaultWalletIdState(null);
     }
   }, [defaultWalletId, wallets]);
@@ -61,7 +41,7 @@ export function useWalletSelection() {
     },
     selectedWallet,
     setDefaultWallet(walletId: string) {
-      writeDefaultWalletId(walletId);
+      UserPreferences.setDefaultWalletId(walletId);
       setDefaultWalletIdState(walletId);
     },
     wallets,

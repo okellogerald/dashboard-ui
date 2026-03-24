@@ -1,23 +1,21 @@
-IMAGE_NAME ?= temboplus-dashboard
+IMAGE = temboplus/dashboard-ui
 TAG ?= latest
-REGISTRY ?= docker.io
-REPO ?= $(REGISTRY)/$(IMAGE_NAME)
 PORT ?= 3000
 
-.PHONY: build push run stop clean
+.PHONY: deploy build run stop clean
+
+deploy:
+	docker build --platform linux/amd64 -t "$(IMAGE):$(TAG)" .
+	docker push $(IMAGE):$(TAG)
 
 build:
-	docker build -t $(IMAGE_NAME):$(TAG) .
-
-push: build
-	docker tag $(IMAGE_NAME):$(TAG) $(REPO):$(TAG)
-	docker push $(REPO):$(TAG)
+	docker build -t "$(IMAGE):$(TAG)" .
 
 run:
-	docker run -d --name $(IMAGE_NAME) -p $(PORT):3000 --env-file .env $(IMAGE_NAME):$(TAG)
+	docker run -d --name temboplus-dashboard -p $(PORT):3000 --env-file .env $(IMAGE):$(TAG)
 
 stop:
-	docker stop $(IMAGE_NAME) && docker rm $(IMAGE_NAME)
+	docker stop temboplus-dashboard && docker rm temboplus-dashboard
 
 clean:
-	docker rmi $(IMAGE_NAME):$(TAG)
+	docker rmi $(IMAGE):$(TAG)

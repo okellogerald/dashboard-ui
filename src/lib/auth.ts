@@ -12,7 +12,7 @@ const dashboardSessionSchema = z.object({
   issuedAt: z.string(),
   token: z.string().min(1),
   user: z.object({
-    email: z.email().min(1),
+    email: z.string().email().min(1),
     name: z.string().min(1),
   }),
 });

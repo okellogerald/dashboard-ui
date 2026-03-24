@@ -1,4 +1,5 @@
 import { api } from "@/lib/api";
+import { downloadReport } from "@/lib/report-download";
 import {
   StatementEntryModel,
   WalletInfoModel,
@@ -9,6 +10,7 @@ import type {
   Wallet,
   WalletInfo,
 } from "@/lib/tembo-dashboard";
+import type { ReportDownloadResult } from "@/lib/frontend-core";
 import type { WalletStatementRange } from "@/domains/wallet/types";
 
 type WalletJson = ReturnType<Wallet["toJSON"]>;
@@ -35,34 +37,6 @@ function reviveWalletInfo(walletInfo: WalletInfoJson) {
   return model;
 }
 
-function escapeCsvValue(value: unknown) {
-  const resolved =
-    value instanceof Date
-      ? value.toISOString()
-      : value == null
-        ? ""
-        : String(value);
-
-  if (resolved.includes(",") || resolved.includes("\"") || resolved.includes("\n")) {
-    return `"${resolved.replace(/"/g, "\"\"")}"`;
-  }
-
-  return resolved;
-}
-
-function triggerFileDownload(filename: string, content: string, mimeType: string) {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-
-  URL.revokeObjectURL(url);
-}
 
 export const WalletClient = {
   async fetchAllWallets() {
@@ -102,41 +76,19 @@ export const WalletClient = {
   },
 
   async downloadWalletStatement(
-    walletId: string,
+    accountNo: string,
     range: WalletStatementRange,
   ) {
-    const statement = await WalletClient.fetchWalletStatement(walletId, range);
-    const csvLines = [
-      [
-        "system_date",
-        "value_date",
-        "reference",
-        "narration",
-        "direction",
-        "amount",
-        "balance",
-        "account_no",
-        "currency",
-      ],
-      ...statement.map((entry) => [
-        entry.txnDate ?? "",
-        entry.valueDate ?? "",
-        entry.tranRefNo ?? "",
-        entry.narration ?? "",
-        entry.debitOrCredit,
-        entry.getTransactionAmount()?.numericValue ?? 0,
-        entry.balance.numericValue,
-        entry.accountNo ?? walletId,
-        entry.currency,
-      ]),
-    ]
-      .map((row) => row.map(escapeCsvValue).join(","))
-      .join("\n");
+    const params = new URLSearchParams({
+      accountNo,
+      startDate: range.startDate,
+      endDate: range.endDate,
+    });
 
-    triggerFileDownload(
-      `wallet-statement-${walletId}-${range.startDate}-to-${range.endDate}.csv`,
-      csvLines,
-      "text/csv;charset=utf-8",
+    const report = await api.get<ReportDownloadResult>(
+      `/api/wallets/download-statement?${params.toString()}`,
     );
+
+    await downloadReport(report);
   },
 };

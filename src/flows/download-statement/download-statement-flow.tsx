@@ -133,8 +133,7 @@ export default function DownloadStatementFlow({ wallet }: Props) {
             </div>
           </div>
           <p className="text-sm text-muted-foreground">
-            A CSV file will be generated from the wallet statement endpoint for
-            the selected date range.
+            An Excel file will be generated for the selected date range.
           </p>
         </section>
       </SheetBody>
@@ -153,7 +152,7 @@ export default function DownloadStatementFlow({ wallet }: Props) {
           ) : (
             <Download className="size-4" />
           )}
-          Download CSV
+          Download Statement
         </Button>
       </SheetFooter>
     </div>

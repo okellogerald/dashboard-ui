@@ -81,7 +81,6 @@ import { cn } from "@/lib/utils";
 import {
   getWalletKind,
   INITIAL_WALLET_VIEW_FILTERS,
-  resolveWalletKind,
 } from "@/features/wallet-view/presenters";
 import { useWalletView } from "@/features/wallet-view/use-wallet-view";
 import type {
@@ -243,7 +242,7 @@ function getActiveFilterCount(filters: WalletViewFilters) {
 }
 
 function getStatusOptions(wallet: Wallet | null) {
-  const walletKind = wallet ? resolveWalletKind(wallet) : null;
+  const walletKind = wallet ? getWalletKind(wallet) : null;
   const statuses = walletKind === "collection"
     ? COLLECTION_STATUS
     : walletKind === "disbursement"
@@ -265,7 +264,7 @@ function getStatusOptions(wallet: Wallet | null) {
 }
 
 function getChannelOptions(wallet: Wallet | null) {
-  const walletKind = wallet ? resolveWalletKind(wallet) : null;
+  const walletKind = wallet ? getWalletKind(wallet) : null;
 
   if (walletKind === "collection") {
     return Object.values(COLLECTION_CHANNEL);
@@ -283,6 +282,33 @@ function getChannelOptions(wallet: Wallet | null) {
     ...Object.values(MOBILE_PAYOUT_CHANNEL),
     BANK_PAYOUT_CHANNEL.BANK,
   ];
+}
+
+function sanitizeWalletFilters(
+  filters: WalletViewFilters,
+  wallet: Wallet | null,
+): WalletViewFilters {
+  const allowedChannels = getChannelOptions(wallet).map((channel) => String(channel));
+  const allowedStatuses = getStatusOptions(wallet).map((status) => String(status));
+  const nextChannel =
+    filters.channel.trim() && allowedChannels.includes(filters.channel)
+      ? filters.channel
+      : "";
+  const nextStatus =
+    filters.status === "Any Status" || allowedStatuses.includes(filters.status)
+      ? filters.status
+      : "Any Status";
+
+  if (nextChannel === filters.channel && nextStatus === filters.status) {
+    return filters;
+  }
+
+  return {
+    ...filters,
+    channel: nextChannel,
+    page: 1,
+    status: nextStatus,
+  };
 }
 
 function getVisiblePageNumbers(currentPage: number, totalPages: number) {
@@ -360,13 +386,18 @@ export function WalletView() {
   }
 
   function openFiltersPanel() {
-    setDraftFilters(filters);
+    setDraftFilters(sanitizeWalletFilters(filters, selectedWallet));
     setFiltersPanel({ open: true });
   }
 
   function closeFiltersPanel() {
     setFiltersPanel({ open: false });
   }
+
+  React.useEffect(() => {
+    setFilters((current) => sanitizeWalletFilters(current, selectedWallet));
+    setDraftFilters((current) => sanitizeWalletFilters(current, selectedWallet));
+  }, [selectedWallet, setFilters]);
 
   if (walletsQuery.isLoading) {
     return (
@@ -456,7 +487,7 @@ export function WalletView() {
                     onClick={() => {
                       if (selectedWallet) {
                         startFlow(Flow.WalletInfo, {
-                          walletId: selectedWallet.accountNo,
+                          wallet: selectedWallet,
                         });
                       }
                     }}

@@ -9,8 +9,8 @@ import {
   buildCollectionActivityQuery,
   buildDisbursementActivityQuery,
   createEmptyWalletActivityResult,
+  getWalletKind,
   INITIAL_WALLET_VIEW_FILTERS,
-  resolveWalletKind,
   toCollectionActivityRow,
   toDisbursementActivityRow,
 } from "@/features/wallet-view/presenters";
@@ -93,7 +93,7 @@ export function useWalletView() {
     resolvedSelectedWalletId ?? resolvedDefaultWalletId ?? wallets[0]?.accountNo ?? null;
   const selectedWallet =
     wallets.find((wallet) => wallet.accountNo === selectedWalletIdValue) ?? null;
-  const selectedWalletKind = selectedWallet ? resolveWalletKind(selectedWallet) : null;
+  const selectedWalletKind = selectedWallet ? getWalletKind(selectedWallet) : null;
 
   const collectionQuery =
     selectedWallet &&

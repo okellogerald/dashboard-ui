@@ -45,7 +45,7 @@ export interface FlowPropsMap {
     fromWalletId?: string;
   };
   [Flow.WalletInfo]: {
-    walletId: string;
+    wallet: Wallet;
   };
 }
 

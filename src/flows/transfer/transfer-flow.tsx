@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/sheet";
 import { TransferMutations } from "@/domains/transfer/queries";
 import { WalletQueries } from "@/domains/wallet/queries";
+import { resolveWalletKind } from "@/features/wallet-view/presenters";
 import { formatCurrency } from "@/lib/formatters";
 import { useFlow, type FlowPropsMap, Flow } from "@/lib/flows";
 import type { Wallet } from "@/lib/tembo-dashboard";
@@ -33,7 +34,9 @@ type Props = FlowPropsMap[Flow.Transfer];
  * that have at least 2 wallets (required for a transfer).
  */
 function getTransferableWallets(wallets: Wallet[]) {
-  const disbursementWallets = wallets.filter((w) => w.isDisbursementWallet());
+  const disbursementWallets = wallets.filter(
+    (wallet) => resolveWalletKind(wallet) === "disbursement",
+  );
 
   const byCurrency = new Map<string, Wallet[]>();
 

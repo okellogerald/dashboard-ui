@@ -65,6 +65,18 @@ function formatWalletTypeLabel(value: string) {
     .join(" ");
 }
 
+function formatWalletKindLabel(kind: WalletKind) {
+  return kind === "collection" ? "Collection" : "Disbursement";
+}
+
+function normalizeWalletType(value: string) {
+  return value
+    .trim()
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .toUpperCase();
+}
+
 function toQueryStart(value: string | null) {
   const parsed = parseDateInput(value);
   return parsed ? startOfDay(parsed).toISOString() : undefined;
@@ -80,7 +92,23 @@ function sanitizeMsisdn(value: string) {
 }
 
 export function resolveWalletKind(wallet: Wallet): WalletKind | null {
-  const normalizedType = wallet.type.trim().toUpperCase();
+  const normalizedType = normalizeWalletType(wallet.type);
+  const accountNo = wallet.accountNo.trim();
+
+  // Temporary patch: the API currently returns vendor-oriented wallet types for
+  // some wallets. Remove this prefix-based inference once the API restores the
+  // legacy collection/disbursement type values.
+  if (accountNo.startsWith("8")) {
+    return "disbursement";
+  }
+
+  if (accountNo.startsWith("9") && normalizedType === "VENDOR COLLECTION") {
+    return "collection";
+  }
+
+  if (accountNo.startsWith("9") && normalizedType === "VENDOR") {
+    return "disbursement";
+  }
 
   if (normalizedType.includes("COLLECTION")) {
     return "collection";
@@ -97,12 +125,18 @@ export function getWalletKind(wallet: Wallet): WalletKind {
   return resolveWalletKind(wallet) ?? "disbursement";
 }
 
+function resolveWalletTypeLabel(wallet: Wallet) {
+  const kind = resolveWalletKind(wallet);
+
+  return kind ? formatWalletKindLabel(kind) : formatWalletTypeLabel(wallet.type);
+}
+
 export function toWalletViewModel(wallet: Wallet): WalletViewModel {
   return {
     country: resolveCountryName(wallet.countryCode),
     flag: resolveCountryFlag(wallet.countryCode),
     kind: getWalletKind(wallet),
-    typeLabel: formatWalletTypeLabel(wallet.type),
+    typeLabel: resolveWalletTypeLabel(wallet),
     wallet,
   };
 }

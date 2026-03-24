@@ -32,10 +32,12 @@ export const POST = withAuth(async (session, request) => {
   }
 
   try {
+    console.log("data: ", parsed.data)
     const result = await TransferService.executeTransfer(session.token, parsed.data);
 
     return NextResponse.json(result);
   } catch (error) {
+    console.log("error: ", error)
     const message =
       error instanceof Error ? error.message : "Transfer failed.";
 

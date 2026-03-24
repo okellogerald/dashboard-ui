@@ -17,6 +17,7 @@ export {
   Wallet as WalletModel,
   WalletInfo as WalletInfoModel,
   WalletRepository,
+  TransactionRepository,
 } from "@temboplus/tembo-dashboard";
 
 export type { User as AuthUser } from "@temboplus/tembo-dashboard";

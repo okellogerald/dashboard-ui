@@ -28,6 +28,7 @@ import { useFlow, type FlowPropsMap, Flow } from "@/lib/flows";
 import type { Wallet } from "@/lib/tembo-dashboard";
 
 type Props = FlowPropsMap[Flow.Transfer];
+const EMPTY_WALLETS: Wallet[] = [];
 
 /**
  * Groups disbursement wallets by currency and returns only currencies
@@ -59,7 +60,7 @@ function getTransferableWallets(wallets: Wallet[]) {
   return validWallets;
 }
 
-export default function TransferFlow({ fromWalletId }: Props) {
+export default function TransferFlow({ fromAccountNo }: Props) {
   const { closeFlow } = useFlow();
   const walletsQuery = WalletQueries.useFetchAllWallets();
   const transferMutation = TransferMutations.useTransfer();
@@ -69,8 +70,8 @@ export default function TransferFlow({ fromWalletId }: Props) {
     [walletsQuery.data],
   );
 
-  const [sourceId, setSourceId] = React.useState(fromWalletId ?? "");
-  const [destinationId, setDestinationId] = React.useState("");
+  const [sourceAccountNo, setSourceAccountNo] = React.useState(fromAccountNo ?? "");
+  const [destinationAccountNo, setDestinationAccountNo] = React.useState("");
   const [rawAmount, setRawAmount] = React.useState(""); // digits only
   const [description, setDescription] = React.useState("");
 
@@ -80,26 +81,31 @@ export default function TransferFlow({ fromWalletId }: Props) {
     : "";
 
   const sourceWallet = transferableWallets.find(
-    (w) => w.accountNo === sourceId,
+    (wallet) => wallet.accountNo === sourceAccountNo,
   );
 
   // Destination options: same currency as source, excluding source itself
-  const destinationOptions = sourceWallet
-    ? transferableWallets.filter(
-        (w) =>
-          w.accountNo !== sourceId && w.currency === sourceWallet.currency,
-      )
-    : [];
+  const destinationOptions = React.useMemo(
+    () =>
+      sourceWallet
+        ? transferableWallets.filter(
+            (wallet) =>
+              wallet.accountNo !== sourceAccountNo &&
+              wallet.currency === sourceWallet.currency,
+          )
+        : EMPTY_WALLETS,
+    [sourceAccountNo, sourceWallet, transferableWallets],
+  );
 
   // Reset destination if it's no longer valid when source changes
   React.useEffect(() => {
     if (
-      destinationId &&
-      !destinationOptions.some((w) => w.accountNo === destinationId)
+      destinationAccountNo &&
+      !destinationOptions.some((wallet) => wallet.accountNo === destinationAccountNo)
     ) {
-      setDestinationId("");
+      setDestinationAccountNo("");
     }
-  }, [sourceId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [destinationAccountNo, destinationOptions]);
 
   const parsedAmount = Number(rawAmount);
   const isAmountValid =
@@ -108,8 +114,8 @@ export default function TransferFlow({ fromWalletId }: Props) {
     parsedAmount > 0;
 
   const canSubmit =
-    sourceId &&
-    destinationId &&
+    sourceAccountNo &&
+    destinationAccountNo &&
     isAmountValid &&
     description.trim().length > 0 &&
     !transferMutation.isPending;
@@ -123,8 +129,8 @@ export default function TransferFlow({ fromWalletId }: Props) {
       const result = await transferMutation.mutateAsync({
         amount: parsedAmount,
         description: description.trim(),
-        from: sourceId,
-        to: destinationId,
+        from: sourceAccountNo,
+        to: destinationAccountNo,
       });
 
       toast.success(
@@ -205,9 +211,9 @@ export default function TransferFlow({ fromWalletId }: Props) {
             </p>
             <Select
               onValueChange={(value) => {
-                setSourceId(value ?? "");
+                setSourceAccountNo(value ?? "");
               }}
-              value={sourceId}
+              value={sourceAccountNo}
             >
               <SelectTrigger className="h-10 w-full bg-background">
                 <SelectValue placeholder="Select source wallet" />
@@ -230,16 +236,16 @@ export default function TransferFlow({ fromWalletId }: Props) {
               To wallet
             </p>
             <Select
-              disabled={!sourceId}
+              disabled={!sourceAccountNo}
               onValueChange={(value) => {
-                setDestinationId(value ?? "");
+                setDestinationAccountNo(value ?? "");
               }}
-              value={destinationId}
+              value={destinationAccountNo}
             >
               <SelectTrigger className="h-10 w-full bg-background">
                 <SelectValue
                   placeholder={
-                    sourceId
+                    sourceAccountNo
                       ? "Select destination wallet"
                       : "Select a source wallet first"
                   }

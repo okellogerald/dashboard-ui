@@ -10,21 +10,21 @@ export const WalletService = {
     return repo(token).listWallets();
   },
 
-  async fetchWalletInfo(token: string, walletId: string) {
-    return repo(token).getWalletInfo(walletId);
+  async fetchWalletInfo(token: string, accountNo: string) {
+    return repo(token).getWalletInfo(accountNo);
   },
 
-  async fetchWalletBalance(token: string, walletId: string) {
-    return repo(token).getWalletBalance(walletId);
+  async fetchWalletBalance(token: string, accountNo: string) {
+    return repo(token).getWalletBalance(accountNo);
   },
 
   async fetchWalletStatement(
     token: string,
-    walletId: string,
+    accountNo: string,
     range: WalletStatementRange,
   ) {
     return repo(token).getWalletStatement({
-      accountNo: walletId,
+      accountNo,
       endDate: range.endDate,
       startDate: range.startDate,
     });

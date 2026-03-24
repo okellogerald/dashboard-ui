@@ -80,7 +80,7 @@ export default function DownloadHistoryFlow({ filters, kind, wallet }: Props) {
 
       if (kind === "collection") {
         await CollectionClient.downloadCollectionHistory(
-          buildCollectionHistoryDownloadQuery(wallet.accountNo, filters, range),
+          buildCollectionHistoryDownloadQuery(wallet.id, filters, range),
         );
       } else {
         await DisbursementClient.downloadDisbursementHistory(

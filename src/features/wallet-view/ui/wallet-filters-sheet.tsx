@@ -1,0 +1,242 @@
+import * as React from "react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Sheet,
+  SheetBody,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import type {
+  WalletViewFilters,
+  WalletViewStatus,
+} from "@/features/wallet-view/types";
+
+type WalletFiltersSheetProps = {
+  channelOptions: string[];
+  draftFilters: WalletViewFilters;
+  onApply: () => void;
+  onClose: () => void;
+  onReset: () => void;
+  open: boolean;
+  setDraftFilters: React.Dispatch<React.SetStateAction<WalletViewFilters>>;
+  statusOptions: string[];
+};
+
+function PanelSection({
+  children,
+  title,
+}: {
+  children: React.ReactNode;
+  title: string;
+}) {
+  return (
+    <section className="space-y-3">
+      <div>
+        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function WalletFiltersSheet({
+  channelOptions,
+  draftFilters,
+  onApply,
+  onClose,
+  onReset,
+  open,
+  setDraftFilters,
+  statusOptions,
+}: WalletFiltersSheetProps) {
+  function updateDraftFilters(updates: Partial<WalletViewFilters>) {
+    setDraftFilters((current) => ({
+      ...current,
+      ...updates,
+      page: 1,
+    }));
+  }
+
+  return (
+    <Sheet
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) {
+          onClose();
+        }
+      }}
+      open={open}
+    >
+      <SheetContent side="right">
+        <div className="flex h-full flex-col">
+          <SheetHeader>
+            <SheetTitle>Filter Transactions</SheetTitle>
+            <SheetDescription>
+              Adjust the history table filters for the selected wallet.
+            </SheetDescription>
+          </SheetHeader>
+          <SheetBody className="space-y-5">
+            <PanelSection title="Filters">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Channel
+                  </p>
+                  <Select
+                    onValueChange={(value) => {
+                      updateDraftFilters({
+                        channel: value && value !== "Any Channel" ? value : "",
+                      });
+                    }}
+                    value={draftFilters.channel || "Any Channel"}
+                  >
+                    <SelectTrigger className="h-10 w-full bg-background">
+                      <SelectValue placeholder="Channel" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Any Channel">Any Channel</SelectItem>
+                      {channelOptions.map((channel) => (
+                        <SelectItem key={channel} value={channel}>
+                          {channel}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Status
+                  </p>
+                  <Select
+                    onValueChange={(value) => {
+                      updateDraftFilters({
+                        status: value as WalletViewStatus,
+                      });
+                    }}
+                    value={draftFilters.status}
+                  >
+                    <SelectTrigger className="h-10 w-full bg-background">
+                      <SelectValue placeholder="Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Any Status">Any Status</SelectItem>
+                      {statusOptions.map((status) => (
+                        <SelectItem key={status} value={status}>
+                          {status}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </PanelSection>
+
+            <PanelSection title="Search">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Transaction ID
+                  </p>
+                  <Input
+                    className="h-10 bg-background"
+                    onChange={(event) => {
+                      updateDraftFilters({ id: event.target.value });
+                    }}
+                    placeholder="Exact transaction ID"
+                    value={draftFilters.id}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Reference
+                  </p>
+                  <Input
+                    className="h-10 bg-background"
+                    onChange={(event) => {
+                      updateDraftFilters({ reference: event.target.value });
+                    }}
+                    placeholder="Reference value"
+                    value={draftFilters.reference}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    MSISDN
+                  </p>
+                  <Input
+                    className="h-10 bg-background"
+                    onChange={(event) => {
+                      updateDraftFilters({ msisdn: event.target.value });
+                    }}
+                    placeholder="Recipient or sender number"
+                    value={draftFilters.msisdn}
+                  />
+                </div>
+              </div>
+            </PanelSection>
+
+            <PanelSection title="Date Range">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Start Date
+                  </p>
+                  <Input
+                    className="h-10 bg-background"
+                    onChange={(event) => {
+                      updateDraftFilters({
+                        startDate: event.target.value || null,
+                      });
+                    }}
+                    type="date"
+                    value={draftFilters.startDate ?? ""}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    End Date
+                  </p>
+                  <Input
+                    className="h-10 bg-background"
+                    onChange={(event) => {
+                      updateDraftFilters({
+                        endDate: event.target.value || null,
+                      });
+                    }}
+                    type="date"
+                    value={draftFilters.endDate ?? ""}
+                  />
+                </div>
+              </div>
+            </PanelSection>
+          </SheetBody>
+          <SheetFooter className="justify-between">
+            <Button onClick={onReset} variant="outline">
+              Reset
+            </Button>
+            <div className="flex items-center gap-2">
+              <Button onClick={onClose} variant="ghost">
+                Cancel
+              </Button>
+              <Button onClick={onApply}>Apply Filters</Button>
+            </div>
+          </SheetFooter>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

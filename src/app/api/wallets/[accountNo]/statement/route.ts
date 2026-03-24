@@ -10,7 +10,7 @@ const statementRangeSchema = z.object({
 });
 
 export const GET = withAuth(async (session, request, context) => {
-  const { walletId } = await context.params;
+  const { accountNo } = await context.params;
   const url = new URL(request.url);
   const parsed = statementRangeSchema.safeParse({
     endDate: url.searchParams.get("endDate"),
@@ -27,7 +27,7 @@ export const GET = withAuth(async (session, request, context) => {
   try {
     const statement = await WalletService.fetchWalletStatement(
       session.token,
-      walletId,
+      accountNo,
       parsed.data,
     );
 

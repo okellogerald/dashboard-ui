@@ -45,22 +45,22 @@ export const WalletClient = {
     return response.map(reviveWallet);
   },
 
-  async fetchWalletInfo(walletId: string) {
-    const response = await api.get<WalletJson>(`/api/wallets/${walletId}`);
+  async fetchWalletInfo(accountNo: string) {
+    const response = await api.get<WalletJson>(`/api/wallets/${accountNo}`);
 
     return reviveWallet(response);
   },
 
-  async fetchWalletBalance(walletId: string) {
+  async fetchWalletBalance(accountNo: string) {
     const response = await api.get<WalletInfoJson>(
-      `/api/wallets/${walletId}/balance`,
+      `/api/wallets/${accountNo}/balance`,
     );
 
     return reviveWalletInfo(response);
   },
 
   async fetchWalletStatement(
-    walletId: string,
+    accountNo: string,
     range: WalletStatementRange,
   ) {
     const params = new URLSearchParams({
@@ -69,7 +69,7 @@ export const WalletClient = {
     });
 
     const response = await api.get<StatementEntryJson[]>(
-      `/api/wallets/${walletId}/statement?${params.toString()}`,
+      `/api/wallets/${accountNo}/statement?${params.toString()}`,
     );
 
     return StatementEntryModel.createManyFromJson(response);

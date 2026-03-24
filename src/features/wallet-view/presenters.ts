@@ -14,6 +14,12 @@ import type {
 
 export const WALLET_TABLE_SIZE_OPTIONS = [10, 20, 30, 50, 80, 100] as const;
 export const WALLET_HISTORY_DOWNLOAD_LIMIT = 10_000;
+const WALLET_KIND_BY_TYPE: Record<string, WalletKind> = {
+  COLLECTION: "collection",
+  DISBURSEMENT: "disbursement",
+  "DEFAULT COLLECTION": "collection",
+  "DEFAULT DISBURSEMENT": "disbursement",
+};
 
 export const INITIAL_WALLET_VIEW_FILTERS: WalletViewFilters = {
   channel: "",
@@ -57,24 +63,12 @@ function resolveCountryFlag(countryCode: string) {
   return result ?? "🌍";
 }
 
-function formatWalletTypeLabel(value: string) {
-  return value
-    .split(/[_\s-]+/)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
-    .join(" ");
-}
-
 function formatWalletKindLabel(kind: WalletKind) {
   return kind === "collection" ? "Collection" : "Disbursement";
 }
 
 function normalizeWalletType(value: string) {
-  return value
-    .trim()
-    .replace(/[_-]+/g, " ")
-    .replace(/\s+/g, " ")
-    .toUpperCase();
+  return value.trim().replace(/\s+/g, " ").toUpperCase();
 }
 
 function toQueryStart(value: string | null) {
@@ -92,51 +86,27 @@ function sanitizeMsisdn(value: string) {
 }
 
 export function resolveWalletKind(wallet: Wallet): WalletKind | null {
-  const normalizedType = normalizeWalletType(wallet.type);
-  const accountNo = wallet.accountNo.trim();
-
-  // Temporary patch: the API currently returns vendor-oriented wallet types for
-  // some wallets. Remove this prefix-based inference once the API restores the
-  // legacy collection/disbursement type values.
-  if (accountNo.startsWith("8")) {
-    return "disbursement";
-  }
-
-  if (accountNo.startsWith("9") && normalizedType === "VENDOR COLLECTION") {
-    return "collection";
-  }
-
-  if (accountNo.startsWith("9") && normalizedType === "VENDOR") {
-    return "disbursement";
-  }
-
-  if (normalizedType.includes("COLLECTION")) {
-    return "collection";
-  }
-
-  if (normalizedType.includes("DISBURSEMENT")) {
-    return "disbursement";
-  }
-
-  return null;
+  return WALLET_KIND_BY_TYPE[normalizeWalletType(wallet.type)] ?? null;
 }
 
 export function getWalletKind(wallet: Wallet): WalletKind {
-  return resolveWalletKind(wallet) ?? "disbursement";
-}
-
-function resolveWalletTypeLabel(wallet: Wallet) {
   const kind = resolveWalletKind(wallet);
 
-  return kind ? formatWalletKindLabel(kind) : formatWalletTypeLabel(wallet.type);
+  if (!kind) {
+    throw new Error(`Unsupported wallet type: ${wallet.type}`);
+  }
+
+  return kind;
 }
 
 export function toWalletViewModel(wallet: Wallet): WalletViewModel {
+  const kind = getWalletKind(wallet);
+
   return {
     country: resolveCountryName(wallet.countryCode),
     flag: resolveCountryFlag(wallet.countryCode),
-    kind: getWalletKind(wallet),
-    typeLabel: resolveWalletTypeLabel(wallet),
+    kind,
+    typeLabel: formatWalletKindLabel(kind),
     wallet,
   };
 }
@@ -211,10 +181,13 @@ function applyDisbursementQueryFilters(
   return query;
 }
 
-export function buildCollectionActivityQuery(walletId: string, filters: WalletViewFilters) {
+export function buildCollectionActivityQuery(
+  walletId: string,
+  filters: WalletViewFilters,
+) {
   return applyCollectionQueryFilters(
     CollectionQuery.create()
-      .whereAccount(walletId)
+      .whereWalletId(walletId)
       .paginate(filters.page, filters.pageSize)
       .orderByDesc("createdAt"),
     filters,
@@ -225,7 +198,10 @@ export function buildCollectionActivityQuery(walletId: string, filters: WalletVi
   );
 }
 
-export function buildDisbursementActivityQuery(walletId: string, filters: WalletViewFilters) {
+export function buildDisbursementActivityQuery(
+  walletId: string,
+  filters: WalletViewFilters,
+) {
   return applyDisbursementQueryFilters(
     PayoutQuery.create()
       .whereWalletId(walletId)
@@ -246,7 +222,7 @@ export function buildCollectionHistoryDownloadQuery(
 ) {
   return applyCollectionQueryFilters(
     CollectionQuery.create()
-      .whereAccount(walletId)
+      .whereWalletId(walletId)
       .paginate(1, WALLET_HISTORY_DOWNLOAD_LIMIT)
       .orderByDesc("createdAt"),
     filters,

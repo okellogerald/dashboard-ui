@@ -42,7 +42,7 @@ export interface FlowPropsMap {
     transaction: WalletActivityRow;
   };
   [Flow.Transfer]: {
-    fromWalletId?: string;
+    fromAccountNo?: string;
   };
   [Flow.WalletInfo]: {
     wallet: Wallet;

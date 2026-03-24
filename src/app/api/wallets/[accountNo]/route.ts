@@ -4,17 +4,15 @@ import { WalletService } from "@/domains/wallet/service";
 import { withAuth } from "@/lib/auth";
 
 export const GET = withAuth(async (session, _request, context) => {
-  const { walletId } = await context.params;
+  const { accountNo } = await context.params;
 
   try {
-    const balance = await WalletService.fetchWalletBalance(session.token, walletId);
+    const wallet = await WalletService.fetchWalletInfo(session.token, accountNo);
 
-    return NextResponse.json(balance);
+    return NextResponse.json(wallet);
   } catch (error) {
     const message =
-      error instanceof Error
-        ? error.message
-        : "Failed to load wallet balance.";
+      error instanceof Error ? error.message : "Failed to load wallet.";
 
     return NextResponse.json({ message }, { status: 502 });
   }

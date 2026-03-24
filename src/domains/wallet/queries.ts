@@ -7,16 +7,16 @@ import type { WalletStatementRange } from "@/domains/wallet/types";
 
 export const walletQueryKeys = {
   all: ["wallets"] as const,
-  balance: (walletId: string) =>
-    [...walletQueryKeys.all, "balance", walletId] as const,
-  detail: (walletId: string) =>
-    [...walletQueryKeys.all, "detail", walletId] as const,
+  balance: (accountNo: string) =>
+    [...walletQueryKeys.all, "balance", accountNo] as const,
+  detail: (accountNo: string) =>
+    [...walletQueryKeys.all, "detail", accountNo] as const,
   list: () => [...walletQueryKeys.all, "list"] as const,
-  statement: (walletId: string, range: WalletStatementRange) =>
+  statement: (accountNo: string, range: WalletStatementRange) =>
     [
       ...walletQueryKeys.all,
       "statement",
-      walletId,
+      accountNo,
       range.startDate,
       range.endDate,
     ] as const,
@@ -31,42 +31,42 @@ export const WalletQueries = {
     });
   },
 
-  useFetchWalletInfo(walletId: string | null, options?: { enabled?: boolean }) {
+  useFetchWalletInfo(accountNo: string | null, options?: { enabled?: boolean }) {
     return useQuery({
-      enabled: Boolean(walletId) && options?.enabled !== false,
-      queryFn: () => WalletClient.fetchWalletInfo(walletId!),
-      queryKey: walletId
-        ? walletQueryKeys.detail(walletId)
+      enabled: Boolean(accountNo) && options?.enabled !== false,
+      queryFn: () => WalletClient.fetchWalletInfo(accountNo!),
+      queryKey: accountNo
+        ? walletQueryKeys.detail(accountNo)
         : [...walletQueryKeys.all, "detail", "idle"] as const,
       staleTime: 0,
     });
   },
 
   useFetchWalletBalance(
-    walletId: string | null,
+    accountNo: string | null,
     options?: { enabled?: boolean },
   ) {
     return useQuery({
-      enabled: Boolean(walletId) && options?.enabled !== false,
-      queryFn: () => WalletClient.fetchWalletBalance(walletId!),
-      queryKey: walletId
-        ? walletQueryKeys.balance(walletId)
+      enabled: Boolean(accountNo) && options?.enabled !== false,
+      queryFn: () => WalletClient.fetchWalletBalance(accountNo!),
+      queryKey: accountNo
+        ? walletQueryKeys.balance(accountNo)
         : [...walletQueryKeys.all, "balance", "idle"] as const,
       staleTime: 0,
     });
   },
 
   useFetchWalletStatement(
-    walletId: string | null,
+    accountNo: string | null,
     range: WalletStatementRange | null,
     options?: { enabled?: boolean },
   ) {
     return useQuery({
-      enabled: Boolean(walletId && range) && options?.enabled !== false,
-      queryFn: () => WalletClient.fetchWalletStatement(walletId!, range!),
+      enabled: Boolean(accountNo && range) && options?.enabled !== false,
+      queryFn: () => WalletClient.fetchWalletStatement(accountNo!, range!),
       queryKey:
-        walletId && range
-          ? walletQueryKeys.statement(walletId, range)
+        accountNo && range
+          ? walletQueryKeys.statement(accountNo, range)
           : [...walletQueryKeys.all, "statement", "idle"] as const,
       staleTime: 0,
     });

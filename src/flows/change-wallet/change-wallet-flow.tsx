@@ -34,14 +34,14 @@ export default function ChangeWalletFlow({
       <SheetBody>
         <div className="divide-y divide-border">
           {wallets.map((wallet) => {
-            const isActive = wallet.accountNo === selectedWalletId;
+            const isActive = wallet.id === selectedWalletId;
 
             return (
               <button
                 className="flex w-full items-center gap-3 px-1 py-3.5 text-left transition-colors hover:bg-muted/50"
-                key={wallet.accountNo}
+                key={wallet.id}
                 onClick={() => {
-                  onSelectWallet(wallet.accountNo);
+                  onSelectWallet(wallet.id);
                   window.setTimeout(() => {
                     closeFlow();
                   }, 400);
@@ -63,7 +63,7 @@ export default function ChangeWalletFlow({
                     <p className="text-sm font-medium text-foreground">
                       {wallet.accountName} ({wallet.currency})
                     </p>
-                    {wallet.accountNo === defaultWalletId ? (
+                    {wallet.id === defaultWalletId ? (
                       <Bookmark className="size-3 fill-muted-foreground text-muted-foreground" />
                     ) : null}
                   </div>

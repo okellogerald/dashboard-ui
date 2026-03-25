@@ -7,6 +7,7 @@ import {
   Download,
   Filter,
   Loader2,
+  RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -44,6 +45,7 @@ type WalletActivityTableProps = {
   onOpenFilters: () => void;
   onOpenTransaction: (transaction: WalletActivityRow) => void;
   onPageChange: (page: number) => void;
+  onRefresh: () => void;
   onRetry: () => void;
 };
 
@@ -149,6 +151,7 @@ export function WalletActivityTable({
   onOpenFilters,
   onOpenTransaction,
   onPageChange,
+  onRefresh,
   onRetry,
 }: WalletActivityTableProps) {
   const pageStart = activity.matchingCount
@@ -170,6 +173,15 @@ export function WalletActivityTable({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            disabled={isLoadingActivity}
+            onClick={onRefresh}
+            size="sm"
+            variant="outline"
+          >
+            <RefreshCw className={isLoadingActivity ? "size-4 animate-spin" : "size-4"} />
+            Refresh
+          </Button>
           <Button
             disabled={!canDownload}
             onClick={onDownloadHistory}

@@ -229,6 +229,9 @@ export function WalletTransactionsView() {
             }
           }}
           onOpenFilters={openFiltersPanel}
+          onRefresh={() => {
+            void refreshDashboard();
+          }}
           onOpenTransaction={(transaction) => {
             startFlow(Flow.TransactionDetails, { transaction });
           }}

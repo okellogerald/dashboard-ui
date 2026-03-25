@@ -23,6 +23,7 @@ const WALLET_KIND_BY_TYPE: Record<string, WalletKind> = {
 
 export const INITIAL_WALLET_VIEW_FILTERS: WalletViewFilters = {
   channel: "",
+  dateFilterMode: "between",
   direction: "all",
   endDate: null,
   id: "",

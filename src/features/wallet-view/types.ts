@@ -3,8 +3,10 @@ import type { Wallet } from "@/lib/tembo-dashboard";
 export type WalletStatusCategory = "success" | "pending" | "failed";
 export type WalletViewStatus = "Any Status" | string;
 export type WalletViewDirection = "all" | "credit" | "debit";
+export type DateFilterMode = "on" | "between" | "before" | "after";
 
 export type WalletViewFilters = {
+  dateFilterMode: DateFilterMode;
   channel: string;
   direction: WalletViewDirection;
   endDate: string | null;

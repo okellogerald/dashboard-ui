@@ -32,11 +32,7 @@ export function getActiveFilterCount(filters: WalletViewFilters) {
     count += 1;
   }
 
-  if (filters.startDate) {
-    count += 1;
-  }
-
-  if (filters.endDate) {
+  if (filters.startDate || filters.endDate) {
     count += 1;
   }
 

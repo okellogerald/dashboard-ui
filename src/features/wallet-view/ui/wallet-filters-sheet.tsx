@@ -19,6 +19,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import type {
+  DateFilterMode,
   WalletViewFilters,
   WalletViewStatus,
 } from "@/features/wallet-view/types";
@@ -189,38 +190,126 @@ export function WalletFiltersSheet({
               </div>
             </PanelSection>
 
-            <PanelSection title="Date Range">
+            <PanelSection title="Date">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
                   <p className="text-xs font-medium text-muted-foreground">
-                    Start Date
+                    Filter Type
                   </p>
-                  <Input
-                    className="h-10 bg-background"
-                    onChange={(event) => {
+                  <Select
+                    onValueChange={(value) => {
                       updateDraftFilters({
-                        startDate: event.target.value || null,
+                        dateFilterMode: value as DateFilterMode,
+                        startDate: null,
+                        endDate: null,
                       });
                     }}
-                    type="date"
-                    value={draftFilters.startDate ?? ""}
-                  />
+                    value={draftFilters.dateFilterMode}
+                  >
+                    <SelectTrigger className="h-10 w-full bg-background">
+                      <SelectValue placeholder="Filter type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="on">On</SelectItem>
+                      <SelectItem value="between">Between</SelectItem>
+                      <SelectItem value="before">Before</SelectItem>
+                      <SelectItem value="after">After</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-                <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    End Date
-                  </p>
-                  <Input
-                    className="h-10 bg-background"
-                    onChange={(event) => {
-                      updateDraftFilters({
-                        endDate: event.target.value || null,
-                      });
-                    }}
-                    type="date"
-                    value={draftFilters.endDate ?? ""}
-                  />
-                </div>
+
+                {draftFilters.dateFilterMode === "on" && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Date
+                    </p>
+                    <Input
+                      className="h-10 bg-background"
+                      onChange={(event) => {
+                        const value = event.target.value || null;
+                        updateDraftFilters({
+                          startDate: value,
+                          endDate: value,
+                        });
+                      }}
+                      type="date"
+                      value={draftFilters.startDate ?? ""}
+                    />
+                  </div>
+                )}
+
+                {draftFilters.dateFilterMode === "between" && (
+                  <>
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        Start Date
+                      </p>
+                      <Input
+                        className="h-10 bg-background"
+                        onChange={(event) => {
+                          updateDraftFilters({
+                            startDate: event.target.value || null,
+                          });
+                        }}
+                        type="date"
+                        value={draftFilters.startDate ?? ""}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        End Date
+                      </p>
+                      <Input
+                        className="h-10 bg-background"
+                        onChange={(event) => {
+                          updateDraftFilters({
+                            endDate: event.target.value || null,
+                          });
+                        }}
+                        type="date"
+                        value={draftFilters.endDate ?? ""}
+                      />
+                    </div>
+                  </>
+                )}
+
+                {draftFilters.dateFilterMode === "before" && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Date
+                    </p>
+                    <Input
+                      className="h-10 bg-background"
+                      onChange={(event) => {
+                        updateDraftFilters({
+                          startDate: null,
+                          endDate: event.target.value || null,
+                        });
+                      }}
+                      type="date"
+                      value={draftFilters.endDate ?? ""}
+                    />
+                  </div>
+                )}
+
+                {draftFilters.dateFilterMode === "after" && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Date
+                    </p>
+                    <Input
+                      className="h-10 bg-background"
+                      onChange={(event) => {
+                        updateDraftFilters({
+                          startDate: event.target.value || null,
+                          endDate: null,
+                        });
+                      }}
+                      type="date"
+                      value={draftFilters.startDate ?? ""}
+                    />
+                  </div>
+                )}
               </div>
             </PanelSection>
           </SheetBody>

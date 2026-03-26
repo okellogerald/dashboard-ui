@@ -7,7 +7,7 @@ export const GET = withAuth(async (session) => {
   try {
     const wallets = await WalletService.fetchAllWallets(session.token);
 
-    return NextResponse.json(wallets);
+    return NextResponse.json(wallets.filter((e) => e.type !== "XPRESS WALLET"));
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Failed to load wallets.";

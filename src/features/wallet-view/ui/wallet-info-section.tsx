@@ -19,6 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { WalletTypeBadge } from "@/features/wallet-view/ui/wallet-type-badge";
 import { formatCurrency } from "@/lib/formatters";
 import type { Wallet } from "@/lib/tembo-dashboard";
 import { cn } from "@/lib/utils";
@@ -54,18 +55,24 @@ export function WalletInfoSection({
             <CardTitle className="text-lg">
               {selectedWallet?.accountName ?? "Wallet"}
             </CardTitle>
+            {selectedWallet ? (
+              <WalletTypeBadge wallet={selectedWallet} />
+            ) : null}
             {selectedWallet?.id === defaultWalletId ? (
               <Bookmark className="size-4 fill-primary text-primary" />
             ) : null}
           </div>
-          <p className="mt-1 text-sm font-medium text-foreground">
-            {selectedWallet
-              ? formatCurrency(
-                  selectedWallet.balance.numericValue,
-                  selectedWallet.currency,
-                )
-              : "—"}
-          </p>
+          <div className="mt-1">
+            <p className="text-xs text-muted-foreground">Available Balance</p>
+            <p className="text-sm font-medium text-foreground">
+              {selectedWallet
+                ? formatCurrency(
+                    selectedWallet.balance.numericValue,
+                    selectedWallet.currency,
+                  )
+                : "—"}
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center">

@@ -43,3 +43,11 @@ export const GET = withAuth(async (session, request, context) => { ... });
 - Domain objects: `XxxClient`, `XxxService`, `XxxQueries` (e.g. `CollectionClient`, `CollectionService`, `CollectionQueries`)
 - Query keys: `xxxQueryKeys` (e.g. `walletQueryKeys`)
 - Always use the namespace when calling: `WalletQueries.useFetchAllWallets()`, `WalletClient.fetchAllWallets()`, `WalletService.fetchAllWallets(token)`
+
+# UI Guidelines
+
+## Consistency & Reuse
+
+- **Never create one-off styled elements** when a shared component already exists. Before building inline badges, tags, or labels, check if there is already a reusable component for that concept.
+- **Wallet type display**: Always use `<WalletTypeBadge wallet={wallet} />` from `src/features/wallet-view/ui/wallet-type-badge.tsx`. Do not create ad-hoc badges for wallet types — this component ensures consistent styling across the wallet selector, wallet info header, and balances table.
+- **Badge component**: Use `<Badge>` from `src/components/ui/badge.tsx` with the appropriate variant. Prefer `variant="secondary"` for metadata labels.

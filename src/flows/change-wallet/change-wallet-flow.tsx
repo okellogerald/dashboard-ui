@@ -9,7 +9,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { formatCurrency } from "@/lib/formatters";
+import { toWalletViewModel } from "@/features/wallet-view/presenters";
+import { WalletTypeBadge } from "@/features/wallet-view/ui/wallet-type-badge";
 import { useFlow, type FlowPropsMap, Flow } from "@/lib/flows";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +36,7 @@ export default function ChangeWalletFlow({
         <div className="divide-y divide-border">
           {wallets.map((wallet) => {
             const isActive = wallet.id === selectedWalletId;
+            const vm = toWalletViewModel(wallet);
 
             return (
               <button
@@ -61,17 +63,16 @@ export default function ChangeWalletFlow({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-medium text-foreground">
-                      {wallet.accountName} ({wallet.currency})
+                      {wallet.accountName}
                     </p>
+                    <WalletTypeBadge wallet={wallet} />
                     {wallet.id === defaultWalletId ? (
                       <Bookmark className="size-3 fill-muted-foreground text-muted-foreground" />
                     ) : null}
                   </div>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {formatCurrency(
-                      wallet.balance.numericValue,
-                      wallet.currency,
-                    )}
+                    <span className="mr-1">{vm.flag}</span>
+                    {vm.country} · {wallet.currency}
                   </p>
                 </div>
               </button>

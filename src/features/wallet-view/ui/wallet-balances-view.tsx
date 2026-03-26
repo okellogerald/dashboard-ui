@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, RefreshCw, WalletCards } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -23,6 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { WalletQueries, walletQueryKeys } from "@/domains/wallet/queries";
+import { WalletTypeBadge } from "@/features/wallet-view/ui/wallet-type-badge";
 import { authQueryKeys } from "@/domains/auth/queries";
 import { toWalletViewModel } from "@/features/wallet-view/presenters";
 import { formatCurrency } from "@/lib/formatters";
@@ -135,7 +135,7 @@ export function WalletBalancesView() {
                       {wallet.accountNo}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{vm.typeLabel}</Badge>
+                      <WalletTypeBadge wallet={wallet} />
                     </TableCell>
                     <TableCell>
                       <span className="mr-1.5">{vm.flag}</span>

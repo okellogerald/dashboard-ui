@@ -22,11 +22,11 @@ export function useWalletSelection() {
   }, []);
 
   React.useEffect(() => {
-    if (defaultWalletId && !hasWalletId(wallets, defaultWalletId)) {
+    if (walletsQuery.isSuccess && defaultWalletId && !hasWalletId(wallets, defaultWalletId)) {
       UserPreferences.setDefaultWalletId(null);
       setDefaultWalletIdState(null);
     }
-  }, [defaultWalletId, wallets]);
+  }, [defaultWalletId, wallets, walletsQuery.isSuccess]);
 
   const selectedWallet =
     wallets.find((wallet) => wallet.id === selectedWalletId) ??

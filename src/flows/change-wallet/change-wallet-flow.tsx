@@ -67,7 +67,7 @@ export default function ChangeWalletFlow({
                     </p>
                     <WalletTypeBadge wallet={wallet} />
                     {wallet.id === defaultWalletId ? (
-                      <Bookmark className="size-3 fill-muted-foreground text-muted-foreground" />
+                      <Bookmark className="size-4 fill-primary text-primary" />
                     ) : null}
                   </div>
                   <p className="mt-0.5 text-xs text-muted-foreground">

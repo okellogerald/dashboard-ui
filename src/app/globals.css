@@ -46,6 +46,17 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Semantic: wallet type colors */
+  --color-collection: var(--collection-accent);
+  --color-collection-muted: var(--collection-muted);
+  --color-disbursement: var(--disbursement-accent);
+  --color-disbursement-muted: var(--disbursement-muted);
+
+  /* Semantic: status colors */
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
 }
 
 :root {
@@ -85,8 +96,10 @@
   --sidebar-accent-foreground: #28ABE3;
   --sidebar-border: rgba(15, 23, 42, 0.08);
   --sidebar-ring: rgba(40, 171, 227, 0.28);
-  --collection-accent: #28ABE3;
-  --disbursement-accent: #1f9f8f;
+  --collection-accent: #059669;
+  --collection-muted: rgba(5, 150, 105, 0.12);
+  --disbursement-accent: #8b5cf6;
+  --disbursement-muted: rgba(139, 92, 246, 0.12);
   --success: #1f9f8f;
   --warning: #d68a19;
   --danger: #da5c62;
@@ -125,8 +138,10 @@
   --sidebar-accent-foreground: #8ad6f4;
   --sidebar-border: rgba(255, 255, 255, 0.07);
   --sidebar-ring: rgba(40, 171, 227, 0.34);
-  --collection-accent: #28ABE3;
-  --disbursement-accent: #34d399;
+  --collection-accent: #34d399;
+  --collection-muted: rgba(52, 211, 153, 0.18);
+  --disbursement-accent: #a78bfa;
+  --disbursement-muted: rgba(167, 139, 250, 0.18);
   --success: #34d399;
   --warning: #f59e0b;
   --danger: #f87171;

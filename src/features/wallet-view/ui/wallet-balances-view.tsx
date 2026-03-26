@@ -2,8 +2,7 @@
 
 import * as React from "react";
 
-import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
+import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { Loader2, RefreshCw, WalletCards } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -13,35 +12,35 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Separator } from "@/components/ui/separator";
+import { authQueryKeys } from "@/domains/auth/queries";
 import { WalletQueries, walletQueryKeys } from "@/domains/wallet/queries";
 import { WalletTypeBadge } from "@/features/wallet-view/ui/wallet-type-badge";
-import { authQueryKeys } from "@/domains/auth/queries";
 import { toWalletViewModel } from "@/features/wallet-view/presenters";
 import { formatCurrency } from "@/lib/formatters";
+import { Flow, useFlow } from "@/lib/flows";
 import { UserPreferences } from "@/lib/user-preferences";
 import type { Wallet } from "@/lib/tembo-dashboard";
 
 export function WalletBalancesView() {
-  const router = useRouter();
   const queryClient = useQueryClient();
+  const { startFlow } = useFlow();
   const walletsQuery = WalletQueries.useFetchAllWallets();
   const wallets = walletsQuery.data ?? [];
+
+  const isRefreshing =
+    useIsFetching({
+      predicate: (query) =>
+        query.queryKey[0] === authQueryKeys.all[0] ||
+        query.queryKey[0] === walletQueryKeys.all[0],
+    }) > 0;
 
   React.useEffect(() => {
     UserPreferences.setDefaultWalletTab("balances");
   }, []);
 
-  function handleSelectWallet(wallet: Wallet) {
-    UserPreferences.setDefaultWalletId(wallet.id);
-    router.push("/wallets/transactions");
+  function openWalletInfo(wallet: Wallet) {
+    startFlow(Flow.WalletInfo, { wallet });
   }
 
   async function refreshDashboard() {
@@ -53,9 +52,11 @@ export function WalletBalancesView() {
 
   if (walletsQuery.isLoading) {
     return (
-      <div className="flex min-h-[40vh] items-center justify-center">
-        <Loader2 className="size-5 animate-spin text-muted-foreground" />
-      </div>
+      <Card className="flex min-h-[40vh] flex-col">
+        <CardContent className="flex flex-1 items-center justify-center">
+          <Loader2 className="size-5 animate-spin text-muted-foreground" />
+        </CardContent>
+      </Card>
     );
   }
 
@@ -101,57 +102,80 @@ export function WalletBalancesView() {
   }
 
   return (
-    <Card className="min-h-0 flex-1">
-      <CardHeader>
-        <CardTitle className="text-lg">All Wallets</CardTitle>
+    <Card className="flex min-h-0 flex-1 flex-col">
+      <CardHeader className="flex shrink-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <CardTitle className="text-base">Wallet Balances</CardTitle>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {wallets.length} linked {wallets.length === 1 ? "account" : "accounts"}
+          </p>
+        </div>
+
+        <Button
+          disabled={isRefreshing}
+          onClick={() => {
+            void refreshDashboard();
+          }}
+          size="sm"
+          variant="outline"
+        >
+          <RefreshCw className={isRefreshing ? "size-4 animate-spin" : "size-4"} />
+          Refresh
+        </Button>
       </CardHeader>
-      <CardContent>
-        <div className="overflow-hidden rounded-lg border">
-          <Table>
-            <TableHeader className="bg-muted/50">
-              <TableRow className="hover:bg-transparent">
-                <TableHead>Account Name</TableHead>
-                <TableHead>Account No</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Country</TableHead>
-                <TableHead className="text-right">Balance</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {wallets.map((wallet) => {
-                const vm = toWalletViewModel(wallet);
-                return (
-                  <TableRow
-                    className="cursor-pointer"
-                    key={wallet.id}
-                    onClick={() => {
-                      handleSelectWallet(wallet);
-                    }}
-                  >
-                    <TableCell className="font-medium">
-                      {wallet.accountName}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {wallet.accountNo}
-                    </TableCell>
-                    <TableCell>
-                      <WalletTypeBadge wallet={wallet} />
-                    </TableCell>
-                    <TableCell>
-                      <span className="mr-1.5">{vm.flag}</span>
-                      {vm.country}
-                    </TableCell>
-                    <TableCell className="text-right font-medium">
-                      {formatCurrency(
-                        wallet.balance.numericValue,
-                        wallet.currency,
-                      )}
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+      <Separator className="shrink-0" />
+      <CardContent className="flex flex-1 flex-col pt-4 pb-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {wallets.map((wallet) => {
+            const vm = toWalletViewModel(wallet);
+
+            return (
+              <Card
+                aria-label={`Open details for ${wallet.accountName}`}
+                className="min-h-[12.5rem] cursor-pointer gap-1 border border-border/70 bg-background py-4 shadow-none transition-[border-color,box-shadow] hover:border-border hover:shadow-[var(--surface-shadow)]"
+                key={wallet.id}
+                onClick={() => {
+                  openWalletInfo(wallet);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    openWalletInfo(wallet);
+                  }
+                }}
+                role="button"
+                size="sm"
+                tabIndex={0}
+              >
+                <CardHeader className="gap-3">
+                  <CardTitle className="truncate text-[15px]">
+                    {wallet.accountName}
+                  </CardTitle>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <WalletTypeBadge wallet={wallet} />
+                    <span className="shrink-0 font-medium">{wallet.currency}</span>
+                    <span className="size-1 rounded-full bg-border" />
+                    <span className="truncate" title={vm.country}>
+                      {vm.flag} {vm.country}
+                    </span>
+                  </div>
+                </CardHeader>
+
+                <CardContent className="mt-auto space-y-1.5">
+                  <p className="text-sm text-muted-foreground">
+                    Available balance
+                  </p>
+                  <p className="text-[1.9rem] font-semibold tracking-tight text-foreground">
+                    {formatCurrency(
+                      wallet.balance.numericValue,
+                      wallet.currency,
+                    )}
+                  </p>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </CardContent>
     </Card>

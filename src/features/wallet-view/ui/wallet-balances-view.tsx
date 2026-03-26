@@ -101,7 +101,7 @@ export function WalletBalancesView() {
   }
 
   return (
-    <Card>
+    <Card className="min-h-0 flex-1">
       <CardHeader>
         <CardTitle className="text-lg">All Wallets</CardTitle>
       </CardHeader>

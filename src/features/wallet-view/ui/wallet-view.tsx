@@ -180,7 +180,7 @@ export function WalletTransactionsView() {
 
   return (
     <>
-      <Card>
+      <Card className="flex min-h-0 flex-1 flex-col">
         <WalletInfoSection
           defaultWalletId={defaultWalletId}
           onChangeWallet={() => {
@@ -209,7 +209,7 @@ export function WalletTransactionsView() {
           selectedWallet={selectedWallet}
           walletsCount={wallets.length}
         />
-        <Separator />
+        <Separator className="shrink-0" />
         <WalletActivityTable
           activeFilterCount={activeFilterCount}
           activity={activity}

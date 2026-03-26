@@ -164,7 +164,7 @@ export function WalletActivityTable({
 
   return (
     <>
-      <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <CardHeader className="flex shrink-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <CardTitle className="text-base">Transactions</CardTitle>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -206,9 +206,9 @@ export function WalletActivityTable({
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4">
-        <div className="overflow-hidden rounded-lg border">
-          <div className="max-h-[38rem] overflow-y-auto">
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-4">
+        <div className="min-h-0 flex-1 overflow-hidden rounded-lg border">
+          <div className="h-full overflow-y-auto">
             <Table className="min-w-[1080px] table-auto">
               <TableHeader className="sticky top-0 z-10 bg-muted/50 shadow-[0_1px_0_rgba(15,23,42,0.06)]">
                 <TableRow className="hover:bg-transparent">
@@ -330,7 +330,7 @@ export function WalletActivityTable({
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t pt-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex shrink-0 flex-col gap-3 border-t pt-4 lg:flex-row lg:items-center lg:justify-between">
           <p className="text-sm text-muted-foreground">
             Showing {pageStart} to {pageEnd} of {activity.matchingCount} entries
           </p>

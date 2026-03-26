@@ -25,7 +25,7 @@ function SheetContent({
   return (
     <DialogContent
       className={cn(
-        "top-0 h-dvh w-full max-w-[calc(100%-1rem)] translate-x-0 translate-y-0 rounded-none p-0 sm:max-w-[28rem]",
+        "top-0 h-dvh w-full max-w-[calc(100%-1rem)] translate-x-0 translate-y-0 rounded-none bg-white p-0 sm:max-w-[28rem]",
         side === "right"
           ? "right-0 left-auto border-l data-open:slide-in-from-right data-closed:slide-out-to-right"
           : "left-0 right-auto border-r data-open:slide-in-from-left data-closed:slide-out-to-left",

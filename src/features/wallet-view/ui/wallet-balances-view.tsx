@@ -102,8 +102,8 @@ export function WalletBalancesView() {
   }
 
   return (
-    <Card className="flex min-h-0 flex-1 flex-col">
-      <CardHeader className="flex shrink-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <Card className="flex min-h-0 flex-1 flex-col gap-0 py-0">
+      <CardHeader className="flex shrink-0 flex-col gap-4 px-5 pt-5 pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <CardTitle className="text-base">Wallet Balances</CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -124,7 +124,7 @@ export function WalletBalancesView() {
         </Button>
       </CardHeader>
       <Separator className="shrink-0" />
-      <CardContent className="flex flex-1 flex-col pt-4 pb-5">
+      <CardContent className="flex flex-1 flex-col px-5 pt-4 pb-5">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {wallets.map((wallet) => {
             const vm = toWalletViewModel(wallet);

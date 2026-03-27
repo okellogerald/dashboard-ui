@@ -33,7 +33,7 @@ const subNavLinkClasses = cn(
 );
 const activeSubNavLinkClasses = cn(
   subNavLinkClasses,
-  "bg-sidebar-accent text-foreground hover:bg-sidebar-accent",
+  "bg-primary text-primary-foreground hover:bg-primary/95 hover:text-primary-foreground",
 );
 
 /**
@@ -103,6 +103,7 @@ export function AppSidebar({
   const isTransactionsActive = pathname === "/wallets/transactions";
 
   const [isWalletsExpanded, setIsWalletsExpanded] = React.useState(false);
+  const isWalletNavButtonActive = isWalletSection && (collapsed || !isWalletsExpanded);
 
   // Expand when navigating to a wallet sub-page
   React.useEffect(() => {
@@ -133,16 +134,14 @@ export function AppSidebar({
             href="/wallets"
             title="TemboPlus"
           >
-            <div className="flex size-9 items-center justify-center rounded-xl bg-card ring-1 ring-border">
-              <Image
-                alt="TemboPlus"
-                className="size-6 dark:brightness-0 dark:invert"
-                height={24}
-                priority
-                src="/tembo-logo.svg"
-                width={24}
-              />
-            </div>
+            <Image
+              alt="TemboPlus"
+              className="size-6 dark:brightness-0 dark:invert"
+              height={24}
+              priority
+              src="/tembo-logo.svg"
+              width={24}
+            />
             <span
               className={cn(
                 "text-base font-semibold text-sidebar-foreground",
@@ -169,8 +168,8 @@ export function AppSidebar({
                     className={cn(
                       navItemClasses,
                       isWalletSection
-                        ? (collapsed || !isWalletsExpanded)
-                          ? "!bg-sidebar-accent text-foreground hover:!bg-sidebar-accent"
+                        ? isWalletNavButtonActive
+                          ? "!bg-primary text-primary-foreground hover:!bg-primary/95 hover:text-primary-foreground"
                           : "!bg-transparent text-foreground hover:bg-muted/60"
                         : "!bg-transparent text-muted-foreground hover:bg-muted/60",
                       collapsed && "justify-center px-0",
@@ -180,11 +179,11 @@ export function AppSidebar({
                     }}
                     type="button"
                   >
-                    <WalletCards className="size-4 text-sidebar-accent-foreground" />
+                    <WalletCards className="size-4" />
                     <span className={cn("flex-1 text-left", collapsed && "lg:hidden")}>Wallets</span>
                     <ChevronDown
                       className={cn(
-                        "size-3.5 text-muted-foreground transition-transform duration-200",
+                        "size-3.5 transition-transform duration-200",
                         isWalletsExpanded && "rotate-180",
                         collapsed && "lg:hidden",
                       )}

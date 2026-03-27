@@ -102,7 +102,7 @@ export function WalletFiltersSheet({
                     }}
                     value={draftFilters.channel || "Any Channel"}
                   >
-                    <SelectTrigger className="h-10 w-full bg-background">
+                    <SelectTrigger className="w-full bg-background" size="sm">
                       <SelectValue placeholder="Channel" />
                     </SelectTrigger>
                     <SelectContent>
@@ -128,7 +128,7 @@ export function WalletFiltersSheet({
                     }}
                     value={draftFilters.status}
                   >
-                    <SelectTrigger className="h-10 w-full bg-background">
+                    <SelectTrigger className="w-full bg-background" size="sm">
                       <SelectValue placeholder="Status" />
                     </SelectTrigger>
                     <SelectContent>
@@ -151,11 +151,12 @@ export function WalletFiltersSheet({
                     Transaction ID
                   </p>
                   <Input
-                    className="h-10 bg-background"
+                    className="bg-background"
                     onChange={(event) => {
                       updateDraftFilters({ id: event.target.value });
                     }}
                     placeholder="Exact transaction ID"
+                    size="sm"
                     value={draftFilters.id}
                   />
                 </div>
@@ -165,11 +166,12 @@ export function WalletFiltersSheet({
                     Reference
                   </p>
                   <Input
-                    className="h-10 bg-background"
+                    className="bg-background"
                     onChange={(event) => {
                       updateDraftFilters({ reference: event.target.value });
                     }}
                     placeholder="Reference value"
+                    size="sm"
                     value={draftFilters.reference}
                   />
                 </div>
@@ -179,11 +181,12 @@ export function WalletFiltersSheet({
                     MSISDN
                   </p>
                   <Input
-                    className="h-10 bg-background"
+                    className="bg-background"
                     onChange={(event) => {
                       updateDraftFilters({ msisdn: event.target.value });
                     }}
                     placeholder="Recipient or sender number"
+                    size="sm"
                     value={draftFilters.msisdn}
                   />
                 </div>
@@ -206,7 +209,7 @@ export function WalletFiltersSheet({
                     }}
                     value={draftFilters.dateFilterMode}
                   >
-                    <SelectTrigger className="h-10 w-full bg-background">
+                    <SelectTrigger className="w-full bg-background" size="sm">
                       <SelectValue placeholder="Filter type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -224,7 +227,7 @@ export function WalletFiltersSheet({
                       Date
                     </p>
                     <Input
-                      className="h-10 bg-background"
+                      className="bg-background"
                       onChange={(event) => {
                         const value = event.target.value || null;
                         updateDraftFilters({
@@ -232,6 +235,7 @@ export function WalletFiltersSheet({
                           endDate: value,
                         });
                       }}
+                      size="sm"
                       type="date"
                       value={draftFilters.startDate ?? ""}
                     />
@@ -245,12 +249,13 @@ export function WalletFiltersSheet({
                         Start Date
                       </p>
                       <Input
-                        className="h-10 bg-background"
+                        className="bg-background"
                         onChange={(event) => {
                           updateDraftFilters({
                             startDate: event.target.value || null,
                           });
                         }}
+                        size="sm"
                         type="date"
                         value={draftFilters.startDate ?? ""}
                       />
@@ -260,12 +265,13 @@ export function WalletFiltersSheet({
                         End Date
                       </p>
                       <Input
-                        className="h-10 bg-background"
+                        className="bg-background"
                         onChange={(event) => {
                           updateDraftFilters({
                             endDate: event.target.value || null,
                           });
                         }}
+                        size="sm"
                         type="date"
                         value={draftFilters.endDate ?? ""}
                       />
@@ -279,13 +285,14 @@ export function WalletFiltersSheet({
                       Date
                     </p>
                     <Input
-                      className="h-10 bg-background"
+                      className="bg-background"
                       onChange={(event) => {
                         updateDraftFilters({
                           startDate: null,
                           endDate: event.target.value || null,
                         });
                       }}
+                      size="sm"
                       type="date"
                       value={draftFilters.endDate ?? ""}
                     />
@@ -298,13 +305,14 @@ export function WalletFiltersSheet({
                       Date
                     </p>
                     <Input
-                      className="h-10 bg-background"
+                      className="bg-background"
                       onChange={(event) => {
                         updateDraftFilters({
                           startDate: event.target.value || null,
                           endDate: null,
                         });
                       }}
+                      size="sm"
                       type="date"
                       value={draftFilters.startDate ?? ""}
                     />

@@ -8,7 +8,7 @@ function Input({
   size = "default",
   type,
   ...props
-}: React.ComponentProps<"input"> & {
+}: Omit<React.ComponentProps<"input">, "size"> & {
   size?: "sm" | "default" | "lg"
 }) {
   return (

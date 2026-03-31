@@ -1,24 +1,12 @@
+import { Amount } from "@/lib/frontend-core";
 import { formatDateTimeLabel } from "@/lib/date";
 
 export function formatCurrency(amount: number, currency: string = "TZS") {
-  try {
-    return new Intl.NumberFormat("en-US", {
-      currency,
-      maximumFractionDigits: 0,
-      style: "currency",
-    }).format(amount);
-  } catch {
+  if (!Amount.canConstruct(amount, currency as never)) {
     return `${amount.toLocaleString("en-US")} ${currency}`;
   }
-}
 
-export function formatSignedAmount(
-  amount: number,
-  currency: string,
-  direction: "credit" | "debit",
-) {
-  const sign = direction === "credit" ? "+" : "-";
-  return `${sign}${formatCurrency(amount, currency)}`;
+  return Amount.from(amount, currency as never)!.toWholeNumber();
 }
 
 export function formatTransactionTimestamp(timestamp: string) {

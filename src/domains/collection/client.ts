@@ -10,7 +10,7 @@ import type {
   PaginationDTO,
   TransactionSummary,
 } from "@/lib/tembo-dashboard";
-import type { ReportDownloadResult } from "@/lib/frontend-core";
+import type { ReportDownloadResult } from "@/lib/reports-client";
 
 type CollectionJson = ReturnType<Collection["toJSON"]>;
 type TransactionSummaryJson = ReturnType<TransactionSummary["toJSON"]>;

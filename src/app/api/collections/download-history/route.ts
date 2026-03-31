@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
 
 import {
-  ConfigService,
   FileFormat,
   ProjectType,
-  ReportManager,
   ReportType,
-} from "@/lib/frontend-core";
+  reportManager,
+} from "@/lib/reports-client";
 import { CollectionQuery } from "@/lib/tembo-dashboard";
 import { withAuth } from "@/lib/auth";
 import { getPdfMakerBaseUrl } from "@/lib/env";
@@ -24,17 +23,15 @@ export const GET = withAuth(async (session, request) => {
       ) as unknown as BuiltReportQuery
     ).build();
 
-    ConfigService.instance.initialize({
-      pdfMakerBaseUrl: getPdfMakerBaseUrl(),
-    });
-
-    const result = await ReportManager.instance.fetchReport({
-      fileFormat: FileFormat.EXCEL,
-      projectType: ProjectType.DASHBOARD,
-      query,
-      reportType: ReportType.TRANSACTION_REVENUE_SUMMARY,
-      token: session.token,
-    });
+    const result = await reportManager
+      .withBaseUrl(getPdfMakerBaseUrl())
+      .fetchReport({
+        fileFormat: FileFormat.EXCEL,
+        projectType: ProjectType.DASHBOARD,
+        query,
+        reportType: ReportType.COLLECTION_WALLET_TRANSACTION_HISTORY,
+        token: session.token,
+      });
 
     return NextResponse.json(result);
   } catch (error) {

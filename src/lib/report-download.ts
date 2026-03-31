@@ -1,4 +1,4 @@
-import type { ReportDownloadResult } from "@/lib/frontend-core";
+import type { ReportDownloadResult } from "@/lib/reports-client";
 
 export async function downloadReport(result: ReportDownloadResult) {
   const blob = await fetch(result.data).then((response) => response.blob());

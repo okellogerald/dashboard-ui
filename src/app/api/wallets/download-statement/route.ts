@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
 
 import {
-  ConfigService,
   FileFormat,
   ProjectType,
-  ReportManager,
   ReportType,
-} from "@/lib/frontend-core";
+  reportManager,
+} from "@/lib/reports-client";
 import { withAuth } from "@/lib/auth";
 import { getPdfMakerBaseUrl } from "@/lib/env";
 
@@ -24,17 +23,15 @@ export const GET = withAuth(async (session, request) => {
       );
     }
 
-    ConfigService.instance.initialize({
-      pdfMakerBaseUrl: getPdfMakerBaseUrl(),
-    });
-
-    const result = await ReportManager.instance.fetchReport({
-      fileFormat: FileFormat.EXCEL,
-      projectType: ProjectType.DASHBOARD,
-      query: { accountNo, startDate, endDate },
-      reportType: ReportType.MERCHANT_WALLET_STATEMENT,
-      token: session.token,
-    });
+    const result = await reportManager
+      .withBaseUrl(getPdfMakerBaseUrl())
+      .fetchReport({
+        fileFormat: FileFormat.EXCEL,
+        projectType: ProjectType.DASHBOARD,
+        query: { accountNo, startDate, endDate },
+        reportType: ReportType.WALLET_STATEMENT,
+        token: session.token,
+      });
 
     return NextResponse.json(result);
   } catch (error) {

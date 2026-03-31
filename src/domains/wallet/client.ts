@@ -10,7 +10,7 @@ import type {
   Wallet,
   WalletInfo,
 } from "@/lib/tembo-dashboard";
-import type { ReportDownloadResult } from "@/lib/frontend-core";
+import type { ReportDownloadResult } from "@/lib/reports-client";
 import type { WalletStatementRange } from "@/domains/wallet/types";
 
 type WalletJson = ReturnType<Wallet["toJSON"]>;

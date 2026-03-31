@@ -10,7 +10,7 @@ import type {
   PayoutQuery,
   TransactionSummary,
 } from "@/lib/tembo-dashboard";
-import type { ReportDownloadResult } from "@/lib/frontend-core";
+import type { ReportDownloadResult } from "@/lib/reports-client";
 
 type PayoutJson = ReturnType<Payout["toJSON"]>;
 type TransactionSummaryJson = ReturnType<TransactionSummary["toJSON"]>;

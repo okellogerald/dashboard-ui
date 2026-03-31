@@ -1,12 +1,30 @@
-export type WalletTab = "balances" | "transactions";
-
 const KEYS = {
   defaultWalletId: "temboplus.default-wallet",
-  defaultWalletTab: "temboplus.default-wallet-tab",
   sidebarCollapsed: "temboplus.sidebar.collapsed",
 } as const;
 
+const LEGACY_KEYS = {
+  defaultWalletTab: "temboplus.default-wallet-tab",
+} as const;
+
+let hasCleanedLegacyKeys = false;
+
+function cleanupLegacyKeys(): void {
+  if (hasCleanedLegacyKeys) {
+    return;
+  }
+
+  try {
+    window.localStorage.removeItem(LEGACY_KEYS.defaultWalletTab);
+    hasCleanedLegacyKeys = true;
+  } catch {
+    // localStorage unavailable
+  }
+}
+
 function read(key: string): string | null {
+  cleanupLegacyKeys();
+
   try {
     return window.localStorage.getItem(key);
   } catch {
@@ -15,6 +33,8 @@ function read(key: string): string | null {
 }
 
 function write(key: string, value: string | null): void {
+  cleanupLegacyKeys();
+
   try {
     if (value === null) {
       window.localStorage.removeItem(key);
@@ -33,18 +53,6 @@ export const UserPreferences = {
 
   setDefaultWalletId(id: string | null): void {
     write(KEYS.defaultWalletId, id);
-  },
-
-  getDefaultWalletTab(): WalletTab {
-    const value = read(KEYS.defaultWalletTab);
-    if (value === "balances" || value === "transactions") {
-      return value;
-    }
-    return "transactions";
-  },
-
-  setDefaultWalletTab(tab: WalletTab): void {
-    write(KEYS.defaultWalletTab, tab);
   },
 
   getSidebarCollapsed(): boolean {

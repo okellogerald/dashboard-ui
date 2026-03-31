@@ -19,7 +19,6 @@ import { WalletTypeBadge } from "@/features/wallet-view/ui/wallet-type-badge";
 import { toWalletViewModel } from "@/features/wallet-view/presenters";
 import { formatCurrency } from "@/lib/formatters";
 import { Flow, useFlow } from "@/lib/flows";
-import { UserPreferences } from "@/lib/user-preferences";
 import type { Wallet } from "@/lib/tembo-dashboard";
 
 export function WalletBalancesView() {
@@ -34,10 +33,6 @@ export function WalletBalancesView() {
         query.queryKey[0] === authQueryKeys.all[0] ||
         query.queryKey[0] === walletQueryKeys.all[0],
     }) > 0;
-
-  React.useEffect(() => {
-    UserPreferences.setDefaultWalletTab("balances");
-  }, []);
 
   function openWalletInfo(wallet: Wallet) {
     startFlow(Flow.WalletInfo, { wallet });

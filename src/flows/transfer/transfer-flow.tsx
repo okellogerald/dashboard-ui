@@ -204,11 +204,8 @@ export default function TransferFlow({ fromAccountNo }: Props) {
       </SheetHeader>
       <SheetBody className="space-y-5">
         <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Source</h3>
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">
-              From wallet
-            </p>
+          <h3 className="text-sm font-semibold text-foreground">Source wallet</h3>
+          <div>
             <Select
               onValueChange={(value) => {
                 setSourceAccountNo(value ?? "");
@@ -216,7 +213,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
               value={sourceAccountNo}
             >
               <SelectTrigger className="h-10 w-full bg-background">
-                <SelectValue placeholder="Select source wallet" />
+                <SelectValue placeholder="Select wallet" />
               </SelectTrigger>
               <SelectContent>
                 {transferableWallets.map((wallet) => (
@@ -230,11 +227,8 @@ export default function TransferFlow({ fromAccountNo }: Props) {
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Destination</h3>
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">
-              To wallet
-            </p>
+          <h3 className="text-sm font-semibold text-foreground">Destination wallet</h3>
+          <div>
             <Select
               disabled={!sourceAccountNo}
               onValueChange={(value) => {
@@ -246,8 +240,8 @@ export default function TransferFlow({ fromAccountNo }: Props) {
                 <SelectValue
                   placeholder={
                     sourceAccountNo
-                      ? "Select destination wallet"
-                      : "Select a source wallet first"
+                      ? "Select wallet"
+                      : "Select a wallet above first"
                   }
                 />
               </SelectTrigger>

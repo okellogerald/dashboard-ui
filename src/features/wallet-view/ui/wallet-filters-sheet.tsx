@@ -185,7 +185,7 @@ export function WalletFiltersSheet({
                     onChange={(event) => {
                       updateDraftFilters({ msisdn: event.target.value });
                     }}
-                    placeholder="Recipient or sender number"
+                    placeholder="Recipient or sender ID"
                     size="sm"
                     value={draftFilters.msisdn}
                   />

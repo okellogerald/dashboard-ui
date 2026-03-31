@@ -1,15 +1,12 @@
 import * as React from "react";
 import {
-  Check,
   ChevronLeft,
   ChevronRight,
-  Copy,
   Download,
   Filter,
   Loader2,
   RefreshCw,
 } from "lucide-react";
-import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { CopyableValue } from "@/components/ui/copyable-value";
 import {
   Table,
   TableBody,
@@ -80,64 +78,6 @@ function resolveText(value: string | null | undefined) {
 
   const trimmed = value.trim();
   return trimmed ? trimmed : "—";
-}
-
-function formatCompactValue(value: string | null | undefined) {
-  const resolved = resolveText(value);
-
-  if (resolved === "—" || resolved.length <= 8) {
-    return resolved;
-  }
-
-  return `${resolved.slice(0, 3)}...${resolved.slice(-3)}`;
-}
-
-function CopyableValue({ value }: { value: string | null | undefined }) {
-  const [copied, setCopied] = React.useState(false);
-  const resolved = resolveText(value);
-  const displayValue = formatCompactValue(value);
-
-  async function handleCopy(event: React.MouseEvent<HTMLButtonElement>) {
-    event.stopPropagation();
-
-    if (resolved === "—") {
-      return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(resolved);
-      setCopied(true);
-      toast.success("Copied to clipboard.");
-      window.setTimeout(() => {
-        setCopied(false);
-      }, 1500);
-    } catch {
-      toast.error("Unable to copy value.");
-    }
-  }
-
-  return (
-    <div className="flex items-center gap-1.5">
-      <span className="font-mono text-foreground" title={resolved}>
-        {displayValue}
-      </span>
-      {resolved !== "—" ? (
-        <Button
-          aria-label={`Copy ${resolved}`}
-          onClick={handleCopy}
-          size="icon-xs"
-          title="Copy value"
-          variant="ghost"
-        >
-          {copied ? (
-            <Check className="size-3 text-emerald-600" />
-          ) : (
-            <Copy className="size-3" />
-          )}
-        </Button>
-      ) : null}
-    </div>
-  );
 }
 
 export function WalletActivityTable({
@@ -266,7 +206,7 @@ export function WalletActivityTable({
                         {formatTransactionTimestamp(transaction.systemDate)}
                       </TableCell>
                       <TableCell>
-                        <CopyableValue value={transaction.id} />
+                        <CopyableValue compact value={transaction.id} />
                       </TableCell>
                       <TableCell>{resolveText(transaction.msisdn)}</TableCell>
                       <TableCell>
@@ -278,7 +218,7 @@ export function WalletActivityTable({
                         </span>
                       </TableCell>
                       <TableCell>
-                        <CopyableValue value={transaction.reference} />
+                        <CopyableValue compact value={transaction.reference} />
                       </TableCell>
                       <TableCell className="text-right">
                         {formatCurrency(transaction.amount, transaction.currency)}

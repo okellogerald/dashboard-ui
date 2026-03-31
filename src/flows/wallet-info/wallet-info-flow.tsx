@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
+import { CopyableValue } from "@/components/ui/copyable-value";
 import {
   SheetBody,
   SheetDescription,
@@ -26,7 +27,6 @@ function renderWalletInfoItems(wallet: Wallet): DetailItem[] {
   const viewModel = toWalletViewModel(wallet);
 
   return [
-    { label: "Account Name", value: wallet.accountName },
     { label: "Type", value: viewModel.typeLabel },
     {
       label: "Country",
@@ -34,9 +34,7 @@ function renderWalletInfoItems(wallet: Wallet): DetailItem[] {
     },
     {
       label: "Account Number",
-      value: (
-        <span className="font-mono text-xs">{wallet.accountNo}</span>
-      ),
+      value: <CopyableValue value={wallet.accountNo} valueClassName="text-xs" />,
     },
     { label: "Currency", value: wallet.currency },
     {
@@ -56,11 +54,12 @@ export default function WalletInfoFlow({ wallet }: Props) {
     <div className="flex h-full flex-col">
       <SheetHeader>
         <SheetTitle>Wallet Information</SheetTitle>
-        <SheetDescription>{wallet.accountName}</SheetDescription>
+        <SheetDescription className="text-sm font-medium text-foreground">
+          {wallet.accountName}
+        </SheetDescription>
       </SheetHeader>
       <SheetBody className="space-y-5">
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Overview</h3>
+        <section>
           <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
             {renderWalletInfoItems(wallet).map((item) => (
               <div className="space-y-1" key={item.label}>

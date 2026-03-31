@@ -5,6 +5,7 @@ import { Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { CopyableValue } from "@/components/ui/copyable-value";
 import { Input } from "@/components/ui/input";
 import {
   SheetBody,
@@ -96,7 +97,7 @@ export default function DownloadStatementFlow({ wallet }: Props) {
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground">Account Number</p>
               <div className="text-sm text-foreground">
-                <span className="font-mono text-xs">{wallet.accountNo}</span>
+                <CopyableValue value={wallet.accountNo} valueClassName="text-xs" />
               </div>
             </div>
           </div>

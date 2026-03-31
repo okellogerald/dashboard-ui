@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CopyableValue } from "@/components/ui/copyable-value";
 import {
   SheetBody,
   SheetDescription,
@@ -77,22 +78,24 @@ export default function TransactionDetailsFlow({ transaction }: Props) {
     <div className="flex h-full flex-col">
       <SheetHeader>
         <SheetTitle>Transaction Details</SheetTitle>
-        <SheetDescription>
-          Reference {resolveText(transaction.reference)}
+        <SheetDescription className="text-sm text-foreground">
+          <div className="flex flex-wrap items-center gap-1">
+            <span className="text-muted-foreground">Reference:</span>
+            <CopyableValue
+              className="-ml-1"
+              value={transaction.reference}
+              valueClassName="font-medium text-[0.8125rem]"
+            />
+          </div>
         </SheetDescription>
       </SheetHeader>
       <SheetBody className="space-y-5">
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
-            Transaction
-          </h3>
+        <section>
           <DetailGrid
             items={[
               {
                 label: "ID",
-                value: (
-                  <span className="font-mono text-xs">{transaction.id}</span>
-                ),
+                value: <CopyableValue value={transaction.id} valueClassName="text-xs" />,
               },
               {
                 label: "System Date",
@@ -104,10 +107,6 @@ export default function TransactionDetailsFlow({ transaction }: Props) {
               },
               { label: "MSISDN", value: resolveText(transaction.msisdn) },
               { label: "Channel", value: transaction.channel },
-              {
-                label: "Reference",
-                value: resolveText(transaction.reference),
-              },
               {
                 label: "Amount",
                 value: formatCurrency(

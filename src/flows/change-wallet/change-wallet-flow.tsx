@@ -40,7 +40,7 @@ export default function ChangeWalletFlow({
 
             return (
               <button
-                className="flex w-full items-center gap-3 px-1 py-3.5 text-left transition-colors hover:bg-muted/50"
+                className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/50"
                 key={wallet.id}
                 onClick={() => {
                   onSelectWallet(wallet.id);

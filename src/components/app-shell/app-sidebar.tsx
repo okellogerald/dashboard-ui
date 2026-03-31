@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 const sectionTitleClasses = "text-xs font-medium text-muted-foreground/70 tracking-wide";
 const navItemClasses = cn(
   buttonVariants({ size: "lg", variant: "secondary" }),
-  "w-full justify-start gap-2.5 rounded-[calc(var(--radius)+0.1rem)] shadow-none",
+  "w-full justify-start gap-2.5 rounded-[var(--radius)] shadow-none",
 );
 const disabledNavClasses = cn(
   navItemClasses,
@@ -220,7 +220,7 @@ export function AppSidebar({
                 <button
                   className={cn(
                     buttonVariants({ size: "lg", variant: "ghost" }),
-                    "w-full justify-start gap-2.5 rounded-[calc(var(--radius)+0.1rem)] shadow-none text-muted-foreground",
+                    "w-full justify-start gap-2.5 rounded-[var(--radius)] shadow-none text-muted-foreground",
                     collapsed && "justify-center px-0",
                   )}
                   onClick={() => {

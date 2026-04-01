@@ -25,7 +25,7 @@ function SheetContent({
   return (
     <DialogContent
       className={cn(
-        "top-0 h-dvh w-full max-w-[calc(100%-1rem)] translate-x-0 translate-y-0 rounded-none bg-white p-0 sm:max-w-[28rem]",
+        "top-0 h-dvh w-full max-w-[calc(100%-1rem)] translate-x-0 translate-y-0 rounded-none bg-card p-0 text-card-foreground shadow-[var(--surface-shadow)] ring-border/70 sm:max-w-[28rem]",
         side === "right"
           ? "right-0 left-auto border-l data-open:slide-in-from-right data-closed:slide-out-to-right"
           : "left-0 right-auto border-r data-open:slide-in-from-left data-closed:slide-out-to-left",
@@ -39,7 +39,7 @@ function SheetContent({
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <DialogHeader
-      className={cn("gap-1 border-b px-5 py-4", className)}
+      className={cn("gap-1 border-b border-border/80 px-5 py-4", className)}
       {...props}
     />
   );
@@ -64,7 +64,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex items-center justify-end gap-2 border-t bg-muted/30 px-5 py-4",
+        "flex items-center justify-end gap-2 border-t border-border/80 bg-muted/40 px-5 py-4",
         className,
       )}
       {...props}

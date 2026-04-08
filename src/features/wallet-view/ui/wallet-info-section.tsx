@@ -8,10 +8,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
-import {
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -65,12 +62,7 @@ export function WalletInfoSection({
           <div className="mt-1">
             <p className="text-xs text-muted-foreground">Available Balance</p>
             <p className="text-sm font-medium text-foreground">
-              {selectedWallet
-                ? formatCurrency(
-                    selectedWallet.balance.numericValue,
-                    selectedWallet.currency,
-                  )
-                : "—"}
+              {selectedWallet ? selectedWallet.balance.label : "—"}
             </p>
           </div>
         </div>

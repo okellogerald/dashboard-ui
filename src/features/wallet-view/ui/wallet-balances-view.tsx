@@ -17,9 +17,8 @@ import { authQueryKeys } from "@/domains/auth/queries";
 import { WalletQueries, walletQueryKeys } from "@/domains/wallet/queries";
 import { WalletTypeBadge } from "@/features/wallet-view/ui/wallet-type-badge";
 import { toWalletViewModel } from "@/features/wallet-view/presenters";
-import { formatCurrency } from "@/lib/formatters";
 import { Flow, useFlow } from "@/lib/flows";
-import type { Wallet } from "@/lib/tembo-dashboard";
+import { Wallet } from "@/lib/tembo-dashboard";
 
 export function WalletBalancesView() {
   const queryClient = useQueryClient();
@@ -161,11 +160,8 @@ export function WalletBalancesView() {
                   <p className="text-sm text-muted-foreground">
                     Available balance
                   </p>
-                  <p className="text-[1.9rem] font-semibold tracking-tight text-foreground">
-                    {formatCurrency(
-                      wallet.balance.numericValue,
-                      wallet.currency,
-                    )}
+                  <p className="text-[1.5rem] font-semibold tracking-tight text-foreground">
+                    {wallet.balance.toWholeNumber(true)}
                   </p>
                 </CardContent>
               </Card>

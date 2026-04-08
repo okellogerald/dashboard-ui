@@ -23,7 +23,6 @@ import {
 import { TransferMutations } from "@/domains/transfer/queries";
 import { WalletQueries } from "@/domains/wallet/queries";
 import { resolveWalletKind } from "@/features/wallet-view/presenters";
-import { formatCurrency } from "@/lib/formatters";
 import { useFlow, type FlowPropsMap, Flow } from "@/lib/flows";
 import type { Wallet } from "@/lib/tembo-dashboard";
 
@@ -218,7 +217,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
               <SelectContent>
                 {transferableWallets.map((wallet) => (
                   <SelectItem key={wallet.accountNo} value={wallet.accountNo}>
-                    {wallet.accountName} ({formatCurrency(wallet.balance.numericValue, wallet.currency)})
+                    {wallet.accountName} ({wallet.balance.label})
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -248,7 +247,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
               <SelectContent>
                 {destinationOptions.map((wallet) => (
                   <SelectItem key={wallet.accountNo} value={wallet.accountNo}>
-                    {wallet.accountName} ({formatCurrency(wallet.balance.numericValue, wallet.currency)})
+                    {wallet.accountName} ({wallet.balance.label})
                   </SelectItem>
                 ))}
               </SelectContent>

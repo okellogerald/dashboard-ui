@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   },
   description: "TemboPlus merchant wallet operations dashboard",
   icons: {
-    icon: [{ type: "image/svg+xml", url: "/favicon.svg" }],
-    shortcut: ["/favicon.svg"],
+    icon: [{ type: "image/svg+xml", url: "/favicon.svg?v=2" }],
+    shortcut: ["/favicon.svg?v=2"],
   },
 };
 

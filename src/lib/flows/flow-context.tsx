@@ -40,6 +40,7 @@ export interface FlowPropsMap {
   };
   [Flow.TransactionDetails]: {
     transaction: WalletActivityRow;
+    walletCurrency: string | null;
   };
   [Flow.Transfer]: {
     fromAccountNo?: string;

@@ -9,6 +9,17 @@ export function formatCurrency(amount: number, currency: string = "TZS") {
   return Amount.from(amount, currency as never)!.toWholeNumber();
 }
 
+export function formatCurrencyWithCode(
+  amount: number,
+  currency: string = "TZS",
+) {
+  if (!Amount.canConstruct(amount, currency as never)) {
+    return `${currency} ${amount.toLocaleString("en-US")}`;
+  }
+
+  return `${currency} ${Amount.from(amount, currency as never)!.toWholeNumber()}`;
+}
+
 export function formatTransactionTimestamp(timestamp: string) {
   return formatDateTimeLabel(timestamp);
 }

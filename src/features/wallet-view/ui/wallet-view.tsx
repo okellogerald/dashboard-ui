@@ -209,6 +209,7 @@ export function WalletTransactionsView() {
           activeFilterCount={activeFilterCount}
           activity={activity}
           activityError={activityError}
+          amountCurrency={selectedWallet?.currency ?? null}
           canDownload={Boolean(selectedWallet)}
           isLoadingActivity={isLoadingActivity}
           onClearFilters={() => {
@@ -228,7 +229,10 @@ export function WalletTransactionsView() {
             void refreshDashboard();
           }}
           onOpenTransaction={(transaction) => {
-            startFlow(Flow.TransactionDetails, { transaction });
+            startFlow(Flow.TransactionDetails, {
+              transaction,
+              walletCurrency: selectedWallet?.currency ?? null,
+            });
           }}
           onPageChange={(page) => {
             setFilters((current) => ({

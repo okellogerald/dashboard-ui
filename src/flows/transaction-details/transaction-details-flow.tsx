@@ -12,7 +12,10 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { formatCurrency, formatTransactionTimestamp } from "@/lib/formatters";
+import {
+  formatCurrencyWithCode,
+  formatTransactionTimestamp,
+} from "@/lib/formatters";
 import { useFlow, type FlowPropsMap, Flow } from "@/lib/flows";
 import type { WalletStatusCategory } from "@/features/wallet-view/types";
 
@@ -71,8 +74,12 @@ function DetailGrid({ items }: { items: DetailItem[] }) {
   );
 }
 
-export default function TransactionDetailsFlow({ transaction }: Props) {
+export default function TransactionDetailsFlow({
+  transaction,
+  walletCurrency,
+}: Props) {
   const { closeFlow } = useFlow();
+  const amountCurrency = walletCurrency ?? transaction.currency;
 
   return (
     <div className="flex h-full flex-col">
@@ -109,9 +116,9 @@ export default function TransactionDetailsFlow({ transaction }: Props) {
               { label: "Channel", value: transaction.channel },
               {
                 label: "Amount",
-                value: formatCurrency(
+                value: formatCurrencyWithCode(
                   transaction.amount,
-                  transaction.currency,
+                  amountCurrency,
                 ),
               },
               {

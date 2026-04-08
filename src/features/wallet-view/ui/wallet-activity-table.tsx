@@ -10,11 +10,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyableValue } from "@/components/ui/copyable-value";
 import {
   Table,
@@ -24,7 +20,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatCurrency, formatTransactionTimestamp } from "@/lib/formatters";
+import {
+  formatCurrencyWithCode,
+  formatTransactionTimestamp,
+} from "@/lib/formatters";
 import { getVisiblePageNumbers } from "@/features/wallet-view/ui/wallet-view-utils";
 import type {
   WalletActivityResult,
@@ -36,6 +35,7 @@ type WalletActivityTableProps = {
   activeFilterCount: number;
   activity: WalletActivityResult;
   activityError: Error | null;
+  amountCurrency: string | null;
   canDownload: boolean;
   isLoadingActivity: boolean;
   onClearFilters: () => void;
@@ -61,7 +61,9 @@ function StatusBadge({
   }
 
   if (category === "success") {
-    return <Badge className="bg-emerald-500/15 text-emerald-700">{value}</Badge>;
+    return (
+      <Badge className="bg-emerald-500/15 text-emerald-700">{value}</Badge>
+    );
   }
 
   if (category === "pending") {
@@ -84,6 +86,7 @@ export function WalletActivityTable({
   activeFilterCount,
   activity,
   activityError,
+  amountCurrency,
   canDownload,
   isLoadingActivity,
   onClearFilters,
@@ -100,7 +103,10 @@ export function WalletActivityTable({
   const pageEnd = activity.matchingCount
     ? Math.min(activity.page * activity.pageSize, activity.matchingCount)
     : 0;
-  const visiblePageNumbers = getVisiblePageNumbers(activity.page, activity.totalPages);
+  const visiblePageNumbers = getVisiblePageNumbers(
+    activity.page,
+    activity.totalPages,
+  );
 
   return (
     <>
@@ -119,7 +125,9 @@ export function WalletActivityTable({
             size="sm"
             variant="outline"
           >
-            <RefreshCw className={isLoadingActivity ? "size-4 animate-spin" : "size-4"} />
+            <RefreshCw
+              className={isLoadingActivity ? "size-4 animate-spin" : "size-4"}
+            />
             Refresh
           </Button>
           <Button
@@ -221,7 +229,10 @@ export function WalletActivityTable({
                         <CopyableValue compact value={transaction.reference} />
                       </TableCell>
                       <TableCell className="text-right">
-                        {formatCurrency(transaction.amount, transaction.currency)}
+                        {formatCurrencyWithCode(
+                          transaction.amount,
+                          amountCurrency ?? transaction.currency,
+                        )}
                       </TableCell>
                       <TableCell>
                         <StatusBadge
@@ -257,7 +268,11 @@ export function WalletActivityTable({
                           </p>
                         </div>
                         {activeFilterCount > 0 ? (
-                          <Button onClick={onClearFilters} size="sm" variant="outline">
+                          <Button
+                            onClick={onClearFilters}
+                            size="sm"
+                            variant="outline"
+                          >
                             Clear filters
                           </Button>
                         ) : null}
@@ -306,7 +321,9 @@ export function WalletActivityTable({
               <Button
                 disabled={activity.page >= activity.totalPages}
                 onClick={() => {
-                  onPageChange(Math.min(activity.totalPages, activity.page + 1));
+                  onPageChange(
+                    Math.min(activity.totalPages, activity.page + 1),
+                  );
                 }}
                 size="sm"
                 variant="outline"

@@ -11,6 +11,7 @@ import { FlowProvider } from "@/lib/flows";
 import { makeQueryClient } from "@/lib/query-client";
 import { useIdleTimeout } from "@/lib/use-idle-timeout";
 import { AuthClient } from "@/domains/auth/client";
+import { ThemeFaviconSync } from "@/app/theme-favicon-sync";
 
 function IdleTimeoutGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -46,6 +47,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
       enableSystem
     >
+      <ThemeFaviconSync />
       <QueryClientProvider client={queryClient}>
         <FlowProvider>
           <IdleTimeoutGuard>

@@ -3,6 +3,10 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 
 import { Providers } from "@/app/providers";
+import {
+  DARK_THEME_FAVICON,
+  LIGHT_THEME_FAVICON,
+} from "@/lib/favicon";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,8 +16,30 @@ export const metadata: Metadata = {
   },
   description: "TemboPlus merchant wallet operations dashboard",
   icons: {
-    icon: [{ type: "image/svg+xml", url: "/favicon.svg?v=2" }],
-    shortcut: ["/favicon.svg?v=2"],
+    icon: [
+      {
+        media: "(prefers-color-scheme: light)",
+        type: "image/svg+xml",
+        url: LIGHT_THEME_FAVICON,
+      },
+      {
+        media: "(prefers-color-scheme: dark)",
+        type: "image/svg+xml",
+        url: DARK_THEME_FAVICON,
+      },
+    ],
+    shortcut: [
+      {
+        media: "(prefers-color-scheme: light)",
+        type: "image/svg+xml",
+        url: LIGHT_THEME_FAVICON,
+      },
+      {
+        media: "(prefers-color-scheme: dark)",
+        type: "image/svg+xml",
+        url: DARK_THEME_FAVICON,
+      },
+    ],
   },
 };
 

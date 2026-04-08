@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/sheet";
 import { toWalletViewModel } from "@/features/wallet-view/presenters";
 import { WalletTypeBadge } from "@/features/wallet-view/ui/wallet-type-badge";
+import { formatCurrency } from "@/lib/formatters";
 import { useFlow, type FlowPropsMap, Flow } from "@/lib/flows";
 import { cn } from "@/lib/utils";
 
@@ -61,8 +62,11 @@ export default function ChangeWalletFlow({
                   {isActive ? <Check className="size-3" /> : null}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium text-foreground">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <p
+                      className="min-w-0 flex-1 truncate text-sm font-medium text-foreground"
+                      title={wallet.accountName}
+                    >
                       {wallet.accountName}
                     </p>
                     <WalletTypeBadge wallet={wallet} />
@@ -70,9 +74,17 @@ export default function ChangeWalletFlow({
                       <Bookmark className="size-4 fill-primary text-primary" />
                     ) : null}
                   </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
+                  <p
+                    className="mt-0.5 truncate text-xs text-muted-foreground"
+                    title={`${vm.country} · Available: ${wallet.currency} ${formatCurrency(wallet.balance.numericValue, wallet.currency)}`}
+                  >
                     <span className="mr-1">{vm.flag}</span>
-                    {vm.country} · {wallet.currency}
+                    {vm.country} · Available:{" "}
+                    {wallet.currency}{" "}
+                    {formatCurrency(
+                      wallet.balance.numericValue,
+                      wallet.currency,
+                    )}
                   </p>
                 </div>
               </button>

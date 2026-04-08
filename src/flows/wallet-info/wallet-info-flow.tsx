@@ -39,10 +39,7 @@ function renderWalletInfoItems(wallet: Wallet): DetailItem[] {
     { label: "Currency", value: wallet.currency },
     {
       label: "Available Balance",
-      value: formatCurrency(
-        wallet.balance.numericValue,
-        wallet.currency,
-      ),
+      value: wallet.balance.label,
     },
   ];
 }

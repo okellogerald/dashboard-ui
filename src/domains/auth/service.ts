@@ -1,13 +1,32 @@
 import { getDashboardSession } from "@/lib/auth";
 import { getApiBaseUrl } from "@/lib/env";
 import { AuthRepository } from "@/lib/tembo-dashboard";
-import type { LoginCredentials, SessionUser } from "@/domains/auth/types";
+import type {
+  LoginCredentials,
+  ResetPasswordCredentials,
+  SessionUser,
+} from "@/domains/auth/types";
 
-const repo = () => new AuthRepository({ root: getApiBaseUrl() });
+const repo = ({ token }: { token?: string }) =>
+  new AuthRepository({ root: getApiBaseUrl(), token });
+
+export class AuthEndpointUnavailableError extends Error {
+  constructor(message = "Password reset endpoint is not available yet.") {
+    super(message);
+    this.name = "AuthEndpointUnavailableError";
+  }
+}
 
 export const AuthService = {
   async authenticateUser(credentials: LoginCredentials) {
-    return repo().login(credentials);
+    return repo({}).login(credentials);
+  },
+
+  async resetPassword(token: string, credentials: ResetPasswordCredentials) {
+    return repo({ token }).updatePassword({
+      currentPassword: credentials.currentPassword,
+      newPassword: credentials.newPassword,
+    });
   },
 
   async getSessionUser(request: Request): Promise<SessionUser | null> {

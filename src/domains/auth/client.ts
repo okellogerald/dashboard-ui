@@ -5,6 +5,8 @@ import type {
   LoginCredentials,
   LoginResponse,
   LogoutResponse,
+  ResetPasswordCredentials,
+  ResetPasswordResponse,
   SessionResponse,
   SessionUser,
 } from "@/domains/auth/types";
@@ -31,5 +33,12 @@ export const AuthClient = {
 
   async logout() {
     return api.post<LogoutResponse>("/api/auth/logout", {});
+  },
+
+  async resetPassword(credentials: ResetPasswordCredentials) {
+    return api.post<ResetPasswordResponse>(
+      "/api/auth/reset-password",
+      credentials,
+    );
   },
 };

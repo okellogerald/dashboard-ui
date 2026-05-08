@@ -1,10 +1,27 @@
 "use client";
 
-import { LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import {
+  ChevronDown,
+  KeyRound,
+  LoaderCircle,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { AuthQueries } from "@/domains/auth/queries";
 import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { formatCompactName } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +45,8 @@ export function AppTopbar({
 
   const user = sessionQuery.data;
   const title = PAGE_TITLES[pathname] ?? "Dashboard";
-  const compactName = formatCompactName(user?.getDisplayName() ?? "User");
+  const displayName = user?.getDisplayName() ?? "User";
+  const compactName = formatCompactName(displayName) || displayName;
 
   async function handleSignOut() {
     try {
@@ -59,22 +77,53 @@ export function AppTopbar({
         <h1 className="text-sm font-semibold text-foreground">{title}</h1>
 
         <div className="ml-auto flex items-center gap-3">
-          <span className="text-sm text-muted-foreground">
-            {compactName || "User"}
-          </span>
-          <Button
-            disabled={logoutAction.isPending}
-            onClick={() => {
-              void handleSignOut();
-            }}
-            size="sm"
-            variant="ghost"
-          >
-            <LogOut
-              className={cn("size-4", logoutAction.isPending && "animate-pulse")}
-            />
-            Sign out
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label="Account menu"
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "lg" }),
+                "max-w-48 gap-2 px-2",
+              )}
+              disabled={logoutAction.isPending}
+            >
+              <span className="hidden max-w-28 truncate sm:inline">
+                {compactName}
+              </span>
+              <ChevronDown className="size-3.5 text-muted-foreground" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="space-y-0.5 px-2 py-1.5">
+                  <p className="truncate text-sm font-medium text-foreground">
+                    {displayName}
+                  </p>
+                  {user?.email ? (
+                    <p className="truncate text-xs font-normal text-muted-foreground">
+                      {user.email}
+                    </p>
+                  ) : null}
+                </DropdownMenuLabel>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => router.push("/reset-password")}>
+                <KeyRound className="size-4" />
+                Change Password
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={logoutAction.isPending}
+                onClick={() => {
+                  void handleSignOut();
+                }}
+              >
+                {logoutAction.isPending ? (
+                  <LoaderCircle className="size-4 animate-spin" />
+                ) : (
+                  <LogOut className="size-4" />
+                )}
+                Sign Out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>

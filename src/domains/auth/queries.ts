@@ -4,7 +4,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { AuthClient } from "@/domains/auth/client";
-import type { LoginCredentials } from "@/domains/auth/types";
+import type {
+  LoginCredentials,
+  ResetPasswordCredentials,
+} from "@/domains/auth/types";
 
 export const authQueryKeys = {
   all: ["auth"] as const,
@@ -44,6 +47,23 @@ export const AuthQueries = {
         toast.error(error.message || "Unable to sign out.");
       },
       onSuccess: async () => {
+        await queryClient.cancelQueries();
+        queryClient.clear();
+      },
+    });
+  },
+
+  useResetPassword() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+      mutationFn: (credentials: ResetPasswordCredentials) =>
+        AuthClient.resetPassword(credentials),
+      onError: (error) => {
+        toast.error(error.message || "Unable to reset password.");
+      },
+      onSuccess: async () => {
+        toast.success("Password changed. Sign in again to continue.");
         await queryClient.cancelQueries();
         queryClient.clear();
       },

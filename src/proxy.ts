@@ -6,7 +6,7 @@ import {
   getDashboardSession,
 } from "@/lib/auth";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Public assets must remain reachable before authentication so the login page

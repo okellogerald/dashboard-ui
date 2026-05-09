@@ -1,4 +1,4 @@
-import { ResetPasswordFlowLayout } from "@/features/auth/reset-password/ui/reset-password-flow-layout";
+import { ResetPasswordFlowLayout } from "@/app/(change-password-flow)/reset-password/_components/reset-password-flow-layout";
 
 export default function ResetPasswordLayout({
   children,

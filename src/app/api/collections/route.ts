@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { CollectionService } from "@/domains/collection/service";
-import { CollectionQuery } from "@/lib/tembo-dashboard";
-import { withAuth } from "@/lib/auth";
+import { CollectionQuery } from "@temboplus/tembo-dashboard";
+import { withAuth } from "@/domains/auth/session";
 
 export const GET = withAuth(async (session, request) => {
   try {

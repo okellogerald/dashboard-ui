@@ -4,23 +4,23 @@ import * as React from "react";
 import { Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import { CopyableValue } from "@/components/ui/copyable-value";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/shared/components/ui/button";
+import { CopyableValue } from "@/shared/components/ui/copyable-value";
+import { Input } from "@/shared/components/ui/input";
 import {
   SheetBody,
   SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
+} from "@/shared/components/ui/sheet";
 import { WalletClient } from "@/domains/wallet/client";
 import type { WalletStatementRange } from "@/domains/wallet/types";
-import { parseDateInput, statementDefaultRange, toDateInputValue } from "@/lib/date";
-import { formatCurrency } from "@/lib/formatters";
-import { useFlow, type FlowPropsMap, Flow } from "@/lib/flows";
-import { UnauthorizedError } from "@/lib/api";
-import { toWalletViewModel } from "@/features/wallet-view/presenters";
+import { parseDateInput, statementDefaultRange, toDateInputValue } from "@/shared/lib/date";
+import { formatCurrency } from "@/shared/lib/formatters";
+import { useFlow, type FlowPropsMap, Flow } from "@/flows";
+import { UnauthorizedError } from "@/shared/lib/api";
+import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 
 type Props = FlowPropsMap[Flow.DownloadStatement];
 

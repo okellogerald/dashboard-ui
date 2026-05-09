@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 
-import { Providers } from "@/app/providers";
+import { Providers } from "@/shared/providers/app-providers";
 import {
   DARK_THEME_FAVICON,
   LIGHT_THEME_FAVICON,
-} from "@/lib/favicon";
-import "./globals.css";
+} from "@/shared/lib/favicon";
+import "@/shared/styles/globals.css";
 
 export const metadata: Metadata = {
   title: {

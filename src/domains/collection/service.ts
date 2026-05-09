@@ -1,6 +1,6 @@
-import { getApiBaseUrl } from "@/lib/env";
-import { CollectionRepository } from "@/lib/tembo-dashboard";
-import type { CollectionQuery } from "@/lib/tembo-dashboard";
+import { getApiBaseUrl } from "@/shared/lib/env";
+import { CollectionRepository } from "@temboplus/tembo-dashboard";
+import type { CollectionQuery } from "@temboplus/tembo-dashboard";
 
 const repo = (token: string) =>
   new CollectionRepository({ root: getApiBaseUrl(), token });

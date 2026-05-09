@@ -1,16 +1,16 @@
-import { api } from "@/lib/api";
-import { downloadReport } from "@/lib/report-download";
+import { api } from "@/shared/lib/api";
+import { downloadReport } from "@/shared/lib/report-download";
 import {
-  CollectionModel,
-  TransactionSummaryModel,
-} from "@/lib/tembo-dashboard";
+  Collection as CollectionModel,
+  TransactionSummary as TransactionSummaryModel,
+} from "@temboplus/tembo-dashboard";
 import type {
   Collection,
   CollectionQuery,
   PaginationDTO,
   TransactionSummary,
-} from "@/lib/tembo-dashboard";
-import type { ReportDownloadResult } from "@/lib/reports-client";
+} from "@temboplus/tembo-dashboard";
+import type { ReportDownloadResult } from "@temboplus/reports-client";
 
 type CollectionJson = ReturnType<Collection["toJSON"]>;
 type TransactionSummaryJson = ReturnType<TransactionSummary["toJSON"]>;

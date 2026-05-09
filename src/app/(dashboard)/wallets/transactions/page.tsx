@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { WalletTransactionsView } from "@/features/wallet-view/ui/wallet-view";
+import { WalletTransactionsView } from "@/app/(dashboard)/wallets/_components/wallet-transactions-view";
 
 export const metadata: Metadata = {
   title: "Wallets — Transactions",

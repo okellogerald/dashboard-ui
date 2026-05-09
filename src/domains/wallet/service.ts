@@ -1,5 +1,5 @@
-import { getApiBaseUrl } from "@/lib/env";
-import { WalletRepository } from "@/lib/tembo-dashboard";
+import { getApiBaseUrl } from "@/shared/lib/env";
+import { WalletRepository } from "@temboplus/tembo-dashboard";
 import type { WalletStatementRange } from "@/domains/wallet/types";
 
 const repo = (token: string) =>

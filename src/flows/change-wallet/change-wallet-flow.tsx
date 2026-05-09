@@ -8,12 +8,12 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
-import { toWalletViewModel } from "@/features/wallet-view/presenters";
-import { WalletTypeBadge } from "@/features/wallet-view/ui/wallet-type-badge";
-import { formatCurrency } from "@/lib/formatters";
-import { useFlow, type FlowPropsMap, Flow } from "@/lib/flows";
-import { cn } from "@/lib/utils";
+} from "@/shared/components/ui/sheet";
+import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
+import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
+import { formatCurrency } from "@/shared/lib/formatters";
+import { useFlow, type FlowPropsMap, Flow } from "@/flows";
+import { cn } from "@/shared/lib/utils";
 
 type Props = FlowPropsMap[Flow.ChangeWallet];
 

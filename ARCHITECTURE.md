@@ -16,31 +16,28 @@ Browser (React)  →  /api/* (Next.js route handlers)  →  TemboPlus API
 src/
 ├── app/                    # Next.js App Router
 │   ├── (dashboard)/        # Authenticated dashboard pages
+│   │   └── _components/    # Dashboard route/layout-owned UI
 │   ├── api/                # API route handlers (BFF layer)
 │   └── login/              # Public login page
-├── components/
-│   ├── app-shell/          # Layout shell (sidebar, topbar)
-│   ├── shared/             # Reusable composed components
-│   └── ui/                 # Primitive UI components (shadcn-style)
 ├── domains/                # Business logic organized by domain
 │   ├── auth/
 │   ├── collection/
 │   ├── disbursement/
 │   ├── transfer/
 │   └── wallet/
-├── features/               # Page-level UI features
-│   ├── sign-in/
-│   └── wallet-view/
 ├── flows/                  # Global UI flows (sheets/modals)
 │   ├── change-wallet/
 │   ├── download-history/
 │   ├── download-statement/
 │   ├── transaction-details/
 │   ├── transfer/
-│   └── wallet-info/
-└── lib/                    # Shared utilities, config, helpers
-    ├── auth.ts             # Session management, withAuth wrapper
-    ├── flows/              # Flow registry and provider
+│   ├── wallet-info/
+│   └── _lib/               # Flow provider, outlet, and registry
+└── shared/                 # Reusable UI, providers, global styles, helpers
+    ├── components/
+    ├── lib/
+    ├── providers/
+    ├── styles/
     └── ...
 ```
 
@@ -103,10 +100,10 @@ A complete request cycle for fetching wallets:
 
 ## API Route Authentication
 
-All protected routes use the `withAuth` higher-order function from `@/lib/auth`:
+All protected routes use the `withAuth` higher-order function from `@/domains/auth/session`:
 
 ```ts
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/domains/auth/session";
 
 export const GET = withAuth(async (session, request, context) => {
   // session.token — the TemboPlus API token
@@ -129,9 +126,9 @@ export const GET = withAuth(async (session, request, context) => {
 - **Idle timeout:** 15 minutes (client-side, via `useIdleTimeout` hook)
 - Token is stored in the session cookie, never exposed to the browser
 
-## Features vs Flows
+## Route Components vs Flows
 
-**Features** (`src/features/`) are page-level UI components tied to specific routes. They own their own state, hooks, and presentational logic.
+Route-owned UI lives beside the route in private App Router `_components` folders. These folders do not create URL segments and keep page state, hooks, and presentational logic close to the route that owns them.
 
 **Flows** (`src/flows/`) are global UI interactions that can be triggered from anywhere in the app using `useFlow()`. They render as sheets or modals via a global provider. Each flow declares what props it needs.
 

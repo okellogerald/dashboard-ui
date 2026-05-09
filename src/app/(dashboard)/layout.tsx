@@ -1,4 +1,4 @@
-import { DashboardShell } from "@/components/app-shell/dashboard-shell";
+import { DashboardShell } from "@/app/(dashboard)/_components/dashboard-shell";
 
 export default function DashboardLayout({
   children,

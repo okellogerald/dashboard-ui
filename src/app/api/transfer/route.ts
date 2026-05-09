@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { TransferService } from "@/domains/transfer/service";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/domains/auth/session";
 
 const transferBodySchema = z.object({
   amount: z.number().int().positive("Amount must be a positive integer."),

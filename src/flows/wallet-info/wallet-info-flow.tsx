@@ -2,19 +2,18 @@
 
 import * as React from "react";
 
-import { Button } from "@/components/ui/button";
-import { CopyableValue } from "@/components/ui/copyable-value";
+import { Button } from "@/shared/components/ui/button";
+import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import {
   SheetBody,
   SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
-import { formatCurrency } from "@/lib/formatters";
-import { useFlow, type FlowPropsMap, Flow } from "@/lib/flows";
-import type { Wallet } from "@/lib/tembo-dashboard";
-import { toWalletViewModel } from "@/features/wallet-view/presenters";
+} from "@/shared/components/ui/sheet";
+import { useFlow, type FlowPropsMap, Flow } from "@/flows";
+import type { Wallet } from "@temboplus/tembo-dashboard";
+import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 
 type Props = FlowPropsMap[Flow.WalletInfo];
 

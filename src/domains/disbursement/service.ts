@@ -1,6 +1,6 @@
-import { getApiBaseUrl } from "@/lib/env";
-import { PayoutRepository } from "@/lib/tembo-dashboard";
-import type { PayoutQuery } from "@/lib/tembo-dashboard";
+import { getApiBaseUrl } from "@/shared/lib/env";
+import { PayoutRepository } from "@temboplus/tembo-dashboard";
+import type { PayoutQuery } from "@temboplus/tembo-dashboard";
 
 const repo = (token: string) =>
   new PayoutRepository({ root: getApiBaseUrl(), token });

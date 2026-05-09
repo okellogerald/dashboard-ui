@@ -4,8 +4,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { CollectionClient } from "@/domains/collection/client";
-import { UnauthorizedError } from "@/lib/api";
-import type { CollectionQuery } from "@/lib/tembo-dashboard";
+import { UnauthorizedError } from "@/shared/lib/api";
+import type { CollectionQuery } from "@temboplus/tembo-dashboard";
 
 export const collectionQueryKeys = {
   all: ["collections"] as const,

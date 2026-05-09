@@ -1,4 +1,4 @@
-import { SignInForm } from "@/features/auth/sign-in/ui/sign-in-form";
+import { SignInForm } from "@/app/login/_components/sign-in-form";
 
 export default function LoginPage() {
   return (

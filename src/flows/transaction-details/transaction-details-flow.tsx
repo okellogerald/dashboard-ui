@@ -2,22 +2,22 @@
 
 import * as React from "react";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { CopyableValue } from "@/components/ui/copyable-value";
+import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
+import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import {
   SheetBody,
   SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
+} from "@/shared/components/ui/sheet";
 import {
   formatCurrencyWithCode,
   formatTransactionTimestamp,
-} from "@/lib/formatters";
-import { useFlow, type FlowPropsMap, Flow } from "@/lib/flows";
-import type { WalletStatusCategory } from "@/features/wallet-view/types";
+} from "@/shared/lib/formatters";
+import { useFlow, type FlowPropsMap, Flow } from "@/flows";
+import type { WalletStatusCategory } from "@/shared/lib/wallet-view/types";
 
 type Props = FlowPropsMap[Flow.TransactionDetails];
 

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { WalletService } from "@/domains/wallet/service";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/domains/auth/session";
 
 export const GET = withAuth(async (session, _request, context) => {
   const { accountNo } = await context.params;

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { AuthUser } from "@/lib/tembo-dashboard";
+import type { User as AuthUser } from "@temboplus/tembo-dashboard";
 
 export const loginSchema = z.object({
   email: z.string()

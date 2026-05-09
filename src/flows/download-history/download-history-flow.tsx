@@ -4,15 +4,15 @@ import * as React from "react";
 import { Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
 import {
   SheetBody,
   SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
+} from "@/shared/components/ui/sheet";
 import { CollectionClient } from "@/domains/collection/client";
 import { DisbursementClient } from "@/domains/disbursement/client";
 import type { WalletStatementRange } from "@/domains/wallet/types";
@@ -21,14 +21,14 @@ import {
   parseDateInput,
   resolveHistoryDateRange,
   toDateInputValue,
-} from "@/lib/date";
-import { useFlow, type FlowPropsMap, Flow } from "@/lib/flows";
-import { UnauthorizedError } from "@/lib/api";
+} from "@/shared/lib/date";
+import { useFlow, type FlowPropsMap, Flow } from "@/flows";
+import { UnauthorizedError } from "@/shared/lib/api";
 import {
   buildCollectionHistoryDownloadQuery,
   buildDisbursementHistoryDownloadQuery,
   toWalletViewModel,
-} from "@/features/wallet-view/presenters";
+} from "@/shared/lib/wallet-view/presenters";
 
 type Props = FlowPropsMap[Flow.DownloadHistory];
 

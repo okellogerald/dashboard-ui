@@ -4,7 +4,7 @@ import {
   clearDashboardSession,
   DASHBOARD_SESSION_COOKIE,
   getDashboardSession,
-} from "@/lib/auth";
+} from "@/domains/auth/session";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

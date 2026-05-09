@@ -1,6 +1,6 @@
-import { getDashboardSession } from "@/lib/auth";
-import { getApiBaseUrl } from "@/lib/env";
-import { AuthRepository } from "@/lib/tembo-dashboard";
+import { getDashboardSession } from "@/domains/auth/session";
+import { getApiBaseUrl } from "@/shared/lib/env";
+import { AuthRepository } from "@temboplus/tembo-dashboard";
 import type {
   LoginCredentials,
   ResetPasswordCredentials,

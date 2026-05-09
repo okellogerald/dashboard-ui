@@ -1,16 +1,16 @@
-import { api } from "@/lib/api";
-import { downloadReport } from "@/lib/report-download";
+import { api } from "@/shared/lib/api";
+import { downloadReport } from "@/shared/lib/report-download";
 import {
-  StatementEntryModel,
-  WalletInfoModel,
-  WalletModel,
-} from "@/lib/tembo-dashboard";
+  StatementEntry as StatementEntryModel,
+  WalletInfo as WalletInfoModel,
+  Wallet as WalletModel,
+} from "@temboplus/tembo-dashboard";
 import type {
   StatementEntry,
   Wallet,
   WalletInfo,
-} from "@/lib/tembo-dashboard";
-import type { ReportDownloadResult } from "@/lib/reports-client";
+} from "@temboplus/tembo-dashboard";
+import type { ReportDownloadResult } from "@temboplus/reports-client";
 import type { WalletStatementRange } from "@/domains/wallet/types";
 
 type WalletJson = ReturnType<Wallet["toJSON"]>;

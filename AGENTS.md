@@ -20,11 +20,13 @@ Each domain (auth, wallet, collection, disbursement, transfer) has up to four fi
 | `queries.ts` | `WalletQueries` | Browser | React Query hooks wrapping the client. e.g. `WalletQueries.useFetchAllWallets()` |
 | `types.ts` | — | Both | Shared TypeScript types for the domain. |
 
+Auth also owns `session.ts` for dashboard session cookies and the `withAuth` API route wrapper.
+
 **Data flow:** Component → `WalletQueries.useFetchX()` → `WalletClient.fetchX()` → `/api/wallets` → `WalletService.fetchX(token)` → TemboPlus API
 
 ## API Routes (`src/app/api/`)
 
-- Protected routes use `withAuth` from `@/lib/auth` — no manual session checks.
+- Protected routes use `withAuth` from `@/domains/auth/session` — no manual session checks.
 - Login route (`/api/auth/login`) is the only unprotected POST.
 - Session route (`/api/auth/session`) has special cookie-clearing logic and uses `getDashboardSession` directly.
 
@@ -33,10 +35,11 @@ Each domain (auth, wallet, collection, disbursement, transfer) has up to four fi
 export const GET = withAuth(async (session, request, context) => { ... });
 ```
 
-## Features vs Flows
+## Route Components vs Flows
 
-- **Features** (`src/features/`) — Page-level UI tied to a route (e.g. `wallet-view`, `sign-in`).
-- **Flows** (`src/flows/`) — Global UI triggered from anywhere via `useFlow()`. Render as sheets/modals. See `src/lib/flows/` for the registry.
+- **Route components** — Page-level UI lives in the nearest App Router `_components` folder.
+- **Flows** (`src/flows/`) — Global UI triggered from anywhere via `useFlow()`. Render as sheets/modals. See `src/flows/_lib/flow-registry.ts` for the registry.
+- **Shared** (`src/shared/`) — Reusable components, providers, global styles, and utilities.
 
 ## Naming Conventions
 
@@ -49,5 +52,5 @@ export const GET = withAuth(async (session, request, context) => { ... });
 ## Consistency & Reuse
 
 - **Never create one-off styled elements** when a shared component already exists. Before building inline badges, tags, or labels, check if there is already a reusable component for that concept.
-- **Wallet type display**: Always use `<WalletTypeBadge wallet={wallet} />` from `src/features/wallet-view/ui/wallet-type-badge.tsx`. Do not create ad-hoc badges for wallet types — this component ensures consistent styling across the wallet selector, wallet info header, and balances table.
-- **Badge component**: Use `<Badge>` from `src/components/ui/badge.tsx` with the appropriate variant. Prefer `variant="secondary"` for metadata labels.
+- **Wallet type display**: Always use `<WalletTypeBadge wallet={wallet} />` from `src/shared/components/wallet-type-badge.tsx`. Do not create ad-hoc badges for wallet types — this component ensures consistent styling across the wallet selector, wallet info header, and balances table.
+- **Badge component**: Use `<Badge>` from `src/shared/components/ui/badge.tsx` with the appropriate variant. Prefer `variant="secondary"` for metadata labels.

@@ -5,10 +5,10 @@ import {
   ProjectType,
   ReportType,
   reportManager,
-} from "@/lib/reports-client";
-import { PayoutQuery } from "@/lib/tembo-dashboard";
-import { withAuth } from "@/lib/auth";
-import { getPdfMakerBaseUrl } from "@/lib/env";
+} from "@temboplus/reports-client";
+import { PayoutQuery } from "@temboplus/tembo-dashboard";
+import { withAuth } from "@/domains/auth/session";
+import { getPdfMakerBaseUrl } from "@/shared/lib/env";
 
 type BuiltReportQuery = {
   build(): Record<string, string | number | boolean | undefined>;

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { DisbursementService } from "@/domains/disbursement/service";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/domains/auth/session";
 
 export const GET = withAuth(async (session) => {
   try {

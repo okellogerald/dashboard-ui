@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { DisbursementService } from "@/domains/disbursement/service";
-import { PayoutQuery } from "@/lib/tembo-dashboard";
-import { withAuth } from "@/lib/auth";
+import { PayoutQuery } from "@temboplus/tembo-dashboard";
+import { withAuth } from "@/domains/auth/session";
 
 export const GET = withAuth(async (session, request) => {
   try {

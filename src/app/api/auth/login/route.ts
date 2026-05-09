@@ -5,7 +5,7 @@ import { loginSchema } from "@/domains/auth/types";
 import {
   buildDashboardSession,
   setDashboardSession,
-} from "@/lib/auth";
+} from "@/domains/auth/session";
 
 function getErrorStatusCode(error: unknown) {
   if (

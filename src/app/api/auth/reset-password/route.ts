@@ -5,7 +5,7 @@ import {
   AuthService,
 } from "@/domains/auth/service";
 import { resetPasswordSchema } from "@/domains/auth/types";
-import { clearDashboardSession, withAuth } from "@/lib/auth";
+import { clearDashboardSession, withAuth } from "@/domains/auth/session";
 
 export const POST = withAuth(async (session, request) => {
   const body = await request.json().catch(() => null);

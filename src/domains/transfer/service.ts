@@ -1,6 +1,6 @@
-import { getApiBaseUrl } from "@/lib/env";
+import { getApiBaseUrl } from "@/shared/lib/env";
 import type { TransferRequest } from "@/domains/transfer/types";
-import { TransactionRepository } from "@/lib/tembo-dashboard";
+import { TransactionRepository } from "@temboplus/tembo-dashboard";
 
 const repo = (token: string) =>
   new TransactionRepository({ root: getApiBaseUrl(), token });

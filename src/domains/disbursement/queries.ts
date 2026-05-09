@@ -4,8 +4,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { DisbursementClient } from "@/domains/disbursement/client";
-import { UnauthorizedError } from "@/lib/api";
-import type { PayoutQuery } from "@/lib/tembo-dashboard";
+import { UnauthorizedError } from "@/shared/lib/api";
+import type { PayoutQuery } from "@temboplus/tembo-dashboard";
 
 export const disbursementQueryKeys = {
   all: ["disbursements"] as const,

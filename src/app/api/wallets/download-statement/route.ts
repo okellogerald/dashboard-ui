@@ -5,9 +5,9 @@ import {
   ProjectType,
   ReportType,
   reportManager,
-} from "@/lib/reports-client";
-import { withAuth } from "@/lib/auth";
-import { getPdfMakerBaseUrl } from "@/lib/env";
+} from "@temboplus/reports-client";
+import { withAuth } from "@/domains/auth/session";
+import { getPdfMakerBaseUrl } from "@/shared/lib/env";
 
 export const GET = withAuth(async (session, request) => {
   try {

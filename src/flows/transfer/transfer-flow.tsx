@@ -4,27 +4,27 @@ import * as React from "react";
 import { ArrowLeftRight, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/shared/components/ui/select";
 import {
   SheetBody,
   SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
+} from "@/shared/components/ui/sheet";
 import { TransferMutations } from "@/domains/transfer/queries";
 import { WalletQueries } from "@/domains/wallet/queries";
-import { resolveWalletKind } from "@/features/wallet-view/presenters";
-import { useFlow, type FlowPropsMap, Flow } from "@/lib/flows";
-import type { Wallet } from "@/lib/tembo-dashboard";
+import { resolveWalletKind } from "@/shared/lib/wallet-view/presenters";
+import { useFlow, type FlowPropsMap, Flow } from "@/flows";
+import type { Wallet } from "@temboplus/tembo-dashboard";
 
 type Props = FlowPropsMap[Flow.Transfer];
 const EMPTY_WALLETS: Wallet[] = [];

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { clearDashboardSession, getDashboardSession } from "@/lib/auth";
+import { clearDashboardSession, getDashboardSession } from "@/domains/auth/session";
 
 export async function GET(request: Request) {
   const session = await getDashboardSession(request);

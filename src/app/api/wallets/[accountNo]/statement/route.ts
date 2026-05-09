@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { WalletService } from "@/domains/wallet/service";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/domains/auth/session";
 
 const statementRangeSchema = z.object({
   endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

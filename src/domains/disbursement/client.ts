@@ -1,16 +1,16 @@
-import { api } from "@/lib/api";
-import { downloadReport } from "@/lib/report-download";
+import { api } from "@/shared/lib/api";
+import { downloadReport } from "@/shared/lib/report-download";
 import {
-  PayoutModel,
-  TransactionSummaryModel,
-} from "@/lib/tembo-dashboard";
+  Payout as PayoutModel,
+  TransactionSummary as TransactionSummaryModel,
+} from "@temboplus/tembo-dashboard";
 import type {
   PaginationDTO,
   Payout,
   PayoutQuery,
   TransactionSummary,
-} from "@/lib/tembo-dashboard";
-import type { ReportDownloadResult } from "@/lib/reports-client";
+} from "@temboplus/tembo-dashboard";
+import type { ReportDownloadResult } from "@temboplus/reports-client";
 
 type PayoutJson = ReturnType<Payout["toJSON"]>;
 type TransactionSummaryJson = ReturnType<TransactionSummary["toJSON"]>;

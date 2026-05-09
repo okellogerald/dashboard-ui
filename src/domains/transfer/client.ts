@@ -1,4 +1,4 @@
-import { api } from "@/lib/api";
+import { api } from "@/shared/lib/api";
 import type { TransferRequest, TransferResponse } from "@/domains/transfer/types";
 
 export const TransferClient = {

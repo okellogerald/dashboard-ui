@@ -1,6 +1,6 @@
-import { api } from "@/lib/api";
-import { AuthUserModel } from "@/lib/tembo-dashboard";
-import type { AuthUser } from "@/lib/tembo-dashboard";
+import { api } from "@/shared/lib/api";
+import { User as AuthUserModel } from "@temboplus/tembo-dashboard";
+import type { User as AuthUser } from "@temboplus/tembo-dashboard";
 import type {
   LoginCredentials,
   LoginResponse,

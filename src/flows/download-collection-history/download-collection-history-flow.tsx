@@ -13,8 +13,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/shared/components/ui/sheet";
+import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { CollectionClient } from "@/domains/collection/client";
-import { DisbursementClient } from "@/domains/disbursement/client";
+import { buildCollectionHistoryDownloadQuery } from "@/domains/collection/history";
 import type { WalletStatementRange } from "@/domains/wallet/types";
 import {
   inclusiveDayCount,
@@ -22,15 +23,10 @@ import {
   resolveHistoryDateRange,
   toDateInputValue,
 } from "@/shared/lib/date";
-import { useFlow, type FlowPropsMap, Flow } from "@/flows";
+import { Flow, useFlow, type FlowPropsMap } from "@/flows";
 import { UnauthorizedError } from "@/shared/lib/api";
-import {
-  buildCollectionHistoryDownloadQuery,
-  buildDisbursementHistoryDownloadQuery,
-  toWalletViewModel,
-} from "@/shared/lib/wallet-view/presenters";
 
-type Props = FlowPropsMap[Flow.DownloadHistory];
+type Props = FlowPropsMap[Flow.DownloadCollectionHistory];
 
 function getDefaultRange(filters: Props["filters"]): WalletStatementRange {
   const resolved = resolveHistoryDateRange(filters.startDate, filters.endDate);
@@ -59,7 +55,10 @@ function getValidationMessage(range: WalletStatementRange) {
   return null;
 }
 
-export default function DownloadHistoryFlow({ filters, kind, wallet }: Props) {
+export default function DownloadCollectionHistoryFlow({
+  filters,
+  wallet,
+}: Props) {
   const { closeFlow } = useFlow();
   const [range, setRange] = React.useState<WalletStatementRange>(() =>
     getDefaultRange(filters),
@@ -67,7 +66,6 @@ export default function DownloadHistoryFlow({ filters, kind, wallet }: Props) {
   const [isPending, setIsPending] = React.useState(false);
 
   const validationMessage = getValidationMessage(range);
-  const viewModel = toWalletViewModel(wallet);
 
   async function handleDownload() {
     if (validationMessage) {
@@ -77,18 +75,11 @@ export default function DownloadHistoryFlow({ filters, kind, wallet }: Props) {
 
     try {
       setIsPending(true);
+      await CollectionClient.downloadCollectionHistory(
+        buildCollectionHistoryDownloadQuery(wallet.id, filters, range),
+      );
 
-      if (kind === "collection") {
-        await CollectionClient.downloadCollectionHistory(
-          buildCollectionHistoryDownloadQuery(wallet.id, filters, range),
-        );
-      } else {
-        await DisbursementClient.downloadDisbursementHistory(
-          buildDisbursementHistoryDownloadQuery(wallet.id, filters, range),
-        );
-      }
-
-      toast.success("Transactions history downloaded.");
+      toast.success("Collection history downloaded.");
       closeFlow();
     } catch (error) {
       if (error instanceof UnauthorizedError) {
@@ -98,7 +89,7 @@ export default function DownloadHistoryFlow({ filters, kind, wallet }: Props) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Transactions history download failed.",
+          : "Collection history download failed.",
       );
     } finally {
       setIsPending(false);
@@ -108,10 +99,9 @@ export default function DownloadHistoryFlow({ filters, kind, wallet }: Props) {
   return (
     <div className="flex h-full flex-col">
       <SheetHeader>
-        <SheetTitle>Download Results</SheetTitle>
+        <SheetTitle>Download Collection History</SheetTitle>
         <SheetDescription>
-          Export the current transaction history filters for the selected wallet
-          type.
+          Export collection transactions for the selected wallet.
         </SheetDescription>
       </SheetHeader>
       <SheetBody className="space-y-5">
@@ -124,34 +114,60 @@ export default function DownloadHistoryFlow({ filters, kind, wallet }: Props) {
             </div>
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground">Type</p>
-              <div className="text-sm text-foreground">{viewModel.typeLabel}</div>
+              <WalletTypeBadge wallet={wallet} />
             </div>
             <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Channel</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                channel
+              </p>
               <div className="text-sm text-foreground">
-                {filters.channel.trim() || "Any Channel"}
+                {filters.channel ?? "Any Channel"}
               </div>
             </div>
             <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Status</p>
-              <div className="text-sm text-foreground">{filters.status}</div>
+              <p className="text-xs font-medium text-muted-foreground">
+                status
+              </p>
+              <div className="text-sm text-foreground">
+                {filters.status ?? "Any Status"}
+              </div>
             </div>
             {filters.id.trim() ? (
               <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">Transaction ID</p>
-                <div className="text-sm text-foreground">{filters.id.trim()}</div>
-              </div>
-            ) : null}
-            {filters.reference.trim() ? (
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">Reference</p>
-                <div className="text-sm text-foreground">{filters.reference.trim()}</div>
+                <p className="text-xs font-medium text-muted-foreground">id</p>
+                <div className="text-sm text-foreground">
+                  {filters.id.trim()}
+                </div>
               </div>
             ) : null}
             {filters.msisdn.trim() ? (
               <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">MSISDN</p>
-                <div className="text-sm text-foreground">{filters.msisdn.trim()}</div>
+                <p className="text-xs font-medium text-muted-foreground">
+                  msisdn
+                </p>
+                <div className="text-sm text-foreground">
+                  {filters.msisdn.trim()}
+                </div>
+              </div>
+            ) : null}
+            {filters.reference.trim() ? (
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">
+                  reference
+                </p>
+                <div className="text-sm text-foreground">
+                  {filters.reference.trim()}
+                </div>
+              </div>
+            ) : null}
+            {filters.partnerReference.trim() ? (
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">
+                  partnerReference
+                </p>
+                <div className="text-sm text-foreground">
+                  {filters.partnerReference.trim()}
+                </div>
               </div>
             ) : null}
           </div>
@@ -161,7 +177,9 @@ export default function DownloadHistoryFlow({ filters, kind, wallet }: Props) {
           <h3 className="text-sm font-semibold text-foreground">Export Range</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">Start Date</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                startDate
+              </p>
               <Input
                 className="h-10 bg-background"
                 onChange={(event) => {
@@ -175,7 +193,9 @@ export default function DownloadHistoryFlow({ filters, kind, wallet }: Props) {
               />
             </div>
             <div className="space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">End Date</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                endDate
+              </p>
               <Input
                 className="h-10 bg-background"
                 onChange={(event) => {

@@ -13,28 +13,13 @@ import {
 } from "@/shared/components/ui/card";
 import { Separator } from "@/shared/components/ui/separator";
 import { authQueryKeys } from "@/domains/auth/queries";
-import { collectionQueryKeys } from "@/domains/collection/queries";
-import { disbursementQueryKeys } from "@/domains/disbursement/queries";
 import { walletQueryKeys } from "@/domains/wallet/queries";
-import {
-  getWalletKind,
-  INITIAL_WALLET_VIEW_FILTERS,
-} from "@/shared/lib/wallet-view/presenters";
-import { WalletActivityTable } from "@/app/(dashboard)/wallets/_components/wallet-activity-table";
-import { WalletFiltersSheet } from "@/app/(dashboard)/wallets/_components/wallet-filters-sheet";
+import { getWalletKind } from "@/shared/lib/wallet-view/presenters";
+import { CollectionTransactionHistory } from "@/app/(dashboard)/wallets/_components/collection-history/collection-transaction-history";
+import { DisbursementTransactionHistory } from "@/app/(dashboard)/wallets/_components/disbursement-history/disbursement-transaction-history";
 import { WalletInfoSection } from "@/app/(dashboard)/wallets/_components/wallet-info-section";
-import {
-  getActiveFilterCount,
-  getChannelOptions,
-  getStatusOptions,
-  sanitizeWalletFilters,
-} from "@/app/(dashboard)/wallets/_components/wallet-view-utils";
-import { useWalletActivity } from "@/app/(dashboard)/wallets/_components/use-wallet-activity";
 import { useWalletSelection } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
 import { Flow, useFlow } from "@/flows";
-import type {
-  WalletViewFilters,
-} from "@/shared/lib/wallet-view/types";
 
 export function WalletTransactionsView() {
   const queryClient = useQueryClient();
@@ -47,67 +32,23 @@ export function WalletTransactionsView() {
     wallets,
     walletsQuery,
   } = useWalletSelection();
-  const [filters, setFilters] = React.useState<WalletViewFilters>(
-    INITIAL_WALLET_VIEW_FILTERS,
-  );
-  const [draftFilters, setDraftFilters] = React.useState<WalletViewFilters>(
-    INITIAL_WALLET_VIEW_FILTERS,
-  );
-  const [isFiltersOpen, setIsFiltersOpen] = React.useState(false);
-  const { activity, activityError, isLoadingActivity } = useWalletActivity(
-    selectedWallet,
-    filters,
-  );
 
   const isRefreshing =
     useIsFetching({
       predicate: (query) =>
         query.queryKey[0] === authQueryKeys.all[0] ||
-        query.queryKey[0] === walletQueryKeys.all[0] ||
-        query.queryKey[0] === collectionQueryKeys.all[0] ||
-        query.queryKey[0] === disbursementQueryKeys.all[0],
+        query.queryKey[0] === walletQueryKeys.all[0],
     }) > 0;
-
-  const activeFilterCount = getActiveFilterCount(filters);
-  const channelOptions = getChannelOptions(selectedWallet);
-  const statusOptions = getStatusOptions(selectedWallet);
 
   async function refreshDashboard() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: authQueryKeys.all }),
       queryClient.invalidateQueries({ queryKey: walletQueryKeys.all }),
-      queryClient.invalidateQueries({ queryKey: collectionQueryKeys.all }),
-      queryClient.invalidateQueries({ queryKey: disbursementQueryKeys.all }),
     ]);
-  }
-
-  function openFiltersPanel() {
-    setDraftFilters(sanitizeWalletFilters(filters, selectedWallet));
-    setIsFiltersOpen(true);
-  }
-
-  function closeFiltersPanel() {
-    setIsFiltersOpen(false);
-  }
-
-  function resetFilters() {
-    setDraftFilters(INITIAL_WALLET_VIEW_FILTERS);
-    setFilters(INITIAL_WALLET_VIEW_FILTERS);
-    closeFiltersPanel();
-  }
-
-  function applyFilters() {
-    setFilters({
-      ...draftFilters,
-      direction: "all",
-      page: 1,
-    });
-    closeFiltersPanel();
   }
 
   function handleSelectWallet(walletId: string) {
     selectWallet(walletId);
-    setFilters(INITIAL_WALLET_VIEW_FILTERS);
   }
 
   function handleSetDefaultWallet() {
@@ -118,11 +59,6 @@ export function WalletTransactionsView() {
     setDefaultWallet(selectedWallet.id);
     toast.success(`${selectedWallet.accountName} set as default wallet.`);
   }
-
-  React.useEffect(() => {
-    setFilters((current) => sanitizeWalletFilters(current, selectedWallet));
-    setDraftFilters((current) => sanitizeWalletFilters(current, selectedWallet));
-  }, [selectedWallet]);
 
   if (walletsQuery.isLoading) {
     return (
@@ -205,56 +141,30 @@ export function WalletTransactionsView() {
           walletsCount={wallets.length}
         />
         <Separator className="shrink-0" />
-        <WalletActivityTable
-          activeFilterCount={activeFilterCount}
-          activity={activity}
-          activityError={activityError}
-          amountCurrency={selectedWallet?.currency ?? null}
-          canDownload={Boolean(selectedWallet)}
-          isLoadingActivity={isLoadingActivity}
-          onClearFilters={() => {
-            setFilters(INITIAL_WALLET_VIEW_FILTERS);
-          }}
-          onDownloadHistory={() => {
-            if (selectedWallet) {
-              startFlow(Flow.DownloadHistory, {
-                filters,
-                kind: getWalletKind(selectedWallet),
-                wallet: selectedWallet,
-              });
-            }
-          }}
-          onOpenFilters={openFiltersPanel}
-          onRefresh={() => {
-            void refreshDashboard();
-          }}
-          onOpenTransaction={(transaction) => {
-            startFlow(Flow.TransactionDetails, {
-              transaction,
-              walletCurrency: selectedWallet?.currency ?? null,
-            });
-          }}
-          onPageChange={(page) => {
-            setFilters((current) => ({
-              ...current,
-              page,
-            }));
-          }}
-          onRetry={() => {
-            void refreshDashboard();
-          }}
-        />
+        {selectedWallet ? (
+          getWalletKind(selectedWallet) === "collection" ? (
+            <CollectionTransactionHistory
+              key={selectedWallet.id}
+              wallet={selectedWallet}
+            />
+          ) : (
+            <DisbursementTransactionHistory
+              key={selectedWallet.id}
+              wallet={selectedWallet}
+            />
+          )
+        ) : (
+          <CardContent className="flex min-h-48 flex-col items-center justify-center gap-4 text-center">
+            <WalletCards className="size-10 text-muted-foreground" />
+            <div className="space-y-1">
+              <p className="font-medium">Choose a wallet.</p>
+              <p className="text-sm text-muted-foreground">
+                Select a wallet to view its transaction history.
+              </p>
+            </div>
+          </CardContent>
+        )}
       </Card>
-      <WalletFiltersSheet
-        channelOptions={channelOptions}
-        draftFilters={draftFilters}
-        onApply={applyFilters}
-        onClose={closeFiltersPanel}
-        onReset={resetFilters}
-        open={isFiltersOpen}
-        setDraftFilters={setDraftFilters}
-        statusOptions={statusOptions}
-      />
     </>
   );
 }

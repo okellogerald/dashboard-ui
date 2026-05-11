@@ -1,0 +1,241 @@
+import { endOfDay, startOfDay } from "date-fns";
+import {
+  CollectionQuery,
+  type Collection,
+  type CollectionFilters,
+  type COLLECTION_CHANNEL,
+  type COLLECTION_STATUS,
+  type PaginationDTO,
+} from "@temboplus/tembo-dashboard";
+
+import { parseDateInput } from "@/shared/lib/date";
+
+export const COLLECTION_HISTORY_DOWNLOAD_LIMIT = 10_000;
+
+export type CollectionHistoryDateFilterMode =
+  | "on"
+  | "between"
+  | "before"
+  | "after";
+
+export type CollectionHistoryFilters = {
+  channel: COLLECTION_CHANNEL | null;
+  dateFilterMode: CollectionHistoryDateFilterMode;
+  endDate: string | null;
+  id: string;
+  limit: number;
+  maxAmount: string;
+  minAmount: string;
+  msisdn: string;
+  page: number;
+  partnerReference: string;
+  reference: string;
+  search: string;
+  sortBy: string;
+  sortOrder: "asc" | "desc";
+  startDate: string | null;
+  status: COLLECTION_STATUS | null;
+};
+
+export type CollectionHistoryRow = {
+  accountNo: string;
+  amount: number;
+  channel: COLLECTION_CHANNEL;
+  completedAt: string | null;
+  createdAt: string;
+  currencyCode: string;
+  id: string;
+  kind: "collection";
+  msisdn: string;
+  narration: string;
+  notes: string | null;
+  partnerReference: string | null;
+  postedAmount: number | null;
+  reference: string;
+  requestId: string | null;
+  serviceFee: number | null;
+  serviceFeeTransactionId: string | null;
+  status: COLLECTION_STATUS;
+  statusCategory: "success" | "pending" | "failed";
+  statusMessage: string;
+  transactionDate: string;
+  transactionId: string | null;
+  updatedAt: string;
+  walletId: string;
+};
+
+export type CollectionHistoryResult = {
+  limit: number;
+  matchingCount: number;
+  page: number;
+  rows: CollectionHistoryRow[];
+  totalPages: number;
+};
+
+export type CollectionHistoryDateRange = {
+  endDate: string | null;
+  startDate: string | null;
+};
+
+export const INITIAL_COLLECTION_HISTORY_FILTERS: CollectionHistoryFilters = {
+  channel: null,
+  dateFilterMode: "between",
+  endDate: null,
+  id: "",
+  limit: 15,
+  maxAmount: "",
+  minAmount: "",
+  msisdn: "",
+  page: 1,
+  partnerReference: "",
+  reference: "",
+  search: "",
+  sortBy: "createdAt",
+  sortOrder: "desc",
+  startDate: null,
+  status: null,
+};
+
+function trimToUndefined(value: string) {
+  const trimmed = value.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+function parseAmountFilter(value: string) {
+  const trimmed = value.trim();
+
+  if (!trimmed) {
+    return undefined;
+  }
+
+  const amount = Number(trimmed);
+  return Number.isFinite(amount) && amount >= 0 ? amount : undefined;
+}
+
+function toQueryStart(value: string | null) {
+  const parsed = parseDateInput(value);
+  return parsed ? startOfDay(parsed).toISOString() : undefined;
+}
+
+function toQueryEnd(value: string | null) {
+  const parsed = parseDateInput(value);
+  return parsed ? endOfDay(parsed).toISOString() : undefined;
+}
+
+function toCollectionFilters(
+  walletId: string,
+  filters: CollectionHistoryFilters,
+  dateRange: CollectionHistoryDateRange = filters,
+): CollectionFilters {
+  return {
+    channel: filters.channel ?? undefined,
+    endDate: toQueryEnd(dateRange.endDate),
+    id: trimToUndefined(filters.id),
+    limit: filters.limit,
+    maxAmount: parseAmountFilter(filters.maxAmount),
+    minAmount: parseAmountFilter(filters.minAmount),
+    msisdn: trimToUndefined(filters.msisdn),
+    page: filters.page,
+    partnerReference: trimToUndefined(filters.partnerReference),
+    reference: trimToUndefined(filters.reference),
+    search: trimToUndefined(filters.search),
+    sortBy: filters.sortBy,
+    sortOrder: filters.sortOrder,
+    startDate: toQueryStart(dateRange.startDate),
+    status: filters.status ?? undefined,
+    walletId,
+  };
+}
+
+export function buildCollectionHistoryQuery(
+  walletId: string,
+  filters: CollectionHistoryFilters,
+) {
+  return CollectionQuery.fromFilters(toCollectionFilters(walletId, filters));
+}
+
+export function buildCollectionHistoryDownloadQuery(
+  walletId: string,
+  filters: CollectionHistoryFilters,
+  dateRange: CollectionHistoryDateRange,
+) {
+  return CollectionQuery.fromFilters({
+    ...toCollectionFilters(walletId, filters, dateRange),
+    limit: COLLECTION_HISTORY_DOWNLOAD_LIMIT,
+    page: 1,
+  });
+}
+
+export function createEmptyCollectionHistoryResult(
+  filters: CollectionHistoryFilters,
+): CollectionHistoryResult {
+  return {
+    limit: filters.limit,
+    matchingCount: 0,
+    page: filters.page,
+    rows: [],
+    totalPages: 0,
+  };
+}
+
+export function toCollectionHistoryRow(
+  collection: Collection,
+): CollectionHistoryRow {
+  return {
+    accountNo: collection.accountNo,
+    amount: collection.amount.numericValue,
+    channel: collection.channel,
+    completedAt: collection.completedAt?.toISOString() ?? null,
+    createdAt: collection.createdAt.toISOString(),
+    currencyCode: collection.currencyCode,
+    id: collection.id,
+    kind: "collection",
+    msisdn: collection.msisdn,
+    narration: collection.narration,
+    notes: collection.notes ?? null,
+    partnerReference: collection.partnerReference ?? null,
+    postedAmount: collection.postedAmount?.numericValue ?? null,
+    reference: collection.reference,
+    requestId: collection.requestId ?? null,
+    serviceFee: collection.serviceFee?.numericValue ?? null,
+    serviceFeeTransactionId: collection.serviceFeeTransactionId ?? null,
+    status: collection.status,
+    statusCategory: collection.getStatusInfo().category,
+    statusMessage: collection.statusMessage,
+    transactionDate: collection.transactionDate.toISOString(),
+    transactionId: collection.transactionId ?? null,
+    updatedAt: collection.updatedAt.toISOString(),
+    walletId: collection.walletId,
+  };
+}
+
+export function toCollectionHistoryResult(data: {
+  collections: Collection[];
+  pagination: PaginationDTO;
+}): CollectionHistoryResult {
+  return {
+    limit: data.pagination.limit,
+    matchingCount: data.pagination.total,
+    page: data.pagination.page,
+    rows: data.collections.map(toCollectionHistoryRow),
+    totalPages: data.pagination.totalPages,
+  };
+}
+
+export function getCollectionHistoryActiveFilterCount(
+  filters: CollectionHistoryFilters,
+) {
+  let count = 0;
+
+  if (filters.channel) count += 1;
+  if (filters.status) count += 1;
+  if (filters.id.trim()) count += 1;
+  if (filters.msisdn.trim()) count += 1;
+  if (filters.reference.trim()) count += 1;
+  if (filters.partnerReference.trim()) count += 1;
+  if (filters.search.trim()) count += 1;
+  if (filters.minAmount.trim() || filters.maxAmount.trim()) count += 1;
+  if (filters.startDate || filters.endDate) count += 1;
+
+  return count;
+}

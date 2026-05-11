@@ -76,15 +76,14 @@ export default function ChangeWalletFlow({
                   </div>
                   <p
                     className="mt-0.5 truncate text-xs text-muted-foreground"
-                    title={`${vm.country} · Available: ${wallet.currency} ${formatCurrency(wallet.balance.numericValue, wallet.currency)}`}
-                  >
-                    <span className="mr-1">{vm.flag}</span>
-                    {vm.country} · Available:{" "}
-                    {wallet.currency}{" "}
-                    {formatCurrency(
+                    title={`${vm.country} · Available: ${wallet.currency} ${formatCurrency(
                       wallet.balance.numericValue,
                       wallet.currency,
-                    )}
+                    )}`}
+                  >
+                    {vm.country} · Available:{" "}
+                    {wallet.currency}{" "}
+                    {formatCurrency(wallet.balance.numericValue, wallet.currency)}
                   </p>
                 </div>
               </button>

@@ -1,0 +1,251 @@
+import { endOfDay, startOfDay } from "date-fns";
+import {
+  PayoutQuery,
+  type PaginationDTO,
+  type PAYOUT_CHANNEL,
+  type PAYOUT_STATUS,
+  type Payout,
+  type PayoutFilters,
+} from "@temboplus/tembo-dashboard";
+
+import { parseDateInput } from "@/shared/lib/date";
+
+export const DISBURSEMENT_HISTORY_DOWNLOAD_LIMIT = 10_000;
+
+export type DisbursementHistoryDateFilterMode =
+  | "on"
+  | "between"
+  | "before"
+  | "after";
+
+export type DisbursementHistoryFilters = {
+  channel: PAYOUT_CHANNEL | null;
+  dateFilterMode: DisbursementHistoryDateFilterMode;
+  endDate: string | null;
+  id: string;
+  limit: number;
+  maxAmount: string;
+  minAmount: string;
+  msisdn: string;
+  page: number;
+  ref: string;
+  search: string;
+  sortBy: string;
+  sortOrder: "asc" | "desc";
+  startDate: string | null;
+  status: PAYOUT_STATUS | null;
+};
+
+export type DisbursementHistoryRow = {
+  amount: number;
+  beepTransactionId: string | null;
+  cbaReferenceNo: string | null;
+  countryCode: string;
+  createdAt: string;
+  currencyCode: string;
+  externalId: string | null;
+  id: string;
+  isReconciled: number | null;
+  kind: "disbursement";
+  msisdn: string;
+  narration: string;
+  notes: string | null;
+  postedAmount: number | null;
+  receiptNumber: string | null;
+  recipientNames: string | null;
+  requestId: string | null;
+  reversedTransactionId: string | null;
+  serviceCode: PAYOUT_CHANNEL;
+  serviceFee: number | null;
+  serviceFeeTransactionId: string | null;
+  statusCategory: "success" | "pending" | "failed";
+  statusCode: string;
+  statusCodeText: PAYOUT_STATUS;
+  statusDescription: string;
+  swiftCode: string | null;
+  transactionDate: string;
+  transactionId: string;
+  transactionRef: string;
+  updatedAt: string | null;
+  walletId: string | null;
+};
+
+export type DisbursementHistoryResult = {
+  limit: number;
+  matchingCount: number;
+  page: number;
+  rows: DisbursementHistoryRow[];
+  totalPages: number;
+};
+
+export type DisbursementHistoryDateRange = {
+  endDate: string | null;
+  startDate: string | null;
+};
+
+export const INITIAL_DISBURSEMENT_HISTORY_FILTERS: DisbursementHistoryFilters = {
+  channel: null,
+  dateFilterMode: "between",
+  endDate: null,
+  id: "",
+  limit: 15,
+  maxAmount: "",
+  minAmount: "",
+  msisdn: "",
+  page: 1,
+  ref: "",
+  search: "",
+  sortBy: "createdAt",
+  sortOrder: "desc",
+  startDate: null,
+  status: null,
+};
+
+function trimToUndefined(value: string) {
+  const trimmed = value.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+function parseAmountFilter(value: string) {
+  const trimmed = value.trim();
+
+  if (!trimmed) {
+    return undefined;
+  }
+
+  const amount = Number(trimmed);
+  return Number.isFinite(amount) && amount >= 0 ? amount : undefined;
+}
+
+function toQueryStart(value: string | null) {
+  const parsed = parseDateInput(value);
+  return parsed ? startOfDay(parsed).toISOString() : undefined;
+}
+
+function toQueryEnd(value: string | null) {
+  const parsed = parseDateInput(value);
+  return parsed ? endOfDay(parsed).toISOString() : undefined;
+}
+
+function toPayoutFilters(
+  walletId: string,
+  filters: DisbursementHistoryFilters,
+  dateRange: DisbursementHistoryDateRange = filters,
+): PayoutFilters {
+  return {
+    channel: filters.channel ?? undefined,
+    endDate: toQueryEnd(dateRange.endDate),
+    id: trimToUndefined(filters.id),
+    limit: filters.limit,
+    maxAmount: parseAmountFilter(filters.maxAmount),
+    minAmount: parseAmountFilter(filters.minAmount),
+    msisdn: trimToUndefined(filters.msisdn),
+    page: filters.page,
+    ref: trimToUndefined(filters.ref),
+    search: trimToUndefined(filters.search),
+    sortBy: filters.sortBy,
+    sortOrder: filters.sortOrder,
+    startDate: toQueryStart(dateRange.startDate),
+    status: filters.status ?? undefined,
+    walletId,
+  };
+}
+
+export function buildDisbursementHistoryQuery(
+  walletId: string,
+  filters: DisbursementHistoryFilters,
+) {
+  return PayoutQuery.fromFilters(toPayoutFilters(walletId, filters));
+}
+
+export function buildDisbursementHistoryDownloadQuery(
+  walletId: string,
+  filters: DisbursementHistoryFilters,
+  dateRange: DisbursementHistoryDateRange,
+) {
+  return PayoutQuery.fromFilters({
+    ...toPayoutFilters(walletId, filters, dateRange),
+    limit: DISBURSEMENT_HISTORY_DOWNLOAD_LIMIT,
+    page: 1,
+  });
+}
+
+export function createEmptyDisbursementHistoryResult(
+  filters: DisbursementHistoryFilters,
+): DisbursementHistoryResult {
+  return {
+    limit: filters.limit,
+    matchingCount: 0,
+    page: filters.page,
+    rows: [],
+    totalPages: 0,
+  };
+}
+
+export function toDisbursementHistoryRow(
+  payout: Payout,
+): DisbursementHistoryRow {
+  return {
+    amount: payout.amount.numericValue,
+    beepTransactionId: payout.beepTransactionId ?? null,
+    cbaReferenceNo: payout.cbaReferenceNo ?? null,
+    countryCode: payout.countryCode,
+    createdAt: payout.createdAt.toISOString(),
+    currencyCode: payout.currencyCode,
+    externalId: payout.externalId ?? null,
+    id: payout.id,
+    isReconciled: payout.isReconciled ?? null,
+    kind: "disbursement",
+    msisdn: payout.msisdn,
+    narration: payout.narration,
+    notes: payout.notes ?? null,
+    postedAmount: payout.postedAmount?.numericValue ?? null,
+    receiptNumber: payout.receiptNumber ?? null,
+    recipientNames: payout.recipientNames ?? null,
+    requestId: payout.requestId ?? null,
+    reversedTransactionId: payout.reversedTransactionId ?? null,
+    serviceCode: payout.serviceCode,
+    serviceFee: payout.serviceFee?.numericValue ?? null,
+    serviceFeeTransactionId: payout.serviceFeeTransactionId ?? null,
+    statusCategory: payout.getStatusInfo().category,
+    statusCode: payout.statusCode,
+    statusCodeText: payout.statusCodeText,
+    statusDescription: payout.statusDescription,
+    swiftCode: payout.swiftCode ?? null,
+    transactionDate: payout.transactionDate.toISOString(),
+    transactionId: payout.transactionId,
+    transactionRef: payout.transactionRef,
+    updatedAt: payout.updatedAt?.toISOString() ?? null,
+    walletId: payout.walletId ?? null,
+  };
+}
+
+export function toDisbursementHistoryResult(data: {
+  pagination: PaginationDTO;
+  payouts: Payout[];
+}): DisbursementHistoryResult {
+  return {
+    limit: data.pagination.limit,
+    matchingCount: data.pagination.total,
+    page: data.pagination.page,
+    rows: data.payouts.map(toDisbursementHistoryRow),
+    totalPages: data.pagination.totalPages,
+  };
+}
+
+export function getDisbursementHistoryActiveFilterCount(
+  filters: DisbursementHistoryFilters,
+) {
+  let count = 0;
+
+  if (filters.channel) count += 1;
+  if (filters.status) count += 1;
+  if (filters.id.trim()) count += 1;
+  if (filters.msisdn.trim()) count += 1;
+  if (filters.ref.trim()) count += 1;
+  if (filters.search.trim()) count += 1;
+  if (filters.minAmount.trim() || filters.maxAmount.trim()) count += 1;
+  if (filters.startDate || filters.endDate) count += 1;
+
+  return count;
+}

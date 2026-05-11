@@ -39,10 +39,25 @@ export const flowRegistry = new Map<Flow, FlowRegistryEntry>([
     },
   ],
   [
-    Flow.DownloadHistory,
+    Flow.DownloadCollectionHistory,
     {
       component: lazyFlowComponent(
-        () => import("@/flows/download-history/download-history-flow"),
+        () =>
+          import(
+            "@/flows/download-collection-history/download-collection-history-flow"
+          ),
+      ),
+      mode: "sheet",
+    },
+  ],
+  [
+    Flow.DownloadDisbursementHistory,
+    {
+      component: lazyFlowComponent(
+        () =>
+          import(
+            "@/flows/download-disbursement-history/download-disbursement-history-flow"
+          ),
       ),
       mode: "sheet",
     },

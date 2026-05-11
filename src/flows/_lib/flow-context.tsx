@@ -3,8 +3,19 @@
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-import type { WalletActivityRow, WalletKind, WalletViewFilters } from "@/shared/lib/wallet-view/types";
+import type {
+  CollectionHistoryFilters,
+  CollectionHistoryRow,
+} from "@/domains/collection/history";
+import type {
+  DisbursementHistoryFilters,
+  DisbursementHistoryRow,
+} from "@/domains/disbursement/history";
 import type { Wallet } from "@temboplus/tembo-dashboard";
+
+export type TransactionHistoryRow =
+  | CollectionHistoryRow
+  | DisbursementHistoryRow;
 
 // ---------------------------------------------------------------------------
 // Flow enum — every flow in the app gets an entry here
@@ -12,7 +23,8 @@ import type { Wallet } from "@temboplus/tembo-dashboard";
 
 export enum Flow {
   ChangeWallet = "ChangeWallet",
-  DownloadHistory = "DownloadHistory",
+  DownloadCollectionHistory = "DownloadCollectionHistory",
+  DownloadDisbursementHistory = "DownloadDisbursementHistory",
   DownloadStatement = "DownloadStatement",
   TransactionDetails = "TransactionDetails",
   Transfer = "Transfer",
@@ -30,16 +42,19 @@ export interface FlowPropsMap {
     selectedWalletId: string | null;
     wallets: Wallet[];
   };
-  [Flow.DownloadHistory]: {
-    filters: WalletViewFilters;
-    kind: WalletKind;
+  [Flow.DownloadCollectionHistory]: {
+    filters: CollectionHistoryFilters;
+    wallet: Wallet;
+  };
+  [Flow.DownloadDisbursementHistory]: {
+    filters: DisbursementHistoryFilters;
     wallet: Wallet;
   };
   [Flow.DownloadStatement]: {
     wallet: Wallet;
   };
   [Flow.TransactionDetails]: {
-    transaction: WalletActivityRow;
+    transaction: TransactionHistoryRow;
     walletCurrency: string | null;
   };
   [Flow.Transfer]: {

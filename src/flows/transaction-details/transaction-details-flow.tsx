@@ -17,7 +17,6 @@ import {
   formatTransactionTimestamp,
 } from "@/shared/lib/formatters";
 import { useFlow, type FlowPropsMap, Flow } from "@/flows";
-import type { WalletStatusCategory } from "@/shared/lib/wallet-view/types";
 
 type Props = FlowPropsMap[Flow.TransactionDetails];
 
@@ -39,7 +38,7 @@ function StatusBadge({
   category,
   value,
 }: {
-  category: WalletStatusCategory;
+  category: Props["transaction"]["statusCategory"];
   value: string;
 }) {
   const normalizedValue = value.trim().toLowerCase();
@@ -74,12 +73,124 @@ function DetailGrid({ items }: { items: DetailItem[] }) {
   );
 }
 
+function CopyableOptionalValue({
+  value,
+}: {
+  value: string | null | undefined;
+}) {
+  const resolved = resolveText(value);
+
+  if (resolved === "\u2014") {
+    return <span>{resolved}</span>;
+  }
+
+  return <CopyableValue value={resolved} valueClassName="text-xs" />;
+}
+
 export default function TransactionDetailsFlow({
   transaction,
   walletCurrency,
 }: Props) {
   const { closeFlow } = useFlow();
-  const amountCurrency = walletCurrency ?? transaction.currency;
+  const amountCurrency = walletCurrency ?? transaction.currencyCode;
+  const primaryReference =
+    transaction.kind === "collection"
+      ? transaction.reference
+      : transaction.transactionRef;
+  const statusValue =
+    transaction.kind === "collection"
+      ? transaction.status
+      : transaction.statusCodeText;
+  const commonItems: DetailItem[] = [
+    {
+      label: "id",
+      value: <CopyableValue value={transaction.id} valueClassName="text-xs" />,
+    },
+    {
+      label: "createdAt",
+      value: formatTransactionTimestamp(transaction.createdAt),
+    },
+    {
+      label: "transactionDate",
+      value: formatTransactionTimestamp(transaction.transactionDate),
+    },
+    { label: "msisdn", value: <CopyableValue value={transaction.msisdn} /> },
+    {
+      label: "amount",
+      value: formatCurrencyWithCode(transaction.amount, amountCurrency),
+    },
+    {
+      label: "status",
+      value: (
+        <StatusBadge
+          category={transaction.statusCategory}
+          value={statusValue}
+        />
+      ),
+    },
+    {
+      label: "narration",
+      value: resolveText(transaction.narration),
+    },
+  ];
+
+  const detailItems: DetailItem[] =
+    transaction.kind === "collection"
+      ? [
+          ...commonItems,
+          { label: "channel", value: transaction.channel },
+          { label: "accountNo", value: transaction.accountNo },
+          { label: "reference", value: <CopyableValue value={transaction.reference} /> },
+          {
+            label: "partnerReference",
+            value: (
+              <CopyableOptionalValue value={transaction.partnerReference} />
+            ),
+          },
+          {
+            label: "transactionId",
+            value: <CopyableOptionalValue value={transaction.transactionId} />,
+          },
+          {
+            label: "requestId",
+            value: <CopyableOptionalValue value={transaction.requestId} />,
+          },
+          { label: "statusMessage", value: transaction.statusMessage },
+        ]
+      : [
+          ...commonItems,
+          { label: "serviceCode", value: transaction.serviceCode },
+          {
+            label: "statusCode",
+            value: <CopyableValue value={transaction.statusCode} />,
+          },
+          {
+            label: "statusDescription",
+            value: transaction.statusDescription,
+          },
+          {
+            label: "transactionRef",
+            value: <CopyableValue value={transaction.transactionRef} />,
+          },
+          {
+            label: "transactionId",
+            value: <CopyableValue value={transaction.transactionId} />,
+          },
+          {
+            label: "recipientNames",
+            value: resolveText(transaction.recipientNames),
+          },
+          {
+            label: "beepTransactionId",
+            value: (
+              <CopyableOptionalValue value={transaction.beepTransactionId} />
+            ),
+          },
+          {
+            label: "receiptNumber",
+            value: <CopyableOptionalValue value={transaction.receiptNumber} />,
+          },
+        ];
 
   return (
     <div className="flex h-full flex-col">
@@ -90,7 +201,7 @@ export default function TransactionDetailsFlow({
             <span className="text-muted-foreground">Reference:</span>
             <CopyableValue
               className="-ml-1"
-              value={transaction.reference}
+              value={primaryReference}
               valueClassName="font-medium text-[0.8125rem]"
             />
           </div>
@@ -98,44 +209,7 @@ export default function TransactionDetailsFlow({
       </SheetHeader>
       <SheetBody className="space-y-5">
         <section>
-          <DetailGrid
-            items={[
-              {
-                label: "ID",
-                value: <CopyableValue value={transaction.id} valueClassName="text-xs" />,
-              },
-              {
-                label: "System Date",
-                value: formatTransactionTimestamp(transaction.systemDate),
-              },
-              {
-                label: "Transaction Date",
-                value: formatTransactionTimestamp(transaction.transactionDate),
-              },
-              { label: "MSISDN", value: resolveText(transaction.msisdn) },
-              { label: "Channel", value: transaction.channel },
-              {
-                label: "Amount",
-                value: formatCurrencyWithCode(
-                  transaction.amount,
-                  amountCurrency,
-                ),
-              },
-              {
-                label: "Status",
-                value: (
-                  <StatusBadge
-                    category={transaction.statusCategory}
-                    value={transaction.status}
-                  />
-                ),
-              },
-              {
-                label: "Narration",
-                value: resolveText(transaction.narration),
-              },
-            ]}
-          />
+          <DetailGrid items={detailItems} />
         </section>
       </SheetBody>
       <SheetFooter>

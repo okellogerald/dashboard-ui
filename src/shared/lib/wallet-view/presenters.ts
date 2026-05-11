@@ -1,25 +1,24 @@
-import { endOfDay, startOfDay } from "date-fns";
+import {
+  CollectionQuery,
+  PayoutQuery,
+  type Collection,
+  type Payout,
+  type Wallet,
+} from "@temboplus/tembo-dashboard";
 
-import { CollectionQuery, PayoutQuery } from "@temboplus/tembo-dashboard";
-import type { Collection, Payout, Wallet } from "@temboplus/tembo-dashboard";
-import { parseDateInput } from "@/shared/lib/date";
-import { Country } from "@temboplus/frontend-core";
 import type {
+  CollectionWalletActivityRow,
+  DisbursementWalletActivityRow,
   WalletActivityResult,
-  WalletActivityRow,
   WalletKind,
+  WalletStatusCategory,
   WalletViewFilters,
   WalletViewModel,
 } from "@/shared/lib/wallet-view/types";
+import { parseDateInput } from "../date";
+import { endOfDay, startOfDay } from "date-fns";
 
-export const WALLET_TABLE_SIZE_OPTIONS = [10, 20, 30, 50, 80, 100] as const;
 export const WALLET_HISTORY_DOWNLOAD_LIMIT = 10_000;
-const WALLET_KIND_BY_TYPE: Record<string, WalletKind> = {
-  COLLECTION: "collection",
-  DISBURSEMENT: "disbursement",
-  "DEFAULT COLLECTION": "collection",
-  "DEFAULT DISBURSEMENT": "disbursement",
-};
 
 export const INITIAL_WALLET_VIEW_FILTERS: WalletViewFilters = {
   channel: "",
@@ -29,48 +28,62 @@ export const INITIAL_WALLET_VIEW_FILTERS: WalletViewFilters = {
   id: "",
   msisdn: "",
   page: 1,
-  pageSize: WALLET_TABLE_SIZE_OPTIONS[1],
+  pageSize: 10,
   reference: "",
   startDate: null,
   status: "Any Status",
 };
 
+export function resolveWalletKind(wallet: Wallet): WalletKind {
+  const walletType = wallet.type.trim().toLowerCase();
+
+  if (walletType.includes("collection")) {
+    return "collection";
+  }
+
+  return "disbursement";
+}
+
+export function getWalletKind(wallet: Wallet): WalletKind {
+  const walletType = wallet.type.trim().toLowerCase();
+
+  if (walletType.includes("collection")) {
+    return "collection";
+  }
+
+  return "disbursement";
+}
+
+export function toWalletViewModel(wallet: Wallet): WalletViewModel {
+  const kind = getWalletKind(wallet);
+
+  return {
+    country: wallet.countryCode,
+    flag: wallet.countryCode,
+    kind,
+    typeLabel: kind === "collection" ? "Collection" : "Disbursement",
+    wallet,
+  };
+}
+
+export function createEmptyWalletActivityResult(
+  filters: WalletViewFilters,
+  kind: WalletKind | null = null,
+): WalletActivityResult {
+  return {
+    kind,
+    matchingCount: 0,
+    page: filters.page,
+    pageSize: filters.pageSize,
+    rows: [],
+    totalPages: 0,
+  };
+}
+
 type QueryDateRange = {
   endDate: string | null;
   startDate: string | null;
 };
-
-function resolveCountryName(countryCode: string) {
-  let result: string | undefined;
-
-  try {
-    result = Country.from(countryCode)?.name;
-  } catch (error) {
-    console.log(error);
-  }
-
-  return result ?? countryCode;
-}
-
-function resolveCountryFlag(countryCode: string) {
-  let result: string | undefined;
-
-  try {
-    result = Country.from(countryCode)?.flagEmoji;
-  } catch (error) {
-    console.log(error);
-  }
-
-  return result ?? "🌍";
-}
-
-function formatWalletKindLabel(kind: WalletKind) {
-  return kind === "collection" ? "Collection" : "Disbursement";
-}
-
-function normalizeWalletType(value: string) {
-  return value.trim().replace(/\s+/g, " ").toUpperCase();
-}
 
 function toQueryStart(value: string | null) {
   const parsed = parseDateInput(value);
@@ -84,32 +97,6 @@ function toQueryEnd(value: string | null) {
 
 function sanitizeMsisdn(value: string) {
   return value.replace(/^\+/, "").replace(/\D/g, "");
-}
-
-export function resolveWalletKind(wallet: Wallet): WalletKind | null {
-  return WALLET_KIND_BY_TYPE[normalizeWalletType(wallet.type)] ?? null;
-}
-
-export function getWalletKind(wallet: Wallet): WalletKind {
-  const kind = resolveWalletKind(wallet);
-
-  if (!kind) {
-    throw new Error(`Unsupported wallet type: ${wallet.type}`);
-  }
-
-  return kind;
-}
-
-export function toWalletViewModel(wallet: Wallet): WalletViewModel {
-  const kind = getWalletKind(wallet);
-
-  return {
-    country: resolveCountryName(wallet.countryCode),
-    flag: resolveCountryFlag(wallet.countryCode),
-    kind,
-    typeLabel: formatWalletKindLabel(kind),
-    wallet,
-  };
 }
 
 function applyCollectionQueryFilters(
@@ -163,7 +150,7 @@ function applyDisbursementQueryFilters(
     query.whereStatus(filters.status as never);
   }
 
-  if (filters.channel.trim() !== "Any Channel") {
+  if (filters.channel.trim() && filters.channel.trim() !== "Any Channel") {
     query.whereChannel(filters.channel.trim() as never);
   }
 
@@ -248,26 +235,40 @@ export function buildDisbursementHistoryDownloadQuery(
 
 function mapCollectionStatusCategory(
   collection: Collection,
-): WalletActivityRow["statusCategory"] {
-  if (collection.isSuccessful()) {
+): WalletStatusCategory {
+  const status = collection.status.trim().toLowerCase();
+
+  if (
+    status.includes("success") ||
+    status.includes("accepted") ||
+    status.includes("paid")
+  ) {
     return "success";
   }
 
-  if (collection.isPending()) {
+  if (
+    status.includes("pending") ||
+    status.includes("processing") ||
+    status.includes("initiated")
+  ) {
     return "pending";
   }
 
   return "failed";
 }
 
-function mapDisbursementStatusCategory(
-  payout: Payout,
-): WalletActivityRow["statusCategory"] {
-  if (payout.isSuccessful()) {
+function mapDisbursementStatusCategory(payout: Payout): WalletStatusCategory {
+  const status = payout.statusCodeText.trim().toLowerCase();
+
+  if (
+    status.includes("success") ||
+    status.includes("accepted") ||
+    status.includes("paid")
+  ) {
     return "success";
   }
 
-  if (payout.isPending()) {
+  if (status.includes("pending") || status.includes("pending_ack")) {
     return "pending";
   }
 
@@ -276,17 +277,17 @@ function mapDisbursementStatusCategory(
 
 export function toCollectionActivityRow(
   collection: Collection,
-): WalletActivityRow {
+): CollectionWalletActivityRow {
   return {
+    account: collection.msisdn ?? null,
     amount: collection.amount.numericValue,
-    channel: collection.channel,
+    channel: collection.channel ?? null,
+    channelReference: collection.partnerReference ?? null,
     currency: collection.currencyCode,
-    direction: "credit",
     id: collection.id,
     kind: "collection",
-    msisdn: collection.msisdn,
     narration: collection.narration,
-    reference: collection.reference,
+    paymentReference: collection.reference ?? null,
     status: collection.status,
     statusCategory: mapCollectionStatusCategory(collection),
     systemDate: collection.createdAt.toISOString(),
@@ -294,32 +295,23 @@ export function toCollectionActivityRow(
   };
 }
 
-export function toDisbursementActivityRow(payout: Payout): WalletActivityRow {
+export function toDisbursementActivityRow(
+  payout: Payout,
+): DisbursementWalletActivityRow {
   return {
+    account: payout.msisdn ?? null,
     amount: payout.amount.numericValue,
-    channel: payout.serviceCode,
+    channel: payout.serviceCode ?? null,
+    channelReference: payout.beepTransactionId ?? null,
     currency: payout.currencyCode,
-    direction: "debit",
     id: payout.id,
     kind: "disbursement",
-    msisdn: payout.msisdn,
     narration: payout.narration,
-    reference: payout.transactionRef,
+    paymentReference: payout.transactionRef ?? null,
+    recipientName: payout.recipientNames ?? null,
     status: payout.statusCodeText,
     statusCategory: mapDisbursementStatusCategory(payout),
     systemDate: payout.createdAt.toISOString(),
     transactionDate: payout.transactionDate.toISOString(),
-  };
-}
-
-export function createEmptyWalletActivityResult(
-  filters: WalletViewFilters,
-): WalletActivityResult {
-  return {
-    matchingCount: 0,
-    page: filters.page,
-    pageSize: filters.pageSize,
-    rows: [],
-    totalPages: 0,
   };
 }

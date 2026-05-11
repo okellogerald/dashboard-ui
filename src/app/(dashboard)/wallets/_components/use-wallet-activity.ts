@@ -17,6 +17,7 @@ import type { Wallet } from "@temboplus/tembo-dashboard";
 type CollectionActivityData = NonNullable<
   ReturnType<typeof CollectionQueries.useFetchCollections>["data"]
 >;
+
 type DisbursementActivityData = NonNullable<
   ReturnType<typeof DisbursementQueries.useFetchDisbursements>["data"]
 >;
@@ -25,6 +26,7 @@ function toCollectionActivityResult(
   data: CollectionActivityData,
 ): WalletActivityResult {
   return {
+    kind: "collection",
     matchingCount: data.pagination.total,
     page: data.pagination.page,
     pageSize: data.pagination.limit,
@@ -37,6 +39,7 @@ function toDisbursementActivityResult(
   data: DisbursementActivityData,
 ): WalletActivityResult {
   return {
+    kind: "disbursement",
     matchingCount: data.pagination.total,
     page: data.pagination.page,
     pageSize: data.pagination.limit,
@@ -49,7 +52,9 @@ export function useWalletActivity(
   selectedWallet: Wallet | null,
   filters: WalletViewFilters,
 ) {
-  const selectedWalletKind = selectedWallet ? getWalletKind(selectedWallet) : null;
+  const selectedWalletKind = selectedWallet
+    ? getWalletKind(selectedWallet)
+    : null;
 
   const collectionQuery =
     selectedWallet &&
@@ -77,7 +82,7 @@ export function useWalletActivity(
     { enabled: Boolean(disbursementQuery) },
   );
 
-  let activity = createEmptyWalletActivityResult(filters);
+  let activity = createEmptyWalletActivityResult(filters, selectedWalletKind);
 
   if (selectedWalletKind === "collection" && collectionsQuery.data) {
     activity = toCollectionActivityResult(collectionsQuery.data);
@@ -98,5 +103,6 @@ export function useWalletActivity(
     isLoadingActivity:
       (selectedWalletKind === "collection" && collectionsQuery.isLoading) ||
       (selectedWalletKind === "disbursement" && disbursementsQuery.isLoading),
+    walletKind: selectedWalletKind,
   };
 }

@@ -50,6 +50,7 @@ export type CollectionHistoryRow = {
   narration: string;
   notes: string | null;
   partnerReference: string | null;
+  payerName: string | null;
   postedAmount: number | null;
   reference: string;
   requestId: string | null;
@@ -206,6 +207,7 @@ export function toCollectionHistoryRow(
     transactionId: collection.transactionId ?? null,
     updatedAt: collection.updatedAt.toISOString(),
     walletId: collection.walletId,
+    payerName: collection.payerName ?? null,
   };
 }
 

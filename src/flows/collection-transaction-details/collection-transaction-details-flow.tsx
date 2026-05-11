@@ -149,6 +149,7 @@ export default function CollectionTransactionDetailsFlow({
       value: <CopyableOptionalValue value={transaction.partnerReference} />,
     },
     { label: "Narration", value: resolveText(transaction.narration) },
+    { label: "Payer Name", value: resolveText(transaction.payerName) },
   ];
 
   return (

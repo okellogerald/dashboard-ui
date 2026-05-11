@@ -232,6 +232,9 @@ export function CollectionHistoryTable({
     history.page,
     history.totalPages,
   );
+  const isInitialLoading = isFetchingHistory && !history.rows.length;
+  const shouldShowState =
+    isInitialLoading || Boolean(historyError) || !history.rows.length;
 
   return (
     <>
@@ -278,56 +281,69 @@ export function CollectionHistoryTable({
 
       <CardContent className="flex min-h-0 flex-1 flex-col gap-4">
         <div className="min-h-0 flex-1 overflow-hidden rounded-lg border">
-          <div className="h-full overflow-y-auto">
-            <Table className="min-w-[1660px] table-auto">
-              <TableHeader className="sticky top-0 z-10 bg-muted/50 shadow-[0_1px_0_rgba(15,23,42,0.06)]">
-                <TableRow className="hover:bg-transparent">
-                  {collectionHistoryColumns.map((column) => (
-                    <TableHead
-                      className={column.headerClassName}
-                      key={column.key}
-                    >
-                      {column.label}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
+          {shouldShowState ? (
+            <div className="flex h-full min-h-72 items-center justify-center px-4 py-10 text-center">
+              {isInitialLoading ? (
+                <div className="inline-flex items-center gap-2 text-muted-foreground">
+                  <Loader2 className="size-4 animate-spin" />
+                  Loading collection transactions
+                </div>
+              ) : historyError ? (
+                <div className="flex flex-col items-center gap-2">
+                  <p className="text-sm font-medium text-foreground">
+                    Unable to load collection transactions
+                  </p>
+                  <p className="max-w-md text-xs text-muted-foreground">
+                    {historyError.message ||
+                      "An unexpected error occurred while loading collection history."}
+                  </p>
+                  <Button onClick={onRetry} size="sm" variant="outline">
+                    Retry
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-full bg-muted">
+                    <Filter className="size-5 text-muted-foreground" />
+                  </div>
 
-              <TableBody>
-                {isFetchingHistory && !history.rows.length ? (
-                  <TableRow>
-                    <TableCell
-                      className="py-10 text-center"
-                      colSpan={collectionHistoryColumns.length}
-                    >
-                      <div className="inline-flex items-center gap-2 text-muted-foreground">
-                        <Loader2 className="size-4 animate-spin" />
-                        Loading collection transactions
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ) : historyError ? (
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-foreground">
+                      No collection transactions found
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {activeFilterCount > 0
+                        ? "Try adjusting collection filters to see more results."
+                        : "There are no collection transactions for this wallet yet."}
+                    </p>
+                  </div>
+
+                  {activeFilterCount > 0 ? (
+                    <Button onClick={onClearFilters} size="sm" variant="outline">
+                      Clear filters
+                    </Button>
+                  ) : null}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="h-full overflow-auto">
+              <Table className="min-w-[1660px] table-auto">
+                <TableHeader className="sticky top-0 z-10 bg-muted/50 shadow-[0_1px_0_rgba(15,23,42,0.06)]">
                   <TableRow className="hover:bg-transparent">
-                    <TableCell
-                      className="py-16 text-center"
-                      colSpan={collectionHistoryColumns.length}
-                    >
-                      <div className="flex flex-col items-center gap-2">
-                        <p className="text-sm font-medium text-foreground">
-                          Unable to load collection transactions
-                        </p>
-                        <p className="max-w-md text-xs text-muted-foreground">
-                          {historyError.message ||
-                            "An unexpected error occurred while loading collection history."}
-                        </p>
-                        <Button onClick={onRetry} size="sm" variant="outline">
-                          Retry
-                        </Button>
-                      </div>
-                    </TableCell>
+                    {collectionHistoryColumns.map((column) => (
+                      <TableHead
+                        className={column.headerClassName}
+                        key={column.key}
+                      >
+                        {column.label}
+                      </TableHead>
+                    ))}
                   </TableRow>
-                ) : history.rows.length ? (
-                  history.rows.map((transaction, index) => (
+                </TableHeader>
+
+                <TableBody>
+                  {history.rows.map((transaction, index) => (
                     <TableRow
                       className="cursor-pointer even:bg-muted/30"
                       key={transaction.id}
@@ -349,45 +365,11 @@ export function CollectionHistoryTable({
                         </TableCell>
                       ))}
                     </TableRow>
-                  ))
-                ) : (
-                  <TableRow className="hover:bg-transparent">
-                    <TableCell
-                      className="py-16 text-center"
-                      colSpan={collectionHistoryColumns.length}
-                    >
-                      <div className="flex flex-col items-center gap-3">
-                        <div className="flex size-10 items-center justify-center rounded-full bg-muted">
-                          <Filter className="size-5 text-muted-foreground" />
-                        </div>
-
-                        <div className="space-y-1">
-                          <p className="text-sm font-medium text-foreground">
-                            No collection transactions found
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {activeFilterCount > 0
-                              ? "Try adjusting collection filters to see more results."
-                              : "There are no collection transactions for this wallet yet."}
-                          </p>
-                        </div>
-
-                        {activeFilterCount > 0 ? (
-                          <Button
-                            onClick={onClearFilters}
-                            size="sm"
-                            variant="outline"
-                          >
-                            Clear filters
-                          </Button>
-                        ) : null}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </div>
 
         <div className="flex shrink-0 flex-col gap-3 border-t pt-4 lg:flex-row lg:items-center lg:justify-between">

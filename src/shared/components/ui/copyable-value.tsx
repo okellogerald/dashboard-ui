@@ -34,7 +34,7 @@ function formatCompactValue(value: string) {
 export function CopyableValue({
   value,
   className,
-  compact = false,
+  compact = true,
   valueClassName,
 }: CopyableValueProps) {
   const [copied, setCopied] = React.useState(false);

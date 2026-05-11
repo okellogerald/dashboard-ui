@@ -13,20 +13,17 @@ import type {
 } from "@/domains/disbursement/history";
 import type { Wallet } from "@temboplus/tembo-dashboard";
 
-export type TransactionHistoryRow =
-  | CollectionHistoryRow
-  | DisbursementHistoryRow;
-
 // ---------------------------------------------------------------------------
 // Flow enum — every flow in the app gets an entry here
 // ---------------------------------------------------------------------------
 
 export enum Flow {
   ChangeWallet = "ChangeWallet",
+  CollectionTransactionDetails = "CollectionTransactionDetails",
   DownloadCollectionHistory = "DownloadCollectionHistory",
   DownloadDisbursementHistory = "DownloadDisbursementHistory",
   DownloadStatement = "DownloadStatement",
-  TransactionDetails = "TransactionDetails",
+  DisbursementTransactionDetails = "DisbursementTransactionDetails",
   Transfer = "Transfer",
   WalletInfo = "WalletInfo",
 }
@@ -53,8 +50,12 @@ export interface FlowPropsMap {
   [Flow.DownloadStatement]: {
     wallet: Wallet;
   };
-  [Flow.TransactionDetails]: {
-    transaction: TransactionHistoryRow;
+  [Flow.CollectionTransactionDetails]: {
+    transaction: CollectionHistoryRow;
+    walletCurrency: string | null;
+  };
+  [Flow.DisbursementTransactionDetails]: {
+    transaction: DisbursementHistoryRow;
     walletCurrency: string | null;
   };
   [Flow.Transfer]: {

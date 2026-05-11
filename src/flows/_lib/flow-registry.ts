@@ -63,10 +63,25 @@ export const flowRegistry = new Map<Flow, FlowRegistryEntry>([
     },
   ],
   [
-    Flow.TransactionDetails,
+    Flow.CollectionTransactionDetails,
     {
       component: lazyFlowComponent(
-        () => import("@/flows/transaction-details/transaction-details-flow"),
+        () =>
+          import(
+            "@/flows/collection-transaction-details/collection-transaction-details-flow"
+          ),
+      ),
+      mode: "sheet",
+    },
+  ],
+  [
+    Flow.DisbursementTransactionDetails,
+    {
+      component: lazyFlowComponent(
+        () =>
+          import(
+            "@/flows/disbursement-transaction-details/disbursement-transaction-details-flow"
+          ),
       ),
       mode: "sheet",
     },

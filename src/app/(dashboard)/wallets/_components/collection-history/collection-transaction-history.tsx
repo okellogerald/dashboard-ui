@@ -42,7 +42,7 @@ export function CollectionTransactionHistory({ wallet }: { wallet: Wallet }) {
         }}
         onOpenFilters={openFiltersPanel}
         onOpenTransaction={(transaction) => {
-          startFlow(Flow.TransactionDetails, {
+          startFlow(Flow.CollectionTransactionDetails, {
             transaction,
             walletCurrency: wallet.currency,
           });

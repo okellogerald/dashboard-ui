@@ -1,3 +1,4 @@
+@import "../../../public/fonts/fonts.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -63,10 +64,10 @@
 }
 
 :root {
-  --font-sans-stack: var(--font-geist-sans), ui-sans-serif,
+  --font-sans-stack: "Mark Pro", ui-sans-serif,
     system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono-stack: var(--font-geist-mono), ui-monospace, Menlo, Monaco,
-    Consolas, "Liberation Mono", monospace;
+  --font-mono-stack: ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
   --surface: #FAF7FF;
   --on-surface: #474747;
   --on-surface-container: #333333;

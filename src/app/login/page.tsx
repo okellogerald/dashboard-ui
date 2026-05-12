@@ -4,7 +4,7 @@ import Image from "next/image";
 export default function LoginPage() {
   return (
     <main className="min-h-screen bg-background">
-      <header className="flex h-16 items-center justify-center bg-background px-4">
+      <header className="flex h-16 items-center justify-center bg-white px-4">
         <Image
           alt="TemboPlus"
           className="dark:brightness-0 dark:invert"

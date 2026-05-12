@@ -1,7 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Check, Copy, EyeIcon, LoaderCircle } from "lucide-react";
+import {
+  Check,
+  Copy,
+  EyeClosed,
+  EyeIcon,
+  EyeOff,
+  LoaderCircle,
+} from "lucide-react";
 import { startTransition } from "react";
 import { useRouter } from "next/navigation";
 
@@ -25,6 +32,12 @@ const SUPPORT_EMAIL = "support@temboplus.com";
 export function SignInForm() {
   const router = useRouter();
   const loginAction = AuthQueries.useLogin();
+
+  const [seePassword, setSeePassword] = React.useState(false);
+
+  const toggleSeePassword = () => {
+    setSeePassword((prev) => !prev);
+  };
 
   const [values, setValues] = React.useState<LoginCredentials>({
     email: "",
@@ -105,13 +118,17 @@ export function SignInForm() {
   }
 
   return (
-    <Card className="w-full max-w-2xl gap-0 bg-card py-0 shadow-sm">
-      <div className="grid md:grid-cols-[minmax(0,7fr)_minmax(16rem,3fr)]">
+    <Card className="w-full max-w-3xl gap-0 bg-card py-0 shadow-sm">
+      <div className="grid md:grid-cols-[minmax(0,6fr)_minmax(16rem,4fr)]">
         <div className="py-8 px-8">
-          <CardContent className="pt-5">
+          <CardContent className="pt-3">
             <form className="space-y-5" onSubmit={handleSubmit}>
+              <h5 className="text-lg font-medium">Log In</h5>
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">
+                  <span className="text-destructive">*</span>
+                  Email
+                </Label>
                 <Input
                   aria-invalid={Boolean(errors.email)}
                   autoComplete="email"
@@ -129,7 +146,10 @@ export function SignInForm() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">
+                  <span className="text-destructive">*</span>
+                  Password
+                </Label>
                 <InputGroup>
                   <InputGroupInput
                     aria-invalid={Boolean(errors.password)}
@@ -139,11 +159,19 @@ export function SignInForm() {
                       updateValue("password", event.target.value)
                     }
                     // placeholder="Enter your password"
-                    type="password"
+                    type={seePassword ? "text" : "password"}
                     value={values.password}
                   />
-                  <InputGroupAddon align={"inline-end"}>
-                    <EyeIcon className="size-4" />
+                  <InputGroupAddon
+                    align={"inline-end"}
+                    onClick={toggleSeePassword}
+                    className="cursor-pointer"
+                  >
+                    {seePassword ? (
+                      <EyeIcon className="size-4" />
+                    ) : (
+                      <EyeOff className="size-4" />
+                    )}
                   </InputGroupAddon>
                 </InputGroup>
                 {errors.password ? (

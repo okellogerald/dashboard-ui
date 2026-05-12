@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { LoaderCircle, LogIn } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import Image from "next/image";
 import { startTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -10,13 +10,7 @@ import { AuthQueries } from "@/domains/auth/queries";
 import { loginSchema } from "@/domains/auth/types";
 import type { LoginCredentials } from "@/domains/auth/types";
 import { Button } from "@/shared/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
+import { Card, CardContent } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 
@@ -95,7 +89,7 @@ export function SignInForm() {
         </div>
       </section>
 
-      <Card className="w-full max-w-2xl gap-0 border border-border bg-card py-0 shadow-sm">
+      <Card className="w-full max-w-2xl gap-0 bg-card py-0 shadow-sm">
         <div className="grid md:grid-cols-[minmax(0,7fr)_minmax(16rem,3fr)]">
           <div className="py-8 px-8">
             <CardContent className="pt-5">
@@ -111,7 +105,7 @@ export function SignInForm() {
                     onChange={(event) =>
                       updateValue("email", event.target.value)
                     }
-                   // placeholder="you@company.com"
+                    // placeholder="you@company.com"
                     type="email"
                     value={values.email}
                   />
@@ -126,7 +120,7 @@ export function SignInForm() {
                     aria-invalid={Boolean(errors.password)}
                     autoComplete="current-password"
                     id="password"
-                     size="sm"
+                    size="sm"
                     onChange={(event) =>
                       updateValue("password", event.target.value)
                     }
@@ -149,20 +143,26 @@ export function SignInForm() {
                 >
                   {loginAction.isPending ? (
                     <LoaderCircle className="size-4 animate-spin" />
-                  ) : (
-                    <LogIn className="size-4" />
-                  )}
+                  ) : null}
                   Sign in
                 </Button>
               </form>
             </CardContent>
           </div>
 
-          <aside className="flex items-center border-t border-border bg-muted/35 p-4 md:border-l md:border-t-0">
-            <p className="text-sm leading-6 text-muted-foreground">
-              Access is restricted to approved partner accounts. Contact
-              TemboPlus support if you need help with your credentials.
-            </p>
+          <aside className="flex flex-col justify-start items-start bg-surface p-4 gap-10 pt-10">
+            <div>
+              <strong>Partners Dashboard</strong>
+              <p className="text-sm leading-6 text-muted-foreground">
+                Contact us if you need help with your credentials.
+              </p>
+            </div>
+            <div>
+              <h3>Support Email</h3>
+              <p className="text-sm leading-6 text-muted-foreground">
+                support@temboplus.com
+              </p>
+            </div>
           </aside>
         </div>
       </Card>

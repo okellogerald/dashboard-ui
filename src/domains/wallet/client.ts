@@ -78,11 +78,13 @@ export const WalletClient = {
   async downloadWalletStatement(
     accountNo: string,
     range: WalletStatementRange,
+    exportFormat: "csv" | "excel",
   ) {
     const params = new URLSearchParams({
       accountNo,
       startDate: range.startDate,
       endDate: range.endDate,
+      exportFormat,
     });
 
     const report = await api.get<ReportDownloadResult>(

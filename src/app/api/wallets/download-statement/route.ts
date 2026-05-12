@@ -15,6 +15,11 @@ export const GET = withAuth(async (session, request) => {
     const accountNo = url.searchParams.get("accountNo");
     const startDate = url.searchParams.get("startDate");
     const endDate = url.searchParams.get("endDate");
+    const exportFormat = url.searchParams.get("exportFormat");
+    const fileFormat = exportFormat === "csv" ? FileFormat.CSV : FileFormat.EXCEL;
+
+    console.log("fileformat: ", fileFormat)
+    console.log("is csv?: ", fileFormat === "csv")
 
     if (!accountNo || !startDate || !endDate) {
       return NextResponse.json(
@@ -26,9 +31,9 @@ export const GET = withAuth(async (session, request) => {
     const result = await reportManager
       .withBaseUrl(getPdfMakerBaseUrl())
       .fetchReport({
-        fileFormat: FileFormat.EXCEL,
+        fileFormat: fileFormat,
         projectType: ProjectType.DASHBOARD,
-        query: { accountNo, startDate, endDate },
+        query: { accountNo, startDate, endDate, fileFormat },
         reportType: ReportType.WALLET_STATEMENT,
         token: session.token,
       });

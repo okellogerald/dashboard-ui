@@ -16,11 +16,18 @@ import {
 } from "@/shared/components/ui/sheet";
 import { WalletClient } from "@/domains/wallet/client";
 import type { WalletStatementRange } from "@/domains/wallet/types";
-import { parseDateInput, statementDefaultRange, toDateInputValue } from "@/shared/lib/date";
+import {
+  parseDateInput,
+  statementDefaultRange,
+  toDateInputValue,
+} from "@/shared/lib/date";
 import { formatCurrency } from "@/shared/lib/formatters";
 import { useFlow, type FlowPropsMap, Flow } from "@/flows";
 import { UnauthorizedError } from "@/shared/lib/api";
 import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
+import { Label } from "@/shared/components/ui/label";
+import { RadioGroupItem } from "@/shared/components/ui/radio-group";
+import { RadioGroup } from "@base-ui/react";
 
 type Props = FlowPropsMap[Flow.DownloadStatement];
 
@@ -34,8 +41,12 @@ function getDefaultRange(): WalletStatementRange {
 
 export default function DownloadStatementFlow({ wallet }: Props) {
   const { closeFlow } = useFlow();
-  const [range, setRange] = React.useState<WalletStatementRange>(getDefaultRange);
+  const [range, setRange] =
+    React.useState<WalletStatementRange>(getDefaultRange);
   const [isPending, setIsPending] = React.useState(false);
+  const [exportFormat, setExportFormat] = React.useState<"csv" | "excel">(
+    "excel",
+  );
 
   async function handleDownload() {
     const startDate = parseDateInput(range.startDate);
@@ -48,7 +59,7 @@ export default function DownloadStatementFlow({ wallet }: Props) {
 
     try {
       setIsPending(true);
-      await WalletClient.downloadWalletStatement(wallet.accountNo, range);
+      await WalletClient.downloadWalletStatement(wallet.accountNo, range, exportFormat);
       toast.success("Wallet statement downloaded.");
       closeFlow();
     } catch (error) {
@@ -81,33 +92,50 @@ export default function DownloadStatementFlow({ wallet }: Props) {
           <h3 className="text-sm font-semibold text-foreground">Wallet</h3>
           <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
             <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Account Name</p>
-              <div className="text-sm text-foreground">{wallet.accountName}</div>
+              <p className="text-xs font-medium text-muted-foreground">
+                Account Name
+              </p>
+              <div className="text-sm text-foreground">
+                {wallet.accountName}
+              </div>
             </div>
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground">Type</p>
-              <div className="text-sm text-foreground">{viewModel.typeLabel}</div>
+              <div className="text-sm text-foreground">
+                {viewModel.typeLabel}
+              </div>
             </div>
             <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Available Balance</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                Available Balance
+              </p>
               <div className="text-sm text-foreground">
                 {formatCurrency(wallet.balance.numericValue, wallet.currency)}
               </div>
             </div>
             <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Account Number</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                Account Number
+              </p>
               <div className="text-sm text-foreground">
-                <CopyableValue value={wallet.accountNo} valueClassName="text-xs" />
+                <CopyableValue
+                  value={wallet.accountNo}
+                  valueClassName="text-xs"
+                />
               </div>
             </div>
           </div>
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Statement Range</h3>
+          <h3 className="text-sm font-semibold text-foreground">
+            Statement Range
+          </h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">Start Date</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                Start Date
+              </p>
               <Input
                 onChange={(event) => {
                   setRange((current) => ({
@@ -120,7 +148,9 @@ export default function DownloadStatementFlow({ wallet }: Props) {
               />
             </div>
             <div className="space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">End Date</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                End Date
+              </p>
               <Input
                 onChange={(event) => {
                   setRange((current) => ({
@@ -136,6 +166,43 @@ export default function DownloadStatementFlow({ wallet }: Props) {
           <p className="text-sm text-muted-foreground">
             An Excel file will be generated for the selected date range.
           </p>
+        </section>
+        <section className="space-y-3">
+          <h3 className="text-sm font-semibold text-foreground">
+            Export Format
+          </h3>
+
+          <RadioGroup
+            value={exportFormat}
+            onValueChange={(value) => setExportFormat(value)}
+            className="grid gap-3 sm:grid-cols-2"
+          >
+            <Label
+              htmlFor="csv"
+              className="flex cursor-pointer items-center gap-3 rounded-lg border p-4 hover:bg-muted/50"
+            >
+              <RadioGroupItem value="csv" id="csv" />
+              <div className="space-y-1">
+                <p className="text-sm font-medium">CSV</p>
+                <p className="text-xs text-muted-foreground">
+                  Export as a .csv file
+                </p>
+              </div>
+            </Label>
+
+            <Label
+              htmlFor="excel"
+              className="flex cursor-pointer items-center gap-3 rounded-lg border p-4 hover:bg-muted/50"
+            >
+              <RadioGroupItem value="excel" id="excel" />
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Excel</p>
+                <p className="text-xs text-muted-foreground">
+                  Export as a .xlsx file
+                </p>
+              </div>
+            </Label>
+          </RadioGroup>
         </section>
       </SheetBody>
       <SheetFooter>

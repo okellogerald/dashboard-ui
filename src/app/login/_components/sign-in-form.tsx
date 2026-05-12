@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, Copy, LoaderCircle } from "lucide-react";
-import Image from "next/image";
+import { Check, Copy, EyeIcon, LoaderCircle } from "lucide-react";
 import { startTransition } from "react";
 import { useRouter } from "next/navigation";
 
@@ -13,6 +12,11 @@ import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/shared/components/ui/input-group";
 
 type FieldErrors = Partial<Record<keyof LoginCredentials, string>>;
 
@@ -101,52 +105,36 @@ export function SignInForm() {
   }
 
   return (
-    <div className="flex w-full flex-col items-center justify-center gap-y-12">
-      <section className="w-full max-w-2xl space-y-4">
-        <div className="flex direction-reverse items-center justify-center gap-3">
-          <Image
-            alt="TemboPlus"
-            className="dark:brightness-0 dark:invert"
-            height={40}
-            priority
-            src="/logo-horiz.png"
-            width={200}
-          />
-        </div>
-      </section>
+    <Card className="w-full max-w-2xl gap-0 bg-card py-0 shadow-sm">
+      <div className="grid md:grid-cols-[minmax(0,7fr)_minmax(16rem,3fr)]">
+        <div className="py-8 px-8">
+          <CardContent className="pt-5">
+            <form className="space-y-5" onSubmit={handleSubmit}>
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  aria-invalid={Boolean(errors.email)}
+                  autoComplete="email"
+                  id="email"
+                  size="sm"
+                  inputMode="email"
+                  onChange={(event) => updateValue("email", event.target.value)}
+                  // placeholder="you@company.com"
+                  type="email"
+                  value={values.email}
+                />
+                {errors.email ? (
+                  <p className="text-sm text-destructive">{errors.email}</p>
+                ) : null}
+              </div>
 
-      <Card className="w-full max-w-2xl gap-0 bg-card py-0 shadow-sm">
-        <div className="grid md:grid-cols-[minmax(0,7fr)_minmax(16rem,3fr)]">
-          <div className="py-8 px-8">
-            <CardContent className="pt-5">
-              <form className="space-y-5" onSubmit={handleSubmit}>
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    aria-invalid={Boolean(errors.email)}
-                    autoComplete="email"
-                    id="email"
-                    size="sm"
-                    inputMode="email"
-                    onChange={(event) =>
-                      updateValue("email", event.target.value)
-                    }
-                    // placeholder="you@company.com"
-                    type="email"
-                    value={values.email}
-                  />
-                  {errors.email ? (
-                    <p className="text-sm text-destructive">{errors.email}</p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <Input
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <InputGroup>
+                  <InputGroupInput
                     aria-invalid={Boolean(errors.password)}
                     autoComplete="current-password"
                     id="password"
-                    size="sm"
                     onChange={(event) =>
                       updateValue("password", event.target.value)
                     }
@@ -154,63 +142,64 @@ export function SignInForm() {
                     type="password"
                     value={values.password}
                   />
-                  {errors.password ? (
-                    <p className="text-sm text-destructive">
-                      {errors.password}
-                    </p>
-                  ) : null}
-                </div>
-
-                <Button
-                  className="w-full justify-center"
-                  disabled={loginAction.isPending}
-                  size="lg"
-                  type="submit"
-                >
-                  {loginAction.isPending ? (
-                    <LoaderCircle className="size-4 animate-spin" />
-                  ) : null}
-                  Sign in
-                </Button>
-              </form>
-            </CardContent>
-          </div>
-
-          <aside className="flex flex-col justify-start items-start bg-surface p-4 gap-10 pt-10">
-            <div className="flex flex-col gap-1">
-              <h1 className="text-lg font-bold">Partners Dashboard</h1>
-              <p className="text-sm leading-6 text-muted-foreground">
-                Contact us if you need help with your credentials.
-              </p>
-            </div>
-            <div className="w-full space-y-2">
-              <h3 className="text-sm font-medium text-on-surface-container">
-                Support Email
-              </h3>
-              <div className="flex w-full items-center gap-2">
-                <div className="min-w-0 flex-1 rounded-lg bg-white px-3 py-2 text-sm text-on-surface">
-                  <span className="block truncate">{SUPPORT_EMAIL}</span>
-                </div>
-                <Button
-                  aria-label="Copy support email"
-                  className="bg-background text-muted-foreground hover:bg-background/80 hover:text-foreground"
-                  onClick={handleCopySupportEmail}
-                  size="icon-sm"
-                  title="Copy support email"
-                  type="button"
-                  variant="ghost"
-                >
-                  {supportEmailCopied ? (
-                    <Check className="size-4 text-emerald-600" />
-                  ) : (
-                    <Copy className="size-4" />
-                  )}
-                </Button>
+                  <InputGroupAddon align={"inline-end"}>
+                    <EyeIcon className="size-4" />
+                  </InputGroupAddon>
+                </InputGroup>
+                {errors.password ? (
+                  <p className="text-sm text-destructive">{errors.password}</p>
+                ) : null}
               </div>
-            </div>
-          </aside>
+
+              <Button
+                className="w-full justify-center"
+                disabled={loginAction.isPending}
+                size="lg"
+                type="submit"
+              >
+                {loginAction.isPending ? (
+                  <LoaderCircle className="size-4 animate-spin" />
+                ) : null}
+                Sign in
+              </Button>
+            </form>
+          </CardContent>
         </div>
-      </Card>
-    </div>
+
+        <aside className="flex flex-col justify-start items-start bg-surface p-4 gap-10 pt-10">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-lg font-bold">Partners Dashboard</h1>
+            <p className="text-sm leading-6 text-muted-foreground">
+              Contact us for help with your credentials
+            </p>
+          </div>
+          <div className="w-full space-y-2">
+            <h3 className="text-sm font-medium text-on-surface-container">
+              Support Email
+            </h3>
+            <div className="flex w-full items-center gap-2">
+              <div className="min-w-0 flex-1 rounded-lg bg-white px-3 py-2 text-sm text-on-surface">
+                <span className="block truncate">{SUPPORT_EMAIL}</span>
+              </div>
+              <Button
+                aria-label="Copy support email"
+                className="bg-background text-muted-foreground hover:bg-background/80 hover:text-foreground"
+                onClick={handleCopySupportEmail}
+                size="icon-sm"
+                title="Copy support email"
+                type="button"
+                variant="ghost"
+              >
+                {supportEmailCopied ? (
+                  <Check className="size-4 text-emerald-600" />
+                ) : (
+                  <Copy className="size-4" />
+                )}
+              </Button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </Card>
   );
 }

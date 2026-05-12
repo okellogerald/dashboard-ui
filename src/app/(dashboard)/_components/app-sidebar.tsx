@@ -17,7 +17,8 @@ import { buttonVariants } from "@/shared/components/ui/button-variants";
 import { Flow, useFlow } from "@/flows";
 import { cn } from "@/shared/lib/utils";
 
-const sectionTitleClasses = "text-xs font-medium text-muted-foreground/70 tracking-wide";
+const sectionTitleClasses =
+  "text-xs font-medium text-muted-foreground/70 tracking-wide";
 const navItemClasses = cn(
   buttonVariants({ size: "lg", variant: "secondary" }),
   "w-full justify-start gap-2.5 rounded-[var(--radius)] shadow-none",
@@ -65,9 +66,7 @@ function NavTreeItem({
     `M${strokeWidth / 2} 0 V${halfRow - curveRadius}`,
     `Q${strokeWidth / 2} ${halfRow} ${strokeWidth / 2 + curveRadius} ${halfRow}`,
     `H${branchWidth}`,
-    ...(last
-      ? []
-      : [`M${strokeWidth / 2} ${halfRow} V${trunkEnd}`]),
+    ...(last ? [] : [`M${strokeWidth / 2} ${halfRow} V${trunkEnd}`]),
   ].join(" ");
 
   return (
@@ -90,11 +89,7 @@ function NavTreeItem({
   );
 }
 
-export function AppSidebar({
-  collapsed,
-}: {
-  collapsed: boolean;
-}) {
+export function AppSidebar({ collapsed }: { collapsed: boolean }) {
   const pathname = usePathname();
   const { startFlow } = useFlow();
 
@@ -103,7 +98,8 @@ export function AppSidebar({
   const isTransactionsActive = pathname === "/wallets/transactions";
 
   const [isWalletsExpanded, setIsWalletsExpanded] = React.useState(false);
-  const isWalletNavButtonActive = isWalletSection && (collapsed || !isWalletsExpanded);
+  const isWalletNavButtonActive =
+    isWalletSection && (collapsed || !isWalletsExpanded);
 
   // Expand when navigating to a wallet sub-page
   React.useEffect(() => {
@@ -116,13 +112,13 @@ export function AppSidebar({
     <aside
       className={cn(
         "border-b border-sidebar-border bg-sidebar transition-[width] lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r",
-        collapsed ? "lg:w-[5.5rem]" : "lg:w-[17rem]",
+        collapsed ? "lg:w-[5.5rem]" : "lg:w-[15.5rem]",
       )}
     >
       <div className="flex h-full flex-col">
         <div
           className={cn(
-            "flex h-14 items-center border-b border-sidebar-border",
+            "flex h-14 items-center justify-center",
             collapsed ? "px-4 justify-center" : "px-4 sm:px-6",
           )}
         >
@@ -136,20 +132,13 @@ export function AppSidebar({
           >
             <Image
               alt="TemboPlus"
-              className="size-6 dark:brightness-0 dark:invert"
-              height={24}
+              className="dark:brightness-0 dark:invert"
+              height={10}
               priority
-              src="/tembo-logo.svg"
-              width={24}
+              src="/logo-horiz.png"
+              width={100}
+              style={{ filter: "brightness(0)" }}
             />
-            <span
-              className={cn(
-                "text-base font-semibold text-sidebar-foreground",
-                collapsed && "lg:hidden",
-              )}
-            >
-              TemboPlus
-            </span>
           </Link>
         </div>
 
@@ -161,7 +150,9 @@ export function AppSidebar({
         >
           <div className="space-y-6">
             <div className="space-y-1.5">
-              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>Accounts</p>
+              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>
+                Accounts
+              </p>
               <div className="space-y-0">
                 <div>
                   <button
@@ -180,7 +171,14 @@ export function AppSidebar({
                     type="button"
                   >
                     <WalletCards className="size-4" />
-                    <span className={cn("flex-1 text-left", collapsed && "lg:hidden")}>Wallets</span>
+                    <span
+                      className={cn(
+                        "flex-1 text-left",
+                        collapsed && "lg:hidden",
+                      )}
+                    >
+                      Wallets
+                    </span>
                     <ChevronDown
                       className={cn(
                         "size-3.5 transition-transform duration-200",
@@ -195,7 +193,9 @@ export function AppSidebar({
                       <NavTreeItem last={false}>
                         <Link
                           className={cn(
-                            isBalancesActive ? activeSubNavLinkClasses : subNavLinkClasses,
+                            isBalancesActive
+                              ? activeSubNavLinkClasses
+                              : subNavLinkClasses,
                           )}
                           href="/wallets/balances"
                           title="Balances"
@@ -206,7 +206,9 @@ export function AppSidebar({
                       <NavTreeItem last>
                         <Link
                           className={cn(
-                            isTransactionsActive ? activeSubNavLinkClasses : subNavLinkClasses,
+                            isTransactionsActive
+                              ? activeSubNavLinkClasses
+                              : subNavLinkClasses,
                           )}
                           href="/wallets/transactions"
                           title="Transactions"
@@ -230,40 +232,57 @@ export function AppSidebar({
                   type="button"
                 >
                   <ArrowLeftRight className="size-4" />
-                  <span className={cn(collapsed && "lg:hidden")}>Transfers</span>
+                  <span className={cn(collapsed && "lg:hidden")}>
+                    Transfers
+                  </span>
                 </button>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>Management</p>
+              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>
+                Management
+              </p>
               <div className="space-y-0">
                 <div
                   aria-disabled="true"
-                  className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
+                  className={cn(
+                    disabledNavClasses,
+                    collapsed && "justify-center px-0",
+                  )}
                   title="Settlements is coming soon"
                 >
                   <Landmark className="size-4" />
-                  <span className={cn(collapsed && "lg:hidden")}>Settlements</span>
-                  <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="secondary">
+                  <span className={cn(collapsed && "lg:hidden")}>
+                    Settlements
+                  </span>
+                  <Badge
+                    className={cn("ml-auto", collapsed && "lg:hidden")}
+                    variant="secondary"
+                  >
                     Soon
                   </Badge>
                 </div>
                 <div
                   aria-disabled="true"
-                  className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
+                  className={cn(
+                    disabledNavClasses,
+                    collapsed && "justify-center px-0",
+                  )}
                   title="Team is coming soon"
                 >
                   <Users className="size-4" />
                   <span className={cn(collapsed && "lg:hidden")}>Team</span>
-                  <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="secondary">
+                  <Badge
+                    className={cn("ml-auto", collapsed && "lg:hidden")}
+                    variant="secondary"
+                  >
                     Soon
                   </Badge>
                 </div>
               </div>
             </div>
           </div>
-
         </div>
       </div>
     </aside>

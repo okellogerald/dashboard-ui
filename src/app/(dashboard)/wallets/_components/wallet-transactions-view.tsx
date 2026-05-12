@@ -111,7 +111,9 @@ export function WalletTransactionsView() {
 
   return (
     <>
-      <Card className="flex min-h-0 flex-1 flex-col">
+      <Card className="flex min-h-0 flex-1 flex-col border border-border" style={{
+        boxShadow: "shadow-[0_0_24px_rgba(0,0,0,0.5)]"
+      }}>
         <WalletInfoSection
           defaultWalletId={defaultWalletId}
           onChangeWallet={() => {

@@ -95,7 +95,7 @@
   --chart-4: #a3a3a3;
   --chart-5: #d4d4d4;
   --radius: 0.625rem;
-  --sidebar: #ffffff;
+  --sidebar: var(--color-surface);
   --sidebar-foreground: var(--on-surface);
   --sidebar-primary: var(--on-surface-container);
   --sidebar-primary-foreground: #FFFFFF;

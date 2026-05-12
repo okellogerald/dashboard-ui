@@ -57,7 +57,7 @@ export function AppTopbar({
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-border bg-white/95 backdrop-blur supports-backdrop-filter:backdrop-blur">
       <div className="flex h-14 items-center gap-4 px-4 sm:px-6">
         <Button
           aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}

@@ -20,13 +20,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }, [isSidebarCollapsed]);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-white shadow-lg">
       <div
         className={cn(
           "mx-auto flex min-h-screen max-w-[1680px] flex-col lg:grid",
           isSidebarCollapsed
             ? "lg:grid-cols-[5.5rem_minmax(0,1fr)]"
-            : "lg:grid-cols-[17rem_minmax(0,1fr)]",
+            : "lg:grid-cols-[15.5rem_minmax(0,1fr)]",
         )}
       >
         <AppSidebar collapsed={isSidebarCollapsed} />

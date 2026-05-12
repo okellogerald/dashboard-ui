@@ -14,7 +14,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
@@ -82,97 +81,90 @@ export function SignInForm() {
   }
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center">
-      <section className="max-w-lg space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-card ring-1 ring-border">
-            <Image
-              alt="TemboPlus"
-              className="size-8 dark:brightness-0 dark:invert"
-              height={32}
-              priority
-              src="/tembo-logo.svg"
-              width={32}
-            />
-          </div>
-          <span className="text-base font-semibold text-foreground">TemboPlus</span>
-        </div>
-        <div className="space-y-3">
-          <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">
-            Partner Dashboard
-          </h1>
-          <p className="max-w-md text-sm leading-7 text-muted-foreground sm:text-base">
-            Sign in to manage wallets, monitor transactions, and download
-            reports — all in one place.
-          </p>
+    <div className="flex w-full flex-col items-center justify-center gap-y-12">
+      <section className="w-full max-w-2xl space-y-4">
+        <div className="flex direction-reverse items-center justify-center gap-3">
+          <Image
+            alt="TemboPlus"
+            className="dark:brightness-0 dark:invert"
+            height={40}
+            priority
+            src="/logo-horiz.png"
+            width={200}
+          />
         </div>
       </section>
 
-      <Card className="border border-border bg-card shadow-sm">
-        <CardHeader className="space-y-1 border-b border-border">
-          <CardTitle>Sign in</CardTitle>
-          <CardDescription>
-            Use your TemboPlus credentials to continue.
-          </CardDescription>
-        </CardHeader>
+      <Card className="w-full max-w-2xl gap-0 border border-border bg-card py-0 shadow-sm">
+        <div className="grid md:grid-cols-[minmax(0,7fr)_minmax(16rem,3fr)]">
+          <div className="py-8 px-8">
+            <CardContent className="pt-5">
+              <form className="space-y-5" onSubmit={handleSubmit}>
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    aria-invalid={Boolean(errors.email)}
+                    autoComplete="email"
+                    id="email"
+                    size="sm"
+                    inputMode="email"
+                    onChange={(event) =>
+                      updateValue("email", event.target.value)
+                    }
+                   // placeholder="you@company.com"
+                    type="email"
+                    value={values.email}
+                  />
+                  {errors.email ? (
+                    <p className="text-sm text-destructive">{errors.email}</p>
+                  ) : null}
+                </div>
 
-        <CardContent>
-          <form className="space-y-5" onSubmit={handleSubmit}>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                aria-invalid={Boolean(errors.email)}
-                autoComplete="email"
-                id="email"
-                inputMode="email"
-                onChange={(event) => updateValue("email", event.target.value)}
-                placeholder="you@company.com"
-                type="email"
-                value={values.email}
-              />
-              {errors.email ? (
-                <p className="text-sm text-destructive">{errors.email}</p>
-              ) : null}
-            </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password">Password</Label>
+                  <Input
+                    aria-invalid={Boolean(errors.password)}
+                    autoComplete="current-password"
+                    id="password"
+                     size="sm"
+                    onChange={(event) =>
+                      updateValue("password", event.target.value)
+                    }
+                    // placeholder="Enter your password"
+                    type="password"
+                    value={values.password}
+                  />
+                  {errors.password ? (
+                    <p className="text-sm text-destructive">
+                      {errors.password}
+                    </p>
+                  ) : null}
+                </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                aria-invalid={Boolean(errors.password)}
-                autoComplete="current-password"
-                id="password"
-                onChange={(event) => updateValue("password", event.target.value)}
-                placeholder="Enter your password"
-                type="password"
-                value={values.password}
-              />
-              {errors.password ? (
-                <p className="text-sm text-destructive">{errors.password}</p>
-              ) : null}
-            </div>
+                <Button
+                  className="w-full justify-center"
+                  disabled={loginAction.isPending}
+                  size="lg"
+                  type="submit"
+                >
+                  {loginAction.isPending ? (
+                    <LoaderCircle className="size-4 animate-spin" />
+                  ) : (
+                    <LogIn className="size-4" />
+                  )}
+                  Sign in
+                </Button>
+              </form>
+            </CardContent>
+          </div>
 
-            <Button
-              className="w-full justify-center"
-              disabled={loginAction.isPending}
-              size="lg"
-              type="submit"
-            >
-              {loginAction.isPending ? (
-                <LoaderCircle className="size-4 animate-spin" />
-              ) : (
-                <LogIn className="size-4" />
-              )}
-              Sign in
-            </Button>
-          </form>
-        </CardContent>
-
-        <CardFooter className="items-start border-t border-border bg-muted/35">
-          <p className="text-sm leading-6 text-muted-foreground">
-            Access is restricted to approved partner accounts. Contact TemboPlus
-            support if you need help with your credentials.
-          </p>
-        </CardFooter>
+          <aside className="flex items-center border-t border-border bg-muted/35 p-4 md:border-l md:border-t-0">
+            <p className="text-sm leading-6 text-muted-foreground">
+              Access is restricted to approved partner accounts. Contact
+              TemboPlus support if you need help with your credentials.
+            </p>
+          </aside>
+        </div>
       </Card>
     </div>
   );

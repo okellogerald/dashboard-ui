@@ -150,7 +150,7 @@ export function WalletBalancesView() {
                     <span className="shrink-0 font-medium">{wallet.currency}</span>
                     <span className="size-1 rounded-full bg-border" />
                     <span className="truncate" title={vm.country}>
-                      {vm.flag} {vm.country}
+                      {vm.country}
                     </span>
                   </div>
                 </CardHeader>

@@ -118,7 +118,7 @@ export default function DownloadDisbursementHistoryFlow({
             </div>
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground">
-                serviceCode
+                Channel
               </p>
               <div className="text-sm text-foreground">
                 {filters.channel ?? "Any Service"}
@@ -126,7 +126,7 @@ export default function DownloadDisbursementHistoryFlow({
             </div>
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground">
-                statusCodeText
+                Status
               </p>
               <div className="text-sm text-foreground">
                 {filters.status ?? "Any Status"}
@@ -143,7 +143,7 @@ export default function DownloadDisbursementHistoryFlow({
             {filters.msisdn.trim() ? (
               <div className="space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">
-                  msisdn
+                  Account Number
                 </p>
                 <div className="text-sm text-foreground">
                   {filters.msisdn.trim()}
@@ -166,7 +166,7 @@ export default function DownloadDisbursementHistoryFlow({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <p className="text-xs font-medium text-muted-foreground">
-                startDate
+                Start Date
               </p>
               <Input
                 className="h-10 bg-background"
@@ -182,7 +182,7 @@ export default function DownloadDisbursementHistoryFlow({
             </div>
             <div className="space-y-2">
               <p className="text-xs font-medium text-muted-foreground">
-                endDate
+                End Date
               </p>
               <Input
                 className="h-10 bg-background"

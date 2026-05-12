@@ -118,7 +118,7 @@ export default function DownloadCollectionHistoryFlow({
             </div>
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground">
-                channel
+                Channel
               </p>
               <div className="text-sm text-foreground">
                 {filters.channel ?? "Any Channel"}
@@ -126,7 +126,7 @@ export default function DownloadCollectionHistoryFlow({
             </div>
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground">
-                status
+                Status
               </p>
               <div className="text-sm text-foreground">
                 {filters.status ?? "Any Status"}
@@ -143,7 +143,7 @@ export default function DownloadCollectionHistoryFlow({
             {filters.msisdn.trim() ? (
               <div className="space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">
-                  msisdn
+                  Account Number
                 </p>
                 <div className="text-sm text-foreground">
                   {filters.msisdn.trim()}
@@ -153,7 +153,7 @@ export default function DownloadCollectionHistoryFlow({
             {filters.reference.trim() ? (
               <div className="space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">
-                  reference
+                  Partner Reference
                 </p>
                 <div className="text-sm text-foreground">
                   {filters.reference.trim()}
@@ -163,7 +163,7 @@ export default function DownloadCollectionHistoryFlow({
             {filters.partnerReference.trim() ? (
               <div className="space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">
-                  partnerReference
+                  Channel Reference
                 </p>
                 <div className="text-sm text-foreground">
                   {filters.partnerReference.trim()}
@@ -178,7 +178,7 @@ export default function DownloadCollectionHistoryFlow({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <p className="text-xs font-medium text-muted-foreground">
-                startDate
+                Start Date
               </p>
               <Input
                 className="h-10 bg-background"
@@ -194,7 +194,7 @@ export default function DownloadCollectionHistoryFlow({
             </div>
             <div className="space-y-2">
               <p className="text-xs font-medium text-muted-foreground">
-                endDate
+                End Date
               </p>
               <Input
                 className="h-10 bg-background"

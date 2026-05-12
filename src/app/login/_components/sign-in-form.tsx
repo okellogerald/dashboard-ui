@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { LoaderCircle } from "lucide-react";
+import { Check, Copy, LoaderCircle } from "lucide-react";
 import Image from "next/image";
 import { startTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -16,6 +16,8 @@ import { Label } from "@/shared/components/ui/label";
 
 type FieldErrors = Partial<Record<keyof LoginCredentials, string>>;
 
+const SUPPORT_EMAIL = "support@temboplus.com";
+
 export function SignInForm() {
   const router = useRouter();
   const loginAction = AuthQueries.useLogin();
@@ -25,6 +27,21 @@ export function SignInForm() {
     password: "",
   });
   const [errors, setErrors] = React.useState<FieldErrors>({});
+  const [supportEmailCopied, setSupportEmailCopied] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!supportEmailCopied) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      setSupportEmailCopied(false);
+    }, 1500);
+
+    return () => {
+      window.clearTimeout(timeout);
+    };
+  }, [supportEmailCopied]);
 
   function updateValue(field: keyof LoginCredentials, value: string) {
     setValues((current) => ({
@@ -72,6 +89,15 @@ export function SignInForm() {
         });
       },
     });
+  }
+
+  async function handleCopySupportEmail() {
+    try {
+      await navigator.clipboard.writeText(SUPPORT_EMAIL);
+      setSupportEmailCopied(true);
+    } catch {
+      setSupportEmailCopied(false);
+    }
   }
 
   return (
@@ -151,17 +177,36 @@ export function SignInForm() {
           </div>
 
           <aside className="flex flex-col justify-start items-start bg-surface p-4 gap-10 pt-10">
-            <div>
-              <strong>Partners Dashboard</strong>
+            <div className="flex flex-col gap-1">
+              <h1 className="text-lg font-bold">Partners Dashboard</h1>
               <p className="text-sm leading-6 text-muted-foreground">
                 Contact us if you need help with your credentials.
               </p>
             </div>
-            <div>
-              <h3>Support Email</h3>
-              <p className="text-sm leading-6 text-muted-foreground">
-                support@temboplus.com
-              </p>
+            <div className="w-full space-y-2">
+              <h3 className="text-sm font-medium text-on-surface-container">
+                Support Email
+              </h3>
+              <div className="flex w-full items-center gap-2">
+                <div className="min-w-0 flex-1 rounded-lg bg-white px-3 py-2 text-sm text-on-surface">
+                  <span className="block truncate">{SUPPORT_EMAIL}</span>
+                </div>
+                <Button
+                  aria-label="Copy support email"
+                  className="bg-background text-muted-foreground hover:bg-background/80 hover:text-foreground"
+                  onClick={handleCopySupportEmail}
+                  size="icon-sm"
+                  title="Copy support email"
+                  type="button"
+                  variant="ghost"
+                >
+                  {supportEmailCopied ? (
+                    <Check className="size-4 text-emerald-600" />
+                  ) : (
+                    <Copy className="size-4" />
+                  )}
+                </Button>
+              </div>
             </div>
           </aside>
         </div>

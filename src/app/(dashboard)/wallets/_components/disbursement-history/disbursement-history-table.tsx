@@ -5,12 +5,16 @@ import {
   Download,
   Filter,
   Loader2,
-  RefreshCw,
+  RotateCw,
 } from "lucide-react";
 
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import {
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import {
   Table,
@@ -124,7 +128,9 @@ function StatusBadge({
   value: string;
 }) {
   if (category === "success") {
-    return <Badge className="bg-emerald-500/15 text-emerald-700">{value}</Badge>;
+    return (
+      <Badge className="bg-emerald-500/15 text-emerald-700">{value}</Badge>
+    );
   }
 
   if (category === "pending") {
@@ -142,7 +148,7 @@ const disbursementHistoryColumns: DisbursementHistoryColumn[] = [
     render: (_row, { index, limit, page }) => (page - 1) * limit + index + 1,
   },
   {
-    className: "text-sm",
+    className: "text-[#6D759D]!",
     headerClassName: "min-w-44",
     key: "createdAt",
     label: "System Date".toUpperCase(),
@@ -159,10 +165,7 @@ const disbursementHistoryColumns: DisbursementHistoryColumn[] = [
     key: "statusCodeText",
     label: "Status".toUpperCase(),
     render: (row) => (
-      <StatusBadge
-        category={row.statusCategory}
-        value={row.statusCodeText}
-      />
+      <StatusBadge category={row.statusCategory} value={row.statusCodeText} />
     ),
   },
   {
@@ -195,12 +198,10 @@ const disbursementHistoryColumns: DisbursementHistoryColumn[] = [
     headerClassName: "w-44",
     key: "beepTransactionId",
     label: "Channel Reference".toUpperCase(),
-    render: (row) => (
-      <CopyableOptionalValue value={row.beepTransactionId} />
-    ),
+    render: (row) => <CopyableOptionalValue value={row.beepTransactionId} />,
   },
   {
-    className: "text-right",
+    className: "text-right font-bold",
     headerClassName: "min-w-32 text-right",
     key: "amount",
     label: "Amount".toUpperCase(),
@@ -208,7 +209,7 @@ const disbursementHistoryColumns: DisbursementHistoryColumn[] = [
       formatCurrencyWithCode(row.amount, walletCurrency ?? row.currencyCode),
   },
   {
-    headerClassName: "min-w-56 max-w-72",
+    headerClassName: "min-w-56 max-w-72 mx-4",
     key: "narration",
     label: "Narration".toUpperCase(),
     render: (row) => (
@@ -258,23 +259,6 @@ export function DisbursementHistoryTable({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            disabled={isFetchingHistory}
-            onClick={onRefresh}
-            size="sm"
-            variant="outline"
-          >
-            <RefreshCw
-              className={isFetchingHistory ? "size-4 animate-spin" : "size-4"}
-            />
-            Refresh
-          </Button>
-
-          <Button onClick={onDownloadHistory} size="sm" variant="outline">
-            <Download className="size-4" />
-            Download
-          </Button>
-
           <Button onClick={onOpenFilters} size="sm" variant="outline">
             <Filter className="size-4" />
             Filters
@@ -286,6 +270,20 @@ export function DisbursementHistoryTable({
                 {activeFilterCount}
               </Badge>
             ) : null}
+          </Button>
+          <Button onClick={onDownloadHistory} size="sm" variant="default">
+            <Download className="size-4" />
+            Download
+          </Button>
+          <Button
+            disabled={isFetchingHistory}
+            onClick={onRefresh}
+            size="sm"
+            variant="outline"
+          >
+            <RotateCw
+              className={isFetchingHistory ? "size-4 animate-spin" : "size-4"}
+            />
           </Button>
         </div>
       </CardHeader>
@@ -330,7 +328,11 @@ export function DisbursementHistoryTable({
                   </div>
 
                   {activeFilterCount > 0 ? (
-                    <Button onClick={onClearFilters} size="sm" variant="outline">
+                    <Button
+                      onClick={onClearFilters}
+                      size="sm"
+                      variant="outline"
+                    >
                       Clear filters
                     </Button>
                   ) : null}
@@ -340,7 +342,7 @@ export function DisbursementHistoryTable({
           ) : (
             <div className="h-full overflow-auto">
               <Table className="min-w-[1760px] table-auto">
-                <TableHeader className="sticky top-0 z-10 bg-muted/50 shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+                <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)]">
                   <TableRow className="hover:bg-transparent">
                     {disbursementHistoryColumns.map((column) => (
                       <TableHead

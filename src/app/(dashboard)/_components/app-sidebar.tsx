@@ -78,21 +78,17 @@ export function AppSidebar({
     <aside
       className={cn(
         "border-b border-sidebar-border bg-sidebar transition-[width] lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r",
-        collapsed ? "lg:w-[5.5rem]" : "lg:w-[15.5rem]",
+        collapsed ? "lg:w-[5.5rem]" : "lg:w-[14.5rem]",
       )}
     >
       <div className="flex h-full flex-col">
         <div
           className={cn(
-            "flex h-14 items-center justify-center",
+            "flex h-20 items-center justify-start",
             collapsed ? "px-4 justify-center" : "px-4 sm:px-6",
           )}
         >
           <Link
-            className={cn(
-              "flex items-center gap-3",
-              collapsed && "lg:justify-center",
-            )}
             href="/wallets"
             title="TemboPlus"
           >
@@ -102,7 +98,7 @@ export function AppSidebar({
               height={10}
               priority
               src="/logo-horiz.png"
-              width={100}
+              width={130}
               style={{ filter: "brightness(0)" }}
             />
           </Link>
@@ -144,7 +140,7 @@ export function AppSidebar({
                 <button
                   className={cn(
                     buttonVariants({ size: "lg", variant: "ghost" }),
-                    "w-full justify-start gap-2.5 rounded-[var(--radius)] shadow-none text-muted-foreground",
+                    "w-full justify-start gap-2.5 rounded-lg shadow-none text-muted-foreground",
                     collapsed && "justify-center px-0",
                   )}
                   onClick={() => {

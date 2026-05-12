@@ -29,7 +29,7 @@ export function AppTopbar() {
   }
 
   return (
-    <header className="sticky pt-7 top-0 z-30  bg-white/95 backdrop-blur supports-backdrop-filter:backdrop-blur">
+    <header className="sticky pt-5 top-0 z-30  bg-white/95 backdrop-blur supports-backdrop-filter:backdrop-blur">
       <div className="flex h-14 items-center gap-4 px-4 sm:px-6">
         <div className="flex flex-col gap-1.5">
           <div className="flex min-w-0 items-center gap-2">
@@ -42,7 +42,7 @@ export function AppTopbar() {
             ) : null}
           </div>
           <div className="flex gap-1.5">
-            <p className="text-xs text-muted-foreground">Available Balance:</p>
+            <p className="text-xs text-muted-foreground">Balance:</p>
             <p className="text-xs font-medium text-foreground">
               {selectedWallet ? selectedWallet.balance.label : "—"}
             </p>

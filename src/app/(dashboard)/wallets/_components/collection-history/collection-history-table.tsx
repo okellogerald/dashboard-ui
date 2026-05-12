@@ -5,12 +5,16 @@ import {
   Download,
   Filter,
   Loader2,
-  RefreshCw,
+  RotateCw,
 } from "lucide-react";
 
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import {
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import {
   Table,
@@ -97,7 +101,7 @@ function CopyableOptionalValue({
     return <span>{resolved}</span>;
   }
 
-  return <CopyableValue compact value={resolved} />;
+  return <CopyableValue className="" compact value={resolved} />;
 }
 
 function TruncatedValue({
@@ -124,7 +128,9 @@ function StatusBadge({
   value: string;
 }) {
   if (category === "success") {
-    return <Badge className="bg-emerald-500/15 text-emerald-700">{value}</Badge>;
+    return (
+      <Badge className="bg-emerald-500/15 text-emerald-700">{value}</Badge>
+    );
   }
 
   if (category === "pending") {
@@ -142,8 +148,8 @@ const collectionHistoryColumns: CollectionHistoryColumn[] = [
     render: (_row, { index, limit, page }) => (page - 1) * limit + index + 1,
   },
   {
-    className: "text-sm",
     headerClassName: "min-w-44",
+    className: "text-[#6D759D]!",
     key: "createdAt",
     label: "System Date".toUpperCase(),
     render: (row) => formatTransactionTimestamp(row.createdAt),
@@ -184,12 +190,10 @@ const collectionHistoryColumns: CollectionHistoryColumn[] = [
     headerClassName: "w-44",
     key: "partnerReference",
     label: "Channel Reference".toUpperCase(),
-    render: (row) => (
-      <CopyableOptionalValue value={row.partnerReference} />
-    ),
+    render: (row) => <CopyableOptionalValue value={row.partnerReference} />,
   },
   {
-    className: "text-right",
+    className: "text-right font-bold",
     headerClassName: "min-w-32 text-right",
     key: "amount",
     label: "Amount".toUpperCase(),
@@ -197,7 +201,7 @@ const collectionHistoryColumns: CollectionHistoryColumn[] = [
       formatCurrencyWithCode(row.amount, walletCurrency ?? row.currencyCode),
   },
   {
-    headerClassName: "min-w-56 max-w-72",
+    headerClassName: "min-w-56 max-w-72 mx-4",
     key: "narration",
     label: "Narration".toUpperCase(),
     render: (row) => (
@@ -247,23 +251,6 @@ export function CollectionHistoryTable({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            disabled={isFetchingHistory}
-            onClick={onRefresh}
-            size="sm"
-            variant="outline"
-          >
-            <RefreshCw
-              className={isFetchingHistory ? "size-4 animate-spin" : "size-4"}
-            />
-            Refresh
-          </Button>
-
-          <Button onClick={onDownloadHistory} size="sm" variant="outline">
-            <Download className="size-4" />
-            Download
-          </Button>
-
           <Button onClick={onOpenFilters} size="sm" variant="outline">
             <Filter className="size-4" />
             Filters
@@ -275,6 +262,20 @@ export function CollectionHistoryTable({
                 {activeFilterCount}
               </Badge>
             ) : null}
+          </Button>
+          <Button onClick={onDownloadHistory} size="sm" variant="default">
+            <Download className="size-4" />
+            Download
+          </Button>
+          <Button
+            disabled={isFetchingHistory}
+            onClick={onRefresh}
+            size="sm"
+            variant="outline"
+          >
+            <RotateCw
+              className={isFetchingHistory ? "size-4 animate-spin" : "size-4"}
+            />
           </Button>
         </div>
       </CardHeader>
@@ -319,7 +320,11 @@ export function CollectionHistoryTable({
                   </div>
 
                   {activeFilterCount > 0 ? (
-                    <Button onClick={onClearFilters} size="sm" variant="outline">
+                    <Button
+                      onClick={onClearFilters}
+                      size="sm"
+                      variant="outline"
+                    >
                       Clear filters
                     </Button>
                   ) : null}
@@ -329,7 +334,7 @@ export function CollectionHistoryTable({
           ) : (
             <div className="h-full overflow-auto">
               <Table className="min-w-[1660px] table-auto">
-                <TableHeader className="sticky top-0 z-10 bg-muted/50 shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+                <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)]">
                   <TableRow className="hover:bg-transparent">
                     {collectionHistoryColumns.map((column) => (
                       <TableHead

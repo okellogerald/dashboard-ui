@@ -125,7 +125,7 @@ export function WalletBalancesView() {
             return (
               <Card
                 aria-label={`Open transactions for ${wallet.accountName}`}
-                className="min-h-[12.5rem] cursor-pointer gap-1 border border-border/70 bg-surface py-4 shadow-none transition-[border-color,box-shadow] hover:border-border hover:shadow-[var(--surface-shadow)]"
+                className="min-h-50 cursor-pointer gap-1 border border-border/70 bg-surface py-4 shadow-none transition-[border-color,box-shadow] hover:border-border hover:shadow-[var(--surface-shadow)]"
                 key={wallet.id}
                 onClick={() => {
                   openWalletTransactions(wallet);

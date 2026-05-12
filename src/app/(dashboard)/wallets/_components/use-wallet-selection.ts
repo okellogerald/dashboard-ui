@@ -6,11 +6,23 @@ import { UserPreferences } from "@/shared/lib/user-preferences";
 
 const EMPTY_WALLETS: Wallet[] = [];
 
+type WalletSelectionContextValue = {
+  defaultWalletId: string | null;
+  selectWallet: (walletId: string) => void;
+  selectedWallet: Wallet | null;
+  setDefaultWallet: (walletId: string) => void;
+  wallets: Wallet[];
+  walletsQuery: ReturnType<typeof WalletQueries.useFetchAllWallets>;
+};
+
+const WalletSelectionContext =
+  React.createContext<WalletSelectionContextValue | null>(null);
+
 function hasWalletId(wallets: Wallet[], walletId: string | null) {
   return Boolean(walletId && wallets.some((wallet) => wallet.id === walletId));
 }
 
-export function useWalletSelection() {
+function useWalletSelectionState(): WalletSelectionContextValue {
   const walletsQuery = WalletQueries.useFetchAllWallets();
   const wallets = walletsQuery.data ?? EMPTY_WALLETS;
 
@@ -47,4 +59,26 @@ export function useWalletSelection() {
     wallets,
     walletsQuery,
   };
+}
+
+export function WalletSelectionProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const value = useWalletSelectionState();
+
+  return React.createElement(WalletSelectionContext.Provider, { value }, children);
+}
+
+export function useWalletSelection() {
+  const context = React.useContext(WalletSelectionContext);
+
+  if (!context) {
+    throw new Error(
+      "useWalletSelection must be used within WalletSelectionProvider.",
+    );
+  }
+
+  return context;
 }

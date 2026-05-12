@@ -1,14 +1,11 @@
-"use client";
+import type { Metadata } from "next";
 
-import { useRouter } from "next/navigation";
-import * as React from "react";
+import { WalletBalancesView } from "@/app/(dashboard)/wallets/_components/wallet-balances-view";
+
+export const metadata: Metadata = {
+  title: "Wallets",
+};
 
 export default function WalletsPage() {
-  const router = useRouter();
-
-  React.useEffect(() => {
-    router.replace("/wallets/transactions");
-  }, [router]);
-
-  return null;
+  return <WalletBalancesView />;
 }

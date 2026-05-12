@@ -1,8 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { LoaderCircle, LogIn } from "lucide-react";
-import Image from "next/image";
+import {
+  Check,
+  Copy,
+  EyeIcon,
+  EyeOff,
+  LoaderCircle,
+} from "lucide-react";
 import { startTransition } from "react";
 import { useRouter } from "next/navigation";
 
@@ -10,28 +15,49 @@ import { AuthQueries } from "@/domains/auth/queries";
 import { loginSchema } from "@/domains/auth/types";
 import type { LoginCredentials } from "@/domains/auth/types";
 import { Button } from "@/shared/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
+import { Card, CardContent } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/shared/components/ui/input-group";
 
 type FieldErrors = Partial<Record<keyof LoginCredentials, string>>;
+
+const SUPPORT_EMAIL = "support@temboplus.com";
 
 export function SignInForm() {
   const router = useRouter();
   const loginAction = AuthQueries.useLogin();
+
+  const [seePassword, setSeePassword] = React.useState(false);
+
+  const toggleSeePassword = () => {
+    setSeePassword((prev) => !prev);
+  };
 
   const [values, setValues] = React.useState<LoginCredentials>({
     email: "",
     password: "",
   });
   const [errors, setErrors] = React.useState<FieldErrors>({});
+  const [supportEmailCopied, setSupportEmailCopied] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!supportEmailCopied) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      setSupportEmailCopied(false);
+    }, 1500);
+
+    return () => {
+      window.clearTimeout(timeout);
+    };
+  }, [supportEmailCopied]);
 
   function updateValue(field: keyof LoginCredentials, value: string) {
     setValues((current) => ({
@@ -81,99 +107,126 @@ export function SignInForm() {
     });
   }
 
+  async function handleCopySupportEmail() {
+    try {
+      await navigator.clipboard.writeText(SUPPORT_EMAIL);
+      setSupportEmailCopied(true);
+    } catch {
+      setSupportEmailCopied(false);
+    }
+  }
+
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center">
-      <section className="max-w-lg space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-card ring-1 ring-border">
-            <Image
-              alt="TemboPlus"
-              className="size-8 dark:brightness-0 dark:invert"
-              height={32}
-              priority
-              src="/tembo-logo.svg"
-              width={32}
-            />
+    <Card className="w-full max-w-3xl gap-0 bg-card py-0 shadow-sm">
+      <div className="grid md:grid-cols-[minmax(0,6fr)_minmax(16rem,4fr)]">
+        <div className="py-8 px-8">
+          <CardContent className="pt-3">
+            <form className="space-y-5" onSubmit={handleSubmit}>
+              <h5 className="text-lg font-medium">Log In</h5>
+              <div className="space-y-2">
+                <Label htmlFor="email">
+                  <span className="text-destructive">*</span>
+                  Email
+                </Label>
+                <Input
+                  aria-invalid={Boolean(errors.email)}
+                  autoComplete="email"
+                  id="email"
+                  size="sm"
+                  inputMode="email"
+                  onChange={(event) => updateValue("email", event.target.value)}
+                  // placeholder="you@company.com"
+                  type="email"
+                  value={values.email}
+                />
+                {errors.email ? (
+                  <p className="text-sm text-destructive">{errors.email}</p>
+                ) : null}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="password">
+                  <span className="text-destructive">*</span>
+                  Password
+                </Label>
+                <InputGroup>
+                  <InputGroupInput
+                    aria-invalid={Boolean(errors.password)}
+                    autoComplete="current-password"
+                    id="password"
+                    onChange={(event) =>
+                      updateValue("password", event.target.value)
+                    }
+                    // placeholder="Enter your password"
+                    type={seePassword ? "text" : "password"}
+                    value={values.password}
+                  />
+                  <InputGroupAddon
+                    align={"inline-end"}
+                    onClick={toggleSeePassword}
+                    className="cursor-pointer"
+                  >
+                    {seePassword ? (
+                      <EyeIcon className="size-4" />
+                    ) : (
+                      <EyeOff className="size-4" />
+                    )}
+                  </InputGroupAddon>
+                </InputGroup>
+                {errors.password ? (
+                  <p className="text-sm text-destructive">{errors.password}</p>
+                ) : null}
+              </div>
+
+              <Button
+                className="w-full justify-center"
+                disabled={loginAction.isPending}
+                size="lg"
+                type="submit"
+              >
+                {loginAction.isPending ? (
+                  <LoaderCircle className="size-4 animate-spin" />
+                ) : null}
+                Sign in
+              </Button>
+            </form>
+          </CardContent>
+        </div>
+
+        <aside className="flex flex-col justify-start items-start bg-surface p-4 gap-10 pt-10">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-lg font-bold">Partners Dashboard</h1>
+            <p className="text-sm leading-6 text-muted-foreground">
+              Contact us for help with your credentials
+            </p>
           </div>
-          <span className="text-base font-semibold text-foreground">TemboPlus</span>
-        </div>
-        <div className="space-y-3">
-          <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">
-            Partner Dashboard
-          </h1>
-          <p className="max-w-md text-sm leading-7 text-muted-foreground sm:text-base">
-            Sign in to manage wallets, monitor transactions, and download
-            reports — all in one place.
-          </p>
-        </div>
-      </section>
-
-      <Card className="border border-border bg-card shadow-sm">
-        <CardHeader className="space-y-1 border-b border-border">
-          <CardTitle>Sign in</CardTitle>
-          <CardDescription>
-            Use your TemboPlus credentials to continue.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
-          <form className="space-y-5" onSubmit={handleSubmit}>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                aria-invalid={Boolean(errors.email)}
-                autoComplete="email"
-                id="email"
-                inputMode="email"
-                onChange={(event) => updateValue("email", event.target.value)}
-                placeholder="you@company.com"
-                type="email"
-                value={values.email}
-              />
-              {errors.email ? (
-                <p className="text-sm text-destructive">{errors.email}</p>
-              ) : null}
+          <div className="w-full space-y-2">
+            <h3 className="text-sm font-medium text-on-surface-container">
+              Support Email
+            </h3>
+            <div className="flex w-full items-center gap-2">
+              <div className="min-w-0 flex-1 rounded-lg bg-white px-3 py-2 text-sm text-on-surface">
+                <span className="block truncate">{SUPPORT_EMAIL}</span>
+              </div>
+              <Button
+                aria-label="Copy support email"
+                className="bg-background text-muted-foreground hover:bg-background/80 hover:text-foreground"
+                onClick={handleCopySupportEmail}
+                size="icon-sm"
+                title="Copy support email"
+                type="button"
+                variant="ghost"
+              >
+                {supportEmailCopied ? (
+                  <Check className="size-4 text-emerald-600" />
+                ) : (
+                  <Copy className="size-4" />
+                )}
+              </Button>
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                aria-invalid={Boolean(errors.password)}
-                autoComplete="current-password"
-                id="password"
-                onChange={(event) => updateValue("password", event.target.value)}
-                placeholder="Enter your password"
-                type="password"
-                value={values.password}
-              />
-              {errors.password ? (
-                <p className="text-sm text-destructive">{errors.password}</p>
-              ) : null}
-            </div>
-
-            <Button
-              className="w-full justify-center"
-              disabled={loginAction.isPending}
-              size="lg"
-              type="submit"
-            >
-              {loginAction.isPending ? (
-                <LoaderCircle className="size-4 animate-spin" />
-              ) : (
-                <LogIn className="size-4" />
-              )}
-              Sign in
-            </Button>
-          </form>
-        </CardContent>
-
-        <CardFooter className="items-start border-t border-border bg-muted/35">
-          <p className="text-sm leading-6 text-muted-foreground">
-            Access is restricted to approved partner accounts. Contact TemboPlus
-            support if you need help with your credentials.
-          </p>
-        </CardFooter>
-      </Card>
-    </div>
+          </div>
+        </aside>
+      </div>
+    </Card>
   );
 }

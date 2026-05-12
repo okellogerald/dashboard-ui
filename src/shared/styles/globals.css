@@ -1,3 +1,4 @@
+@import "../../../public/fonts/fonts.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -7,6 +8,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-container: var(--on-surface-container);
   --font-sans: var(--font-sans-stack);
   --font-mono: var(--font-mono-stack);
   --font-heading: var(--font-sans-stack);
@@ -60,40 +64,43 @@
 }
 
 :root {
-  --font-sans-stack: var(--font-geist-sans), ui-sans-serif,
+  --font-sans-stack: "Mark Pro", ui-sans-serif,
     system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono-stack: var(--font-geist-mono), ui-monospace, Menlo, Monaco,
-    Consolas, "Liberation Mono", monospace;
+  --font-mono-stack: ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
+  --surface: #FAF7FF;
+  --on-surface: #474747;
+  --on-surface-container: #333333;
   --background: #f5f5f5;
-  --foreground: #171717;
+  --foreground: var(--on-surface);
   --card: #ffffff;
-  --card-foreground: #171717;
+  --card-foreground: var(--on-surface-container);
   --popover: #ffffff;
-  --popover-foreground: #171717;
-  --primary: #28ABE3;
-  --primary-foreground: #ffffff;
+  --popover-foreground: var(--on-surface-container);
+  --primary: #6d48e5;
+  --primary-foreground: #FFFFFF;
   --secondary: #f0f0f0;
-  --secondary-foreground: #171717;
+  --secondary-foreground: var(--on-surface-container);
   --muted: #e8e8e8;
   --muted-foreground: #525252;
   --accent: #ebebeb;
-  --accent-foreground: #171717;
+  --accent-foreground: var(--on-surface-container);
   --destructive: #da5c62;
   --border: rgba(0, 0, 0, 0.10);
   --input: rgba(0, 0, 0, 0.12);
   --ring: rgba(0, 0, 0, 0.20);
-  --chart-1: #28ABE3;
+  --chart-1: #6d48e5;
   --chart-2: #525252;
   --chart-3: #737373;
   --chart-4: #a3a3a3;
   --chart-5: #d4d4d4;
   --radius: 0.625rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #171717;
-  --sidebar-primary: #171717;
-  --sidebar-primary-foreground: #fafafa;
-  --sidebar-accent: rgba(40, 171, 227, 0.13);
-  --sidebar-accent-foreground: #28ABE3;
+  --sidebar: var(--color-surface);
+  --sidebar-foreground: var(--on-surface);
+  --sidebar-primary: var(--on-surface-container);
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: rgba(109, 72, 229, 0.13);
+  --sidebar-accent-foreground: #6d48e5;
   --sidebar-border: rgba(0, 0, 0, 0.08);
   --sidebar-ring: rgba(0, 0, 0, 0.20);
   --collection-accent: #059669;
@@ -113,8 +120,8 @@
   --card-foreground: #e5e5e5;
   --popover: #141414;
   --popover-foreground: #e5e5e5;
-  --primary: #28ABE3;
-  --primary-foreground: #ffffff;
+  --primary: #6d48e5;
+  --primary-foreground: #FFFFFF;
   --secondary: #1c1c1c;
   --secondary-foreground: #e5e5e5;
   --muted: #1a1a1a;
@@ -125,7 +132,7 @@
   --border: rgba(255, 255, 255, 0.08);
   --input: rgba(255, 255, 255, 0.10);
   --ring: rgba(255, 255, 255, 0.20);
-  --chart-1: #28ABE3;
+  --chart-1: #6d48e5;
   --chart-2: #a3a3a3;
   --chart-3: #737373;
   --chart-4: #525252;
@@ -134,8 +141,8 @@
   --sidebar-foreground: #e5e5e5;
   --sidebar-primary: #e5e5e5;
   --sidebar-primary-foreground: #0a0a0a;
-  --sidebar-accent: rgba(40, 171, 227, 0.18);
-  --sidebar-accent-foreground: #5bc0eb;
+  --sidebar-accent: rgba(109, 72, 229, 0.22);
+  --sidebar-accent-foreground: #9d83f0;
   --sidebar-border: rgba(255, 255, 255, 0.07);
   --sidebar-ring: rgba(255, 255, 255, 0.20);
   --collection-accent: #34d399;

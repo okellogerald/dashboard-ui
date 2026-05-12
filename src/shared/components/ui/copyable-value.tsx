@@ -90,7 +90,7 @@ export function CopyableValue({
       type="button"
     >
       <span
-        className={cn("min-w-0 font-mono text-sm text-foreground", valueClassName)}
+        className={cn("min-w-0", valueClassName)}
         title={resolved}
       >
         {displayValue}

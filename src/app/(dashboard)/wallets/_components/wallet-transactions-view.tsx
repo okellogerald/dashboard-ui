@@ -5,6 +5,7 @@ import { Loader2, RefreshCw, WalletCards } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
+import { AppTopbar } from "@/app/(dashboard)/_components/app-topbar";
 import { authQueryKeys } from "@/domains/auth/queries";
 import { walletQueryKeys } from "@/domains/wallet/queries";
 import { getWalletKind } from "@/shared/lib/wallet-view/presenters";
@@ -82,32 +83,35 @@ export function WalletTransactionsView() {
   }
 
   return (
-    <div className="overflow-visible p-4 h-full">
-      <Card className="flex h-full min-h-0 flex-1 flex-col shadow-[0_0_40px_8px_rgba(15,23,42,0.07)]">
-        {selectedWallet ? (
-          getWalletKind(selectedWallet) === "collection" ? (
-            <CollectionTransactionHistory
-              key={selectedWallet.id}
-              wallet={selectedWallet}
-            />
+    <>
+      <AppTopbar />
+      <div className="overflow-visible p-4 h-full">
+        <Card className="flex h-full min-h-0 flex-1 flex-col shadow-[0_0_40px_8px_rgba(15,23,42,0.07)]">
+          {selectedWallet ? (
+            getWalletKind(selectedWallet) === "collection" ? (
+              <CollectionTransactionHistory
+                key={selectedWallet.id}
+                wallet={selectedWallet}
+              />
+            ) : (
+              <DisbursementTransactionHistory
+                key={selectedWallet.id}
+                wallet={selectedWallet}
+              />
+            )
           ) : (
-            <DisbursementTransactionHistory
-              key={selectedWallet.id}
-              wallet={selectedWallet}
-            />
-          )
-        ) : (
-          <CardContent className="flex min-h-48 flex-col items-center justify-center gap-4 text-center">
-            <WalletCards className="size-10 text-muted-foreground" />
-            <div className="space-y-1">
-              <p className="font-medium">Choose a wallet.</p>
-              <p className="text-sm text-muted-foreground">
-                Select a wallet to view its transaction history.
-              </p>
-            </div>
-          </CardContent>
-        )}
-      </Card>
-    </div>
+            <CardContent className="flex min-h-48 flex-col items-center justify-center gap-4 text-center">
+              <WalletCards className="size-10 text-muted-foreground" />
+              <div className="space-y-1">
+                <p className="font-medium">Choose a wallet.</p>
+                <p className="text-sm text-muted-foreground">
+                  Select a wallet to view its transaction history.
+                </p>
+              </div>
+            </CardContent>
+          )}
+        </Card>
+      </div>
+    </>
   );
 }

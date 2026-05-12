@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -47,67 +46,6 @@ const disabledNavClasses = cn(
   "cursor-not-allowed bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-muted-foreground",
 );
 
-const subNavLinkClasses = cn(
-  buttonVariants({ size: "sm", variant: "ghost" }),
-  "w-full justify-start gap-2.5 rounded-[calc(var(--radius)+0.1rem)] shadow-none text-muted-foreground",
-);
-const activeSubNavLinkClasses = cn(
-  subNavLinkClasses,
-  "bg-primary text-primary-foreground hover:bg-primary/95 hover:text-primary-foreground",
-);
-
-/**
- * Renders a single tree-branch connector: a vertical trunk on the left with
- * a smooth curve that flows into the child element. Uses an inline SVG so
- * the curve radius, stroke width and alignment are pixel-perfect.
- *
- *   │
- *   │          ← trunk (continues for non-last items)
- *   ╰───      ← curved branch
- *       Item
- */
-function NavTreeItem({
-  children,
-  last,
-}: {
-  children: React.ReactNode;
-  last: boolean;
-}) {
-  const strokeWidth = 1.5;
-  const curveRadius = 10;
-  const branchWidth = 20;
-  const halfRow = 16;
-
-  const svgHeight = halfRow * 2;
-
-  const trunkEnd = last ? halfRow : svgHeight;
-  const d = [
-    `M${strokeWidth / 2} 0 V${halfRow - curveRadius}`,
-    `Q${strokeWidth / 2} ${halfRow} ${strokeWidth / 2 + curveRadius} ${halfRow}`,
-    `H${branchWidth}`,
-    ...(last ? [] : [`M${strokeWidth / 2} ${halfRow} V${trunkEnd}`]),
-  ].join(" ");
-
-  return (
-    <div className="relative flex items-center">
-      <svg
-        aria-hidden
-        className="shrink-0 text-border"
-        fill="none"
-        height={svgHeight}
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={strokeWidth}
-        width={branchWidth}
-      >
-        <path d={d} />
-      </svg>
-      <div className="flex-1 min-w-0">{children}</div>
-    </div>
-  );
-}
-
 export function AppSidebar({
   collapsed,
   onToggleCollapsed,
@@ -127,19 +65,6 @@ export function AppSidebar({
   const initials = getInitials(displayName) || "U";
 
   const isWalletSection = pathname.startsWith("/wallets");
-  const isBalancesActive = pathname === "/wallets/balances";
-  const isTransactionsActive = pathname === "/wallets/transactions";
-
-  const [isWalletsExpanded, setIsWalletsExpanded] = React.useState(false);
-  const isWalletNavButtonActive =
-    isWalletSection && (collapsed || !isWalletsExpanded);
-
-  // Expand when navigating to a wallet sub-page
-  React.useEffect(() => {
-    if (isBalancesActive) {
-      setIsWalletsExpanded(true);
-    }
-  }, [isBalancesActive]);
 
   async function handleSignOut() {
     try {
@@ -195,71 +120,27 @@ export function AppSidebar({
                 Accounts
               </p>
               <div className="space-y-0">
-                <div>
-                  <button
+                <Link
+                  className={cn(
+                    navItemClasses,
+                    isWalletSection
+                      ? "bg-[#f4f1fe] text-primary font-bold hover:!bg-primary/95 hover:text-primary-foreground"
+                      : "!bg-transparent text-muted-foreground hover:bg-muted/60",
+                    collapsed && "justify-center px-0",
+                  )}
+                  href="/wallets"
+                  title="Wallets"
+                >
+                  <WalletCards className="size-4" />
+                  <span
                     className={cn(
-                      navItemClasses,
-                      isWalletSection
-                        ? isWalletNavButtonActive
-                          ? "!bg-primary text-primary-foreground hover:!bg-primary/95 hover:text-primary-foreground"
-                          : "!bg-transparent text-foreground hover:bg-muted/60"
-                        : "!bg-transparent text-muted-foreground hover:bg-muted/60",
-                      collapsed && "justify-center px-0",
+                      "flex-1 text-left",
+                      collapsed && "lg:hidden",
                     )}
-                    onClick={() => {
-                      setIsWalletsExpanded((current) => !current);
-                    }}
-                    type="button"
                   >
-                    <WalletCards className="size-4" />
-                    <span
-                      className={cn(
-                        "flex-1 text-left",
-                        collapsed && "lg:hidden",
-                      )}
-                    >
-                      Wallets
-                    </span>
-                    <ChevronDown
-                      className={cn(
-                        "size-3.5 transition-transform duration-200",
-                        isWalletsExpanded && "rotate-180",
-                        collapsed && "lg:hidden",
-                      )}
-                      strokeWidth={2.5}
-                    />
-                  </button>
-                  {!collapsed && isWalletsExpanded ? (
-                    <div className="relative ml-[1.35rem]">
-                      <NavTreeItem last={false}>
-                        <Link
-                          className={cn(
-                            isBalancesActive
-                              ? activeSubNavLinkClasses
-                              : subNavLinkClasses,
-                          )}
-                          href="/wallets/balances"
-                          title="Balances"
-                        >
-                          Balances
-                        </Link>
-                      </NavTreeItem>
-                      <NavTreeItem last>
-                        <Link
-                          className={cn(
-                            isTransactionsActive
-                              ? activeSubNavLinkClasses
-                              : subNavLinkClasses,
-                          )}
-                          href="/wallets/transactions"
-                          title="Transactions"
-                        >
-                          Transactions
-                        </Link>
-                      </NavTreeItem>
-                    </div>
-                  ) : null}
-                </div>
+                    Wallets
+                  </span>
+                </Link>
                 <button
                   className={cn(
                     buttonVariants({ size: "lg", variant: "ghost" }),

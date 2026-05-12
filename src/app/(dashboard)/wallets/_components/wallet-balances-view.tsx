@@ -1,9 +1,8 @@
 "use client";
 
-import * as React from "react";
-
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { Loader2, RefreshCw, WalletCards } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -14,17 +13,16 @@ import {
 } from "@/shared/components/ui/card";
 import { Separator } from "@/shared/components/ui/separator";
 import { authQueryKeys } from "@/domains/auth/queries";
-import { WalletQueries, walletQueryKeys } from "@/domains/wallet/queries";
+import { walletQueryKeys } from "@/domains/wallet/queries";
+import { useWalletSelection } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
-import { Flow, useFlow } from "@/flows";
 import type { Wallet } from "@temboplus/tembo-dashboard";
 
 export function WalletBalancesView() {
+  const router = useRouter();
   const queryClient = useQueryClient();
-  const { startFlow } = useFlow();
-  const walletsQuery = WalletQueries.useFetchAllWallets();
-  const wallets = walletsQuery.data ?? [];
+  const { selectWallet, wallets, walletsQuery } = useWalletSelection();
 
   const isRefreshing =
     useIsFetching({
@@ -33,8 +31,9 @@ export function WalletBalancesView() {
         query.queryKey[0] === walletQueryKeys.all[0],
     }) > 0;
 
-  function openWalletInfo(wallet: Wallet) {
-    startFlow(Flow.WalletInfo, { wallet });
+  function openWalletTransactions(wallet: Wallet) {
+    selectWallet(wallet.id);
+    router.push("/wallets/transactions");
   }
 
   async function refreshDashboard() {
@@ -125,16 +124,16 @@ export function WalletBalancesView() {
 
             return (
               <Card
-                aria-label={`Open details for ${wallet.accountName}`}
-                className="min-h-[12.5rem] cursor-pointer gap-1 border border-border/70 bg-background py-4 shadow-none transition-[border-color,box-shadow] hover:border-border hover:shadow-[var(--surface-shadow)]"
+                aria-label={`Open transactions for ${wallet.accountName}`}
+                className="min-h-[12.5rem] cursor-pointer gap-1 border border-border/70 bg-surface py-4 shadow-none transition-[border-color,box-shadow] hover:border-border hover:shadow-[var(--surface-shadow)]"
                 key={wallet.id}
                 onClick={() => {
-                  openWalletInfo(wallet);
+                  openWalletTransactions(wallet);
                 }}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
-                    openWalletInfo(wallet);
+                    openWalletTransactions(wallet);
                   }
                 }}
                 role="button"

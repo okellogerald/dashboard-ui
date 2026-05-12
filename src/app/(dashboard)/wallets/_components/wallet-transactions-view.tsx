@@ -1,37 +1,20 @@
 "use client";
 
-import * as React from "react";
-
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { Loader2, RefreshCw, WalletCards } from "lucide-react";
-import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
-import {
-  Card,
-  CardContent,
-} from "@/shared/components/ui/card";
-import { Separator } from "@/shared/components/ui/separator";
+import { Card, CardContent } from "@/shared/components/ui/card";
 import { authQueryKeys } from "@/domains/auth/queries";
 import { walletQueryKeys } from "@/domains/wallet/queries";
 import { getWalletKind } from "@/shared/lib/wallet-view/presenters";
 import { CollectionTransactionHistory } from "@/app/(dashboard)/wallets/_components/collection-history/collection-transaction-history";
 import { DisbursementTransactionHistory } from "@/app/(dashboard)/wallets/_components/disbursement-history/disbursement-transaction-history";
-import { WalletInfoSection } from "@/app/(dashboard)/wallets/_components/wallet-info-section";
 import { useWalletSelection } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
-import { Flow, useFlow } from "@/flows";
 
 export function WalletTransactionsView() {
   const queryClient = useQueryClient();
-  const { startFlow } = useFlow();
-  const {
-    defaultWalletId,
-    selectWallet,
-    selectedWallet,
-    setDefaultWallet,
-    wallets,
-    walletsQuery,
-  } = useWalletSelection();
+  const { selectedWallet, wallets, walletsQuery } = useWalletSelection();
 
   const isRefreshing =
     useIsFetching({
@@ -45,19 +28,6 @@ export function WalletTransactionsView() {
       queryClient.invalidateQueries({ queryKey: authQueryKeys.all }),
       queryClient.invalidateQueries({ queryKey: walletQueryKeys.all }),
     ]);
-  }
-
-  function handleSelectWallet(walletId: string) {
-    selectWallet(walletId);
-  }
-
-  function handleSetDefaultWallet() {
-    if (!selectedWallet) {
-      return;
-    }
-
-    setDefaultWallet(selectedWallet.id);
-    toast.success(`${selectedWallet.accountName} set as default wallet.`);
   }
 
   if (walletsQuery.isLoading) {
@@ -85,7 +55,9 @@ export function WalletTransactionsView() {
             }}
             variant="outline"
           >
-            <RefreshCw className={isRefreshing ? "size-4 animate-spin" : "size-4"} />
+            <RefreshCw
+              className={isRefreshing ? "size-4 animate-spin" : "size-4"}
+            />
             Retry
           </Button>
         </CardContent>
@@ -110,37 +82,8 @@ export function WalletTransactionsView() {
   }
 
   return (
-    <>
-      <Card className="flex min-h-0 flex-1 flex-col border border-border shadow-[0_0_32px_0_rgba(15,23,42,0.14)]">
-        <WalletInfoSection
-          defaultWalletId={defaultWalletId}
-          onChangeWallet={() => {
-            startFlow(Flow.ChangeWallet, {
-              defaultWalletId,
-              onSelectWallet: handleSelectWallet,
-              selectedWalletId: selectedWallet?.id ?? null,
-              wallets,
-            });
-          }}
-          onDownloadStatement={() => {
-            if (selectedWallet) {
-              startFlow(Flow.DownloadStatement, {
-                wallet: selectedWallet,
-              });
-            }
-          }}
-          onSetDefaultWallet={handleSetDefaultWallet}
-          onViewInfo={() => {
-            if (selectedWallet) {
-              startFlow(Flow.WalletInfo, {
-                wallet: selectedWallet,
-              });
-            }
-          }}
-          selectedWallet={selectedWallet}
-          walletsCount={wallets.length}
-        />
-        <Separator className="shrink-0" />
+    <div className="overflow-visible p-4 h-full">
+      <Card className="flex h-full min-h-0 flex-1 flex-col shadow-[0_0_40px_8px_rgba(15,23,42,0.07)]">
         {selectedWallet ? (
           getWalletKind(selectedWallet) === "collection" ? (
             <CollectionTransactionHistory
@@ -165,6 +108,6 @@ export function WalletTransactionsView() {
           </CardContent>
         )}
       </Card>
-    </>
+    </div>
   );
 }

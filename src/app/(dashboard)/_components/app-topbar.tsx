@@ -1,129 +1,61 @@
 "use client";
 
-import {
-  ChevronDown,
-  KeyRound,
-  LoaderCircle,
-  LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { ArrowLeftRight } from "lucide-react";
 
-import { AuthQueries } from "@/domains/auth/queries";
+import { useWalletSelection } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
 import { Button } from "@/shared/components/ui/button";
-import { buttonVariants } from "@/shared/components/ui/button-variants";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
-import { formatCompactName } from "@/shared/lib/formatters";
-import { cn } from "@/shared/lib/utils";
+import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
+import { Flow, useFlow } from "@/flows";
 
-const PAGE_TITLES: Record<string, string> = {
-  "/wallets": "Wallets",
-  "/wallets/balances": "Wallets",
-  "/wallets/transactions": "Wallets",
-};
+export function AppTopbar() {
+  const { startFlow } = useFlow();
+  const {
+    defaultWalletId,
+    selectWallet,
+    selectedWallet,
+    wallets,
+    walletsQuery,
+  } = useWalletSelection();
 
-export function AppTopbar({
-  isSidebarCollapsed,
-  onToggleSidebar,
-}: {
-  isSidebarCollapsed: boolean;
-  onToggleSidebar: () => void;
-}) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const sessionQuery = AuthQueries.useFetchSession();
-  const logoutAction = AuthQueries.useLogout();
+  const canChangeWallet = wallets.length > 1;
 
-  const user = sessionQuery.data;
-  const title = PAGE_TITLES[pathname] ?? "Dashboard";
-  const displayName = user?.getDisplayName() ?? "User";
-  const compactName = formatCompactName(displayName) || displayName;
-
-  async function handleSignOut() {
-    try {
-      await logoutAction.mutateAsync();
-      router.replace("/login");
-      router.refresh();
-    } catch {}
+  function handleChangeWallet() {
+    startFlow(Flow.ChangeWallet, {
+      defaultWalletId,
+      onSelectWallet: selectWallet,
+      selectedWalletId: selectedWallet?.id ?? null,
+      wallets,
+    });
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-white/95 backdrop-blur supports-backdrop-filter:backdrop-blur">
+    <header className="sticky pt-7 top-0 z-30  bg-white/95 backdrop-blur supports-backdrop-filter:backdrop-blur">
       <div className="flex h-14 items-center gap-4 px-4 sm:px-6">
-        <Button
-          aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="hidden lg:inline-flex"
-          onClick={onToggleSidebar}
-          size="icon-sm"
-          title={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          variant="outline"
-        >
-          {isSidebarCollapsed ? (
-            <PanelLeftOpen className="size-4" />
-          ) : (
-            <PanelLeftClose className="size-4" />
-          )}
-        </Button>
+        <div className="flex flex-col gap-1.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <h1 className="truncate text-sm font-semibold text-foreground">
+              {selectedWallet?.accountName ??
+                (walletsQuery.isLoading ? "Loading wallet" : "Wallet")}
+            </h1>
+            {selectedWallet ? (
+              <WalletTypeBadge wallet={selectedWallet} />
+            ) : null}
+          </div>
+          <div className="flex gap-1.5">
+            <p className="text-xs text-muted-foreground">Available Balance:</p>
+            <p className="text-xs font-medium text-foreground">
+              {selectedWallet ? selectedWallet.balance.label : "—"}
+            </p>
+          </div>
+        </div>
 
-        <h1 className="text-sm font-semibold text-foreground">{title}</h1>
-
-        <div className="ml-auto flex items-center gap-3">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label="Account menu"
-              className={cn(
-                buttonVariants({ variant: "ghost", size: "lg" }),
-                "max-w-48 gap-2 px-2",
-              )}
-              disabled={logoutAction.isPending}
-            >
-              <span className="hidden max-w-28 truncate sm:inline">
-                {compactName}
-              </span>
-              <ChevronDown className="size-3.5 text-muted-foreground" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel className="space-y-0.5 px-2 py-1.5">
-                  <p className="truncate text-sm font-medium text-foreground">
-                    {displayName}
-                  </p>
-                  {user?.email ? (
-                    <p className="truncate text-xs font-normal text-muted-foreground">
-                      {user.email}
-                    </p>
-                  ) : null}
-                </DropdownMenuLabel>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => router.push("/reset-password")}>
-                <KeyRound className="size-4" />
-                Change Password
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={logoutAction.isPending}
-                onClick={() => {
-                  void handleSignOut();
-                }}
-              >
-                {logoutAction.isPending ? (
-                  <LoaderCircle className="size-4 animate-spin" />
-                ) : (
-                  <LogOut className="size-4" />
-                )}
-                Sign Out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <div className="ml-auto flex items-center">
+          {canChangeWallet ? (
+            <Button onClick={handleChangeWallet} size="sm" variant="outline">
+              <ArrowLeftRight className="size-4" />
+              Change Wallet
+            </Button>
+          ) : null}
         </div>
       </div>
     </header>

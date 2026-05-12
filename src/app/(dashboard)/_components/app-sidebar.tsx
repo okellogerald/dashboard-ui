@@ -3,18 +3,37 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeftRight,
   ChevronDown,
+  KeyRound,
   Landmark,
+  LoaderCircle,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
   Users,
   WalletCards,
 } from "lucide-react";
 
+import { AuthQueries } from "@/domains/auth/queries";
+import { Avatar, AvatarFallback } from "@/shared/components/ui/avatar";
 import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
 import { buttonVariants } from "@/shared/components/ui/button-variants";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/shared/components/ui/dropdown-menu";
+import { Separator } from "@/shared/components/ui/separator";
 import { Flow, useFlow } from "@/flows";
+import { formatCompactName, getInitials } from "@/shared/lib/formatters";
 import { cn } from "@/shared/lib/utils";
 
 const sectionTitleClasses =
@@ -89,9 +108,23 @@ function NavTreeItem({
   );
 }
 
-export function AppSidebar({ collapsed }: { collapsed: boolean }) {
+export function AppSidebar({
+  collapsed,
+  onToggleCollapsed,
+}: {
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
+}) {
   const pathname = usePathname();
+  const router = useRouter();
   const { startFlow } = useFlow();
+  const sessionQuery = AuthQueries.useFetchSession();
+  const logoutAction = AuthQueries.useLogout();
+
+  const user = sessionQuery.data;
+  const displayName = user?.getDisplayName() ?? "User";
+  const compactName = formatCompactName(displayName) || displayName;
+  const initials = getInitials(displayName) || "U";
 
   const isWalletSection = pathname.startsWith("/wallets");
   const isBalancesActive = pathname === "/wallets/balances";
@@ -107,6 +140,14 @@ export function AppSidebar({ collapsed }: { collapsed: boolean }) {
       setIsWalletsExpanded(true);
     }
   }, [isBalancesActive]);
+
+  async function handleSignOut() {
+    try {
+      await logoutAction.mutateAsync();
+      router.replace("/login");
+      router.refresh();
+    } catch {}
+  }
 
   return (
     <aside
@@ -283,6 +324,103 @@ export function AppSidebar({ collapsed }: { collapsed: boolean }) {
               </div>
             </div>
           </div>
+        </div>
+
+        <div
+          className={cn(
+            "pb-4",
+            collapsed ? "px-3" : "px-4 sm:px-6",
+          )}
+        >
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label="Account menu"
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "lg" }),
+                "h-auto w-full justify-start gap-3 rounded-[var(--radius)] px-2 py-2 shadow-none",
+                collapsed && "justify-center px-0",
+              )}
+              disabled={logoutAction.isPending}
+            >
+              <Avatar size="sm">
+                <AvatarFallback>{initials}</AvatarFallback>
+              </Avatar>
+              <span
+                className={cn(
+                  "min-w-0 flex-1 truncate text-left",
+                  collapsed && "lg:hidden",
+                )}
+              >
+                {compactName}
+              </span>
+              <ChevronDown
+                className={cn(
+                  "size-3.5 text-muted-foreground",
+                  collapsed && "lg:hidden",
+                )}
+              />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="w-64"
+              side="right"
+              sideOffset={8}
+            >
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="space-y-0.5 px-2 py-1.5">
+                  <p className="truncate text-sm font-medium text-foreground">
+                    {displayName}
+                  </p>
+                  {user?.email ? (
+                    <p className="truncate text-xs font-normal text-muted-foreground">
+                      {user.email}
+                    </p>
+                  ) : null}
+                </DropdownMenuLabel>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => router.push("/reset-password")}>
+                <KeyRound className="size-4" />
+                Change Password
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={logoutAction.isPending}
+                onClick={() => {
+                  void handleSignOut();
+                }}
+              >
+                {logoutAction.isPending ? (
+                  <LoaderCircle className="size-4 animate-spin" />
+                ) : (
+                  <LogOut className="size-4" />
+                )}
+                Sign Out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <Separator className="my-3" />
+
+          <Button
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className={cn(
+              "hidden w-full justify-start gap-2.5 rounded-[var(--radius)] shadow-none lg:inline-flex",
+              collapsed && "justify-center px-0",
+            )}
+            onClick={onToggleCollapsed}
+            size="lg"
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            variant="ghost"
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="size-4" />
+            ) : (
+              <PanelLeftClose className="size-4" />
+            )}
+            <span className={cn(collapsed && "lg:hidden")}>
+              {collapsed ? "Expand" : "Collapse"}
+            </span>
+          </Button>
         </div>
       </div>
     </aside>

@@ -211,7 +211,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
               }}
               value={sourceAccountNo}
             >
-              <SelectTrigger className="h-10 w-full bg-background">
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="Select wallet" />
               </SelectTrigger>
               <SelectContent>
@@ -235,7 +235,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
               }}
               value={destinationAccountNo}
             >
-              <SelectTrigger className="h-10 w-full bg-background">
+              <SelectTrigger className="w-full">
                 <SelectValue
                   placeholder={
                     sourceAccountNo

@@ -8,7 +8,10 @@ export const GET = withAuth(async (session, request) => {
   try {
     const url = new URL(request.url);
     const query = CollectionQuery.fromSearchParams(url.searchParams);
-    const collections = await CollectionService.fetchCollections(session.token, query);
+    const collections = await CollectionService.fetchCollections(
+      session.token,
+      query,
+    );
 
     return NextResponse.json(collections);
   } catch (error) {

@@ -193,7 +193,7 @@ export function TextChipInput({
         placeholder={value.length === 0 ? placeholder : ""}
         aria-label={ariaLabel}
         disabled={disabled}
-        className="min-w-16 flex-1 bg-transparent text-sm font-normal text-on-surface outline-none placeholder:font-normal placeholder:text-muted-foreground"
+        className="min-w-16 flex-1 bg-transparent text-sm font-medium text-on-surface outline-none placeholder:font-normal placeholder:text-muted-foreground"
         data-slot="text-chip-input-field"
       />
       {value.length > 0 && (

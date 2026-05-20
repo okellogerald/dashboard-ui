@@ -132,11 +132,13 @@ export default function DownloadCollectionHistoryFlow({
                 {filters.status ?? "Any Status"}
               </div>
             </div>
-            {filters.id.trim() ? (
+            {filters.idIn.length || filters.id.trim() ? (
               <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">id</p>
+                <p className="text-xs font-medium text-muted-foreground">ID</p>
                 <div className="text-sm text-foreground">
-                  {filters.id.trim()}
+                  {filters.idIn.length
+                    ? `${filters.idIn.length} ID${filters.idIn.length === 1 ? "" : "s"}`
+                    : filters.id.trim()}
                 </div>
               </div>
             ) : null}
@@ -150,13 +152,15 @@ export default function DownloadCollectionHistoryFlow({
                 </div>
               </div>
             ) : null}
-            {filters.reference.trim() ? (
+            {filters.referenceIn.length || filters.reference.trim() ? (
               <div className="space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">
                   Partner Reference
                 </p>
                 <div className="text-sm text-foreground">
-                  {filters.reference.trim()}
+                  {filters.referenceIn.length
+                    ? `${filters.referenceIn.length} reference${filters.referenceIn.length === 1 ? "" : "s"}`
+                    : filters.reference.trim()}
                 </div>
               </div>
             ) : null}

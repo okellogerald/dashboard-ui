@@ -132,11 +132,13 @@ export default function DownloadDisbursementHistoryFlow({
                 {filters.status ?? "Any Status"}
               </div>
             </div>
-            {filters.id.trim() ? (
+            {filters.idIn.length || filters.id.trim() ? (
               <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">id</p>
+                <p className="text-xs font-medium text-muted-foreground">ID</p>
                 <div className="text-sm text-foreground">
-                  {filters.id.trim()}
+                  {filters.idIn.length
+                    ? `${filters.idIn.length} ID${filters.idIn.length === 1 ? "" : "s"}`
+                    : filters.id.trim()}
                 </div>
               </div>
             ) : null}
@@ -150,11 +152,15 @@ export default function DownloadDisbursementHistoryFlow({
                 </div>
               </div>
             ) : null}
-            {filters.ref.trim() ? (
+            {filters.refIn.length || filters.ref.trim() ? (
               <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">ref</p>
+                <p className="text-xs font-medium text-muted-foreground">
+                  Partner Reference
+                </p>
                 <div className="text-sm text-foreground">
-                  {filters.ref.trim()}
+                  {filters.refIn.length
+                    ? `${filters.refIn.length} reference${filters.refIn.length === 1 ? "" : "s"}`
+                    : filters.ref.trim()}
                 </div>
               </div>
             ) : null}

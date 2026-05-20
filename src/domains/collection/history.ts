@@ -23,6 +23,8 @@ export type CollectionHistoryFilters = {
   dateFilterMode: CollectionHistoryDateFilterMode;
   endDate: string | null;
   id: string;
+  /** Multi-value chip-style filter for the SDK's `id:in` filter. */
+  idIn: string[];
   limit: number;
   maxAmount: string;
   minAmount: string;
@@ -30,6 +32,8 @@ export type CollectionHistoryFilters = {
   page: number;
   partnerReference: string;
   reference: string;
+  /** Multi-value chip-style filter for the SDK's `reference:in` filter. */
+  referenceIn: string[];
   search: string;
   sortBy: string;
   sortOrder: "asc" | "desc";
@@ -83,6 +87,7 @@ export const INITIAL_COLLECTION_HISTORY_FILTERS: CollectionHistoryFilters = {
   dateFilterMode: "between",
   endDate: null,
   id: "",
+  idIn: [],
   limit: 15,
   maxAmount: "",
   minAmount: "",
@@ -90,6 +95,7 @@ export const INITIAL_COLLECTION_HISTORY_FILTERS: CollectionHistoryFilters = {
   page: 1,
   partnerReference: "",
   reference: "",
+  referenceIn: [],
   search: "",
   sortBy: "createdAt",
   sortOrder: "desc",
@@ -123,22 +129,34 @@ function toQueryEnd(value: string | null) {
   return parsed ? endOfDay(parsed).toISOString() : undefined;
 }
 
+function arrayToUndefined(values: string[] | undefined): string[] | undefined {
+  if (!values || values.length === 0) return undefined;
+  return values;
+}
+
 function toCollectionFilters(
   walletId: string,
   filters: CollectionHistoryFilters,
   dateRange: CollectionHistoryDateRange = filters,
 ): CollectionFilters {
+  const idIn = arrayToUndefined(filters.idIn);
+  const referenceIn = arrayToUndefined(filters.referenceIn);
+
   return {
     channel: filters.channel ?? undefined,
     endDate: toQueryEnd(dateRange.endDate),
-    id: trimToUndefined(filters.id),
+    // When chips are present, the SDK's `*In` form wins and the scalar is
+    // dropped to keep the wire query unambiguous.
+    id: idIn ? undefined : trimToUndefined(filters.id),
+    idIn,
     limit: filters.limit,
     maxAmount: parseAmountFilter(filters.maxAmount),
     minAmount: parseAmountFilter(filters.minAmount),
     msisdn: trimToUndefined(filters.msisdn),
     page: filters.page,
     partnerReference: trimToUndefined(filters.partnerReference),
-    reference: trimToUndefined(filters.reference),
+    reference: referenceIn ? undefined : trimToUndefined(filters.reference),
+    referenceIn,
     search: trimToUndefined(filters.search),
     sortBy: filters.sortBy,
     sortOrder: filters.sortOrder,
@@ -231,9 +249,9 @@ export function getCollectionHistoryActiveFilterCount(
 
   if (filters.channel) count += 1;
   if (filters.status) count += 1;
-  if (filters.id.trim()) count += 1;
+  if (filters.id.trim() || filters.idIn.length) count += 1;
   if (filters.msisdn.trim()) count += 1;
-  if (filters.reference.trim()) count += 1;
+  if (filters.reference.trim() || filters.referenceIn.length) count += 1;
   if (filters.partnerReference.trim()) count += 1;
   if (filters.search.trim()) count += 1;
   if (filters.minAmount.trim() || filters.maxAmount.trim()) count += 1;

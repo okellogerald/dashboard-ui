@@ -117,7 +117,7 @@ export function SignInForm() {
   }
 
   return (
-    <Card className="w-full max-w-3xl gap-0 bg-card py-0 shadow-sm">
+    <Card className="w-full max-w-3xl gap-0 overflow-hidden bg-card py-0 shadow-sm">
       <div className="grid md:grid-cols-[minmax(0,6fr)_minmax(16rem,4fr)]">
         <div className="py-8 px-8">
           <CardContent className="pt-3">

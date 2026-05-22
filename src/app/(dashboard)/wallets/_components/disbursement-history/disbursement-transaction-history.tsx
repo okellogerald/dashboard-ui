@@ -34,6 +34,7 @@ export function DisbursementTransactionHistory({
     refreshHistory,
     resetFilters,
     setDraftFilters,
+    setLimit,
     setPage,
   } = useDisbursementHistory(wallet);
 
@@ -52,6 +53,7 @@ export function DisbursementTransactionHistory({
           });
         }}
         onOpenFilters={openFiltersPanel}
+        onLimitChange={setLimit}
         onOpenTransaction={(transaction) => {
           startFlow(Flow.DisbursementTransactionDetails, {
             transaction,

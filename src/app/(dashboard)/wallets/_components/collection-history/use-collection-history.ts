@@ -75,6 +75,14 @@ export function useCollectionHistory(wallet: Wallet) {
     }));
   }
 
+  function setLimit(limit: number) {
+    setFilters((current) => ({
+      ...current,
+      limit,
+      page: 1,
+    }));
+  }
+
   async function refreshHistory() {
     await collectionsQuery.refetch();
   }
@@ -94,6 +102,7 @@ export function useCollectionHistory(wallet: Wallet) {
     refreshHistory,
     resetFilters,
     setDraftFilters,
+    setLimit,
     setPage,
   };
 }

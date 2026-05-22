@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { format } from "date-fns";
 import { Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
+import { DateRangePicker } from "@/shared/components/ui/date-picker";
 import {
   SheetBody,
   SheetDescription,
@@ -179,40 +180,28 @@ export default function DownloadCollectionHistoryFlow({
 
         <section className="space-y-3">
           <h3 className="text-sm font-semibold text-foreground">Export Range</h3>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">
-                Start Date
-              </p>
-              <Input
-                className="h-10 bg-background"
-                onChange={(event) => {
-                  setRange((current) => ({
-                    ...current,
-                    startDate: event.target.value,
-                  }));
-                }}
-                type="date"
-                value={range.startDate}
-              />
-            </div>
-            <div className="space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">
-                End Date
-              </p>
-              <Input
-                className="h-10 bg-background"
-                onChange={(event) => {
-                  setRange((current) => ({
-                    ...current,
-                    endDate: event.target.value,
-                  }));
-                }}
-                type="date"
-                value={range.endDate}
-              />
-            </div>
-          </div>
+          <DateRangePicker
+            helperText="A maximum of 7 days can be exported."
+            max={7}
+            onValueChange={(next) => {
+              setRange({
+                endDate: next?.to ? format(next.to, "yyyy-MM-dd") : "",
+                startDate: next?.from ? format(next.from, "yyyy-MM-dd") : "",
+              });
+            }}
+            value={
+              range.startDate || range.endDate
+                ? {
+                    from: range.startDate
+                      ? parseDateInput(range.startDate) ?? undefined
+                      : undefined,
+                    to: range.endDate
+                      ? parseDateInput(range.endDate) ?? undefined
+                      : undefined,
+                  }
+                : undefined
+            }
+          />
           <p className="text-sm text-muted-foreground">
             A maximum of 7 days can be exported. If the table had no date range,
             the last 7 days are preselected automatically.

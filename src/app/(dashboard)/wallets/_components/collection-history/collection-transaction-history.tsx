@@ -34,6 +34,7 @@ export function CollectionTransactionHistory({
     refreshHistory,
     resetFilters,
     setDraftFilters,
+    setLimit,
     setPage,
   } = useCollectionHistory(wallet);
 
@@ -52,6 +53,7 @@ export function CollectionTransactionHistory({
           });
         }}
         onOpenFilters={openFiltersPanel}
+        onLimitChange={setLimit}
         onOpenTransaction={(transaction) => {
           startFlow(Flow.CollectionTransactionDetails, {
             transaction,

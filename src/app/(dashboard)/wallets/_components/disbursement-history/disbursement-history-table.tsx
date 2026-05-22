@@ -22,6 +22,7 @@ import {
   formatCurrencyWithCode,
   formatTransactionTimestamp,
 } from "@/shared/lib/formatters";
+import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
 import { WalletHistoryHeader } from "@/app/(dashboard)/wallets/_components/wallet-history-header";
 import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
 import type {
@@ -36,6 +37,7 @@ type DisbursementHistoryTableProps = {
   isFetchingHistory: boolean;
   onClearFilters: () => void;
   onDownloadHistory: () => void;
+  onLimitChange: (limit: number) => void;
   onOpenFilters: () => void;
   onOpenTransaction: (transaction: DisbursementHistoryRow) => void;
   onPageChange: (page: number) => void;
@@ -223,6 +225,7 @@ export function DisbursementHistoryTable({
   isFetchingHistory,
   onClearFilters,
   onDownloadHistory,
+  onLimitChange,
   onOpenFilters,
   onOpenTransaction,
   onPageChange,
@@ -370,9 +373,12 @@ export function DisbursementHistoryTable({
         </div>
 
         <div className="flex shrink-0 flex-col gap-3 border-t pt-4 lg:flex-row lg:items-center lg:justify-between">
-          <p className="text-sm text-muted-foreground">
-            Showing {pageStart} to {pageEnd} of {history.matchingCount} entries
-          </p>
+          <div className="flex items-center gap-3">
+            <PageSizeSelect onValueChange={onLimitChange} value={history.limit} />
+            <p className="text-sm text-muted-foreground">
+              Showing {pageStart} to {pageEnd} of {history.matchingCount} entries
+            </p>
+          </div>
 
           {history.totalPages > 1 ? (
             <div className="flex flex-wrap items-center gap-2">

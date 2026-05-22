@@ -1,4 +1,5 @@
 import * as React from "react";
+import { format, parseISO } from "date-fns";
 
 import {
   COLLECTION_CHANNEL,
@@ -6,6 +7,10 @@ import {
 } from "@temboplus/tembo-dashboard";
 
 import { Button } from "@/shared/components/ui/button";
+import {
+  DatePicker,
+  DateRangePicker,
+} from "@/shared/components/ui/date-picker";
 import { Input } from "@/shared/components/ui/input";
 import {
   Select,
@@ -28,6 +33,14 @@ import type {
   CollectionHistoryDateFilterMode,
   CollectionHistoryFilters,
 } from "@/domains/collection/history";
+
+function parseFilterDate(value: string | null | undefined) {
+  return value ? parseISO(value) : undefined;
+}
+
+function formatFilterDate(date: Date | undefined) {
+  return date ? format(date, "yyyy-MM-dd") : null;
+}
 
 type CollectionHistoryFiltersSheetProps = {
   draftFilters: CollectionHistoryFilters;
@@ -284,57 +297,41 @@ export function CollectionHistoryFiltersSheet({
                   <p className="text-xs font-medium text-muted-foreground">
                     Date
                   </p>
-                  <Input
-                    className="bg-background"
-                    onChange={(event) => {
-                      const value = event.target.value || null;
+                  <DatePicker
+                    onValueChange={(date) => {
+                      const value = formatFilterDate(date);
                       updateDraftFilters({
                         endDate: value,
                         startDate: value,
                       });
                     }}
-                    size="sm"
-                    type="date"
-                    value={draftFilters.startDate ?? ""}
+                    value={parseFilterDate(draftFilters.startDate)}
                   />
                 </div>
               )}
 
               {draftFilters.dateFilterMode === "between" && (
-                <>
-                  <div className="space-y-2">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      Start Date
-                    </p>
-                    <Input
-                      className="bg-background"
-                      onChange={(event) => {
-                        updateDraftFilters({
-                          startDate: event.target.value || null,
-                        });
-                      }}
-                      size="sm"
-                      type="date"
-                      value={draftFilters.startDate ?? ""}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      End Date
-                    </p>
-                    <Input
-                      className="bg-background"
-                      onChange={(event) => {
-                        updateDraftFilters({
-                          endDate: event.target.value || null,
-                        });
-                      }}
-                      size="sm"
-                      type="date"
-                      value={draftFilters.endDate ?? ""}
-                    />
-                  </div>
-                </>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Date Range
+                  </p>
+                  <DateRangePicker
+                    onValueChange={(range) => {
+                      updateDraftFilters({
+                        endDate: formatFilterDate(range?.to),
+                        startDate: formatFilterDate(range?.from),
+                      });
+                    }}
+                    value={
+                      draftFilters.startDate || draftFilters.endDate
+                        ? {
+                            from: parseFilterDate(draftFilters.startDate),
+                            to: parseFilterDate(draftFilters.endDate),
+                          }
+                        : undefined
+                    }
+                  />
+                </div>
               )}
 
               {draftFilters.dateFilterMode === "before" && (
@@ -342,17 +339,14 @@ export function CollectionHistoryFiltersSheet({
                   <p className="text-xs font-medium text-muted-foreground">
                     End Date
                   </p>
-                  <Input
-                    className="bg-background"
-                    onChange={(event) => {
+                  <DatePicker
+                    onValueChange={(date) => {
                       updateDraftFilters({
-                        endDate: event.target.value || null,
+                        endDate: formatFilterDate(date),
                         startDate: null,
                       });
                     }}
-                    size="sm"
-                    type="date"
-                    value={draftFilters.endDate ?? ""}
+                    value={parseFilterDate(draftFilters.endDate)}
                   />
                 </div>
               )}
@@ -362,17 +356,14 @@ export function CollectionHistoryFiltersSheet({
                   <p className="text-xs font-medium text-muted-foreground">
                     Start Date
                   </p>
-                  <Input
-                    className="bg-background"
-                    onChange={(event) => {
+                  <DatePicker
+                    onValueChange={(date) => {
                       updateDraftFilters({
                         endDate: null,
-                        startDate: event.target.value || null,
+                        startDate: formatFilterDate(date),
                       });
                     }}
-                    size="sm"
-                    type="date"
-                    value={draftFilters.startDate ?? ""}
+                    value={parseFilterDate(draftFilters.startDate)}
                   />
                 </div>
               )}

@@ -20,6 +20,7 @@ function getDefaultRange(): WalletStatementRange {
 export function useWalletStatement(wallet: Wallet) {
   const [range, setRange] = React.useState<WalletStatementRange>(getDefaultRange);
   const [page, setPageState] = React.useState(1);
+  const [limit, setLimitState] = React.useState(DEFAULT_PAGE_SIZE);
 
   const statementQuery = WalletQueries.useFetchWalletStatement(
     wallet.accountNo,
@@ -28,13 +29,13 @@ export function useWalletStatement(wallet: Wallet) {
 
   const allEntries: StatementEntry[] = statementQuery.data ?? [];
   const totalCount = allEntries.length;
-  const totalPages = Math.max(1, Math.ceil(totalCount / DEFAULT_PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalCount / limit));
   const safePage = Math.min(Math.max(1, page), totalPages);
 
   const pageEntries = React.useMemo(() => {
-    const start = (safePage - 1) * DEFAULT_PAGE_SIZE;
-    return allEntries.slice(start, start + DEFAULT_PAGE_SIZE);
-  }, [allEntries, safePage]);
+    const start = (safePage - 1) * limit;
+    return allEntries.slice(start, start + limit);
+  }, [allEntries, safePage, limit]);
 
   async function refreshStatement() {
     await statementQuery.refetch();
@@ -42,6 +43,11 @@ export function useWalletStatement(wallet: Wallet) {
 
   function setPage(next: number) {
     setPageState(Math.min(Math.max(1, next), totalPages));
+  }
+
+  function setLimit(next: number) {
+    setLimitState(next);
+    setPageState(1);
   }
 
   function setStartDate(startDate: string) {
@@ -57,11 +63,12 @@ export function useWalletStatement(wallet: Wallet) {
   return {
     entries: pageEntries,
     isFetchingStatement: statementQuery.isFetching,
-    limit: DEFAULT_PAGE_SIZE,
+    limit,
     page: safePage,
     range,
     refreshStatement,
     setEndDate,
+    setLimit,
     setPage,
     setStartDate,
     statementError: statementQuery.error,

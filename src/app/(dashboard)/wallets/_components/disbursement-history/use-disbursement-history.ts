@@ -75,6 +75,14 @@ export function useDisbursementHistory(wallet: Wallet) {
     }));
   }
 
+  function setLimit(limit: number) {
+    setFilters((current) => ({
+      ...current,
+      limit,
+      page: 1,
+    }));
+  }
+
   async function refreshHistory() {
     await disbursementsQuery.refetch();
   }
@@ -94,6 +102,7 @@ export function useDisbursementHistory(wallet: Wallet) {
     refreshHistory,
     resetFilters,
     setDraftFilters,
+    setLimit,
     setPage,
   };
 }

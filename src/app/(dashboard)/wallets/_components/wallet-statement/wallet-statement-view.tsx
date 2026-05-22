@@ -26,6 +26,7 @@ export function WalletStatementView({
     range,
     refreshStatement,
     setEndDate,
+    setLimit,
     setPage,
     setStartDate,
     statementError,
@@ -45,6 +46,7 @@ export function WalletStatementView({
         });
       }}
       onEndDateChange={setEndDate}
+      onLimitChange={setLimit}
       onPageChange={setPage}
       onRefresh={() => {
         void refreshStatement();

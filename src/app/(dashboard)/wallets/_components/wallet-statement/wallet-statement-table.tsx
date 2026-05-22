@@ -1,6 +1,5 @@
 import * as React from "react";
 import {
-  CalendarIcon,
   ChevronLeft,
   ChevronRight,
   FileSpreadsheet,
@@ -21,18 +20,14 @@ import {
 } from "@/shared/components/ui/table";
 import { formatCurrencyWithCode } from "@/shared/lib/formatters";
 import { formatDateTimeLabel } from "@/shared/lib/date";
+import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
 import { WalletHistoryHeader } from "@/app/(dashboard)/wallets/_components/wallet-history-header";
 import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
 import type { StatementEntry } from "@temboplus/tembo-dashboard";
 import type { WalletStatementRange } from "@/domains/wallet/types";
-import {
-  PopoverContent,
-  PopoverTrigger,
-  Popover,
-} from "@/shared/components/ui/popover";
-import { DateRange } from "react-day-picker";
+import { DateRangePicker } from "@/shared/components/ui/date-picker";
+import type { DateRange } from "react-day-picker";
 import { format, parseISO } from "date-fns";
-import { Calendar } from "@/shared/components/ui/calendar";
 
 type WalletStatementTableProps = {
   entries: StatementEntry[];
@@ -40,6 +35,7 @@ type WalletStatementTableProps = {
   limit: number;
   onDownloadStatement: () => void;
   onEndDateChange: (value: string) => void;
+  onLimitChange: (limit: number) => void;
   onPageChange: (page: number) => void;
   onRefresh: () => void;
   onRetry: () => void;
@@ -132,6 +128,7 @@ export function WalletStatementTable({
   limit,
   onDownloadStatement,
   onEndDateChange,
+  onLimitChange,
   onPageChange,
   onRefresh,
   onRetry,
@@ -170,48 +167,15 @@ export function WalletStatementTable({
     <>
       <WalletHistoryHeader
         contextualControls={
-          <Popover>
-            <PopoverTrigger
-              render={
-                <Button
-                  id="statement-date-range"
-                  variant="outline"
-                  size="sm"
-                  className="justify-start"
-                >
-                  <CalendarIcon className="size-4" />
-
-                  {selectedDateRange?.from ? (
-                    selectedDateRange.to ? (
-                      <>
-                        {format(selectedDateRange.from, "LLL dd, y")} -{" "}
-                        {format(selectedDateRange.to, "LLL dd, y")}
-                      </>
-                    ) : (
-                      format(selectedDateRange.from, "LLL dd, y")
-                    )
-                  ) : (
-                    <span>Pick date range</span>
-                  )}
-                </Button>
-              }
-            />
-
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="range"
-                defaultMonth={selectedDateRange?.from}
-                selected={selectedDateRange}
-                onSelect={handleDateRangeChange}
-                numberOfMonths={2}
-                max={31}
-                excludeDisabled
-              />
-              <p className="border-t px-3 py-2 text-xs text-muted-foreground">
-                Select a range of up to 1 month.
-              </p>
-            </PopoverContent>
-          </Popover>
+          <DateRangePicker
+            className="w-auto"
+            helperText="Select a range of up to 1 month."
+            id="statement-date-range"
+            max={31}
+            onValueChange={handleDateRangeChange}
+            value={selectedDateRange}
+            variant="outline"
+          />
         }
         downloadLabel="Download Statement"
         isRefreshing={isFetchingStatement}
@@ -344,9 +308,12 @@ export function WalletStatementTable({
         </div>
 
         <div className="flex shrink-0 flex-col gap-3 border-t pt-4 lg:flex-row lg:items-center lg:justify-between">
-          <p className="text-sm text-muted-foreground">
-            Showing {pageStart} to {pageEnd} of {totalCount} entries
-          </p>
+          <div className="flex items-center gap-3">
+            <PageSizeSelect onValueChange={onLimitChange} value={limit} />
+            <p className="text-sm text-muted-foreground">
+              Showing {pageStart} to {pageEnd} of {totalCount} entries
+            </p>
+          </div>
 
           {totalPages > 1 ? (
             <div className="flex flex-wrap items-center gap-2">

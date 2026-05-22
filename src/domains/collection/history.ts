@@ -12,11 +12,12 @@ import { parseDateInput } from "@/shared/lib/date";
 
 export const COLLECTION_HISTORY_DOWNLOAD_LIMIT = 10_000;
 
-export type CollectionHistoryDateFilterMode =
-  | "on"
-  | "between"
-  | "before"
-  | "after";
+export enum CollectionHistoryDateFilterMode {
+  After = "After",
+  Before = "Before",
+  Between = "Between",
+  On = "On",
+}
 
 export type CollectionHistoryFilters = {
   channel: COLLECTION_CHANNEL | null;
@@ -84,7 +85,7 @@ export type CollectionHistoryDateRange = {
 
 export const INITIAL_COLLECTION_HISTORY_FILTERS: CollectionHistoryFilters = {
   channel: null,
-  dateFilterMode: "between",
+  dateFilterMode: CollectionHistoryDateFilterMode.Between,
   endDate: null,
   id: "",
   idIn: [],

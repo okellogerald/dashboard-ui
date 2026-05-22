@@ -13,6 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
+import { Textarea } from "@/shared/components/ui/textarea";
+import { PanelSection } from "@/shared/components/ui/panel-section";
 import {
   SheetBody,
   SheetDescription,
@@ -69,7 +71,9 @@ export default function TransferFlow({ fromAccountNo }: Props) {
     [walletsQuery.data],
   );
 
-  const [sourceAccountNo, setSourceAccountNo] = React.useState(fromAccountNo ?? "");
+  const [sourceAccountNo, setSourceAccountNo] = React.useState(
+    fromAccountNo ?? "",
+  );
   const [destinationAccountNo, setDestinationAccountNo] = React.useState("");
   const [rawAmount, setRawAmount] = React.useState(""); // digits only
   const [description, setDescription] = React.useState("");
@@ -100,7 +104,9 @@ export default function TransferFlow({ fromAccountNo }: Props) {
   React.useEffect(() => {
     if (
       destinationAccountNo &&
-      !destinationOptions.some((wallet) => wallet.accountNo === destinationAccountNo)
+      !destinationOptions.some(
+        (wallet) => wallet.accountNo === destinationAccountNo,
+      )
     ) {
       setDestinationAccountNo("");
     }
@@ -108,9 +114,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
 
   const parsedAmount = Number(rawAmount);
   const isAmountValid =
-    rawAmount !== "" &&
-    Number.isInteger(parsedAmount) &&
-    parsedAmount > 0;
+    rawAmount !== "" && Number.isInteger(parsedAmount) && parsedAmount > 0;
 
   const canSubmit =
     sourceAccountNo &&
@@ -132,14 +136,10 @@ export default function TransferFlow({ fromAccountNo }: Props) {
         to: destinationAccountNo,
       });
 
-      toast.success(
-        `Transfer successful. Ref: ${result.transactionRef}`,
-      );
+      toast.success(`Transfer successful. Ref: ${result.transactionRef}`);
       closeFlow();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Transfer failed.",
-      );
+      toast.error(error instanceof Error ? error.message : "Transfer failed.");
     }
   }
 
@@ -167,7 +167,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
         <SheetHeader>
           <SheetTitle>Transfer</SheetTitle>
           <SheetDescription>
-            Transfer funds between disbursement wallets.
+            Transfer funds between disbursement wallets
           </SheetDescription>
         </SheetHeader>
         <SheetBody className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
@@ -198,12 +198,11 @@ export default function TransferFlow({ fromAccountNo }: Props) {
       <SheetHeader>
         <SheetTitle>Transfer</SheetTitle>
         <SheetDescription>
-          Transfer funds between disbursement wallets.
+          Transfer funds between disbursement wallets
         </SheetDescription>
       </SheetHeader>
       <SheetBody className="space-y-5">
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Source wallet</h3>
+        <PanelSection title="Source Wallet">
           <div>
             <Select
               onValueChange={(value) => {
@@ -211,7 +210,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
               }}
               value={sourceAccountNo}
             >
-              <SelectTrigger className="w-full bg-background">
+              <SelectTrigger className="w-full bg-background" size="sm">
                 <SelectValue placeholder="Select wallet" />
               </SelectTrigger>
               <SelectContent>
@@ -223,10 +222,9 @@ export default function TransferFlow({ fromAccountNo }: Props) {
               </SelectContent>
             </Select>
           </div>
-        </section>
+        </PanelSection>
 
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Destination wallet</h3>
+        <PanelSection title="Destination Wallet">
           <div>
             <Select
               disabled={!sourceAccountNo}
@@ -235,7 +233,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
               }}
               value={destinationAccountNo}
             >
-              <SelectTrigger className="w-full bg-background">
+              <SelectTrigger className="w-full bg-background" size="sm">
                 <SelectValue
                   placeholder={
                     sourceAccountNo
@@ -253,18 +251,18 @@ export default function TransferFlow({ fromAccountNo }: Props) {
               </SelectContent>
             </Select>
           </div>
-        </section>
+        </PanelSection>
 
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Details</h3>
+        <PanelSection title="Details">
           <div className="space-y-4">
             <div className="space-y-2">
               <p className="text-xs font-medium text-muted-foreground">
                 Amount{sourceWallet ? ` (${sourceWallet.currency})` : ""}
               </p>
               <Input
-                className="h-10 bg-background"
+                className="bg-background"
                 inputMode="numeric"
+                size="sm"
                 onChange={(event) => {
                   const digits = event.target.value.replace(/[^0-9]/g, "");
                   setRawAmount(digits);
@@ -277,18 +275,19 @@ export default function TransferFlow({ fromAccountNo }: Props) {
               <p className="text-xs font-medium text-muted-foreground">
                 Description
               </p>
-              <Input
-                className="h-10 bg-background"
+              <Textarea
+                className="bg-background"
                 maxLength={200}
                 onChange={(event) => {
                   setDescription(event.target.value);
                 }}
                 placeholder="What is this transfer for?"
+                rows={3}
                 value={description}
               />
             </div>
           </div>
-        </section>
+        </PanelSection>
       </SheetBody>
       <SheetFooter>
         <Button onClick={closeFlow} variant="ghost">

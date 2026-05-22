@@ -8,6 +8,7 @@ import {
   type PAYOUT_CHANNEL,
 } from "@temboplus/tembo-dashboard";
 
+import { AmountInput } from "@/shared/components/ui/amount-input";
 import { Button } from "@/shared/components/ui/button";
 import {
   DatePicker,
@@ -21,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
+import { PanelSection } from "@/shared/components/ui/panel-section";
 import {
   Sheet,
   SheetBody,
@@ -31,9 +33,9 @@ import {
   SheetTitle,
 } from "@/shared/components/ui/sheet";
 import { TextChipInput } from "@/shared/components/ui/text-chip-input";
-import type {
+import {
   DisbursementHistoryDateFilterMode,
-  DisbursementHistoryFilters,
+  type DisbursementHistoryFilters,
 } from "@/domains/disbursement/history";
 
 function parseFilterDate(value: string | null | undefined) {
@@ -60,21 +62,6 @@ const payoutChannelOptions: PAYOUT_CHANNEL[] = [
   BANK_PAYOUT_CHANNEL.BANK,
 ];
 
-function PanelSection({
-  children,
-  title,
-}: {
-  children: React.ReactNode;
-  title: string;
-}) {
-  return (
-    <section className="space-y-3">
-      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-      {children}
-    </section>
-  );
-}
-
 export function DisbursementHistoryFiltersSheet({
   draftFilters,
   onApply,
@@ -100,12 +87,9 @@ export function DisbursementHistoryFiltersSheet({
       }}
       open={open}
     >
-      <SheetContent side="right">
+      <SheetContent className="sm:max-w-[32rem]" side="right">
         <SheetHeader>
           <SheetTitle>Filter Disbursement Transactions</SheetTitle>
-          <SheetDescription>
-            Adjust disbursement history filters for the selected wallet.
-          </SheetDescription>
         </SheetHeader>
         <SheetBody className="space-y-5">
           <PanelSection title="Status">
@@ -179,7 +163,7 @@ export function DisbursementHistoryFiltersSheet({
                   onChange={(next) => {
                     updateDraftFilters({ idIn: next });
                   }}
-                  placeholder="TemboPlus TXN ID"
+                  placeholder=""
                   value={draftFilters.idIn}
                 />
               </div>
@@ -208,7 +192,7 @@ export function DisbursementHistoryFiltersSheet({
                   onChange={(next) => {
                     updateDraftFilters({ refIn: next });
                   }}
-                  placeholder="Transaction ref"
+                  placeholder=""
                   value={draftFilters.refIn}
                 />
               </div>
@@ -221,15 +205,12 @@ export function DisbursementHistoryFiltersSheet({
                 <p className="text-xs font-medium text-muted-foreground">
                   Min. Amount
                 </p>
-                <Input
+                <AmountInput
                   className="bg-background"
-                  min="0"
-                  onChange={(event) => {
-                    updateDraftFilters({ minAmount: event.target.value });
+                  onValueChange={(value) => {
+                    updateDraftFilters({ minAmount: value });
                   }}
-                  // placeholder="0"
                   size="sm"
-                  type="number"
                   value={draftFilters.minAmount}
                 />
               </div>
@@ -238,15 +219,12 @@ export function DisbursementHistoryFiltersSheet({
                 <p className="text-xs font-medium text-muted-foreground">
                   Max. Amount
                 </p>
-                <Input
+                <AmountInput
                   className="bg-background"
-                  min="0"
-                  onChange={(event) => {
-                    updateDraftFilters({ maxAmount: event.target.value });
+                  onValueChange={(value) => {
+                    updateDraftFilters({ maxAmount: value });
                   }}
-                  // placeholder="0"
                   size="sm"
-                  type="number"
                   value={draftFilters.maxAmount}
                 />
               </div>
@@ -274,15 +252,23 @@ export function DisbursementHistoryFiltersSheet({
                     <SelectValue placeholder="dateFilterMode" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="on">on</SelectItem>
-                    <SelectItem value="between">between</SelectItem>
-                    <SelectItem value="before">before</SelectItem>
-                    <SelectItem value="after">after</SelectItem>
+                    <SelectItem value={DisbursementHistoryDateFilterMode.On}>
+                      On
+                    </SelectItem>
+                    <SelectItem value={DisbursementHistoryDateFilterMode.Between}>
+                      Between
+                    </SelectItem>
+                    <SelectItem value={DisbursementHistoryDateFilterMode.Before}>
+                      Before
+                    </SelectItem>
+                    <SelectItem value={DisbursementHistoryDateFilterMode.After}>
+                      After
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
-              {draftFilters.dateFilterMode === "on" && (
+              {draftFilters.dateFilterMode === DisbursementHistoryDateFilterMode.On && (
                 <div className="space-y-2">
                   <p className="text-xs font-medium text-muted-foreground">
                     Date
@@ -300,7 +286,7 @@ export function DisbursementHistoryFiltersSheet({
                 </div>
               )}
 
-              {draftFilters.dateFilterMode === "between" && (
+              {draftFilters.dateFilterMode === DisbursementHistoryDateFilterMode.Between && (
                 <div className="space-y-2">
                   <p className="text-xs font-medium text-muted-foreground">
                     Date Range
@@ -324,7 +310,7 @@ export function DisbursementHistoryFiltersSheet({
                 </div>
               )}
 
-              {draftFilters.dateFilterMode === "before" && (
+              {draftFilters.dateFilterMode === DisbursementHistoryDateFilterMode.Before && (
                 <div className="space-y-2">
                   <p className="text-xs font-medium text-muted-foreground">
                     End Date
@@ -341,7 +327,7 @@ export function DisbursementHistoryFiltersSheet({
                 </div>
               )}
 
-              {draftFilters.dateFilterMode === "after" && (
+              {draftFilters.dateFilterMode === DisbursementHistoryDateFilterMode.After && (
                 <div className="space-y-2">
                   <p className="text-xs font-medium text-muted-foreground">
                     Start Date

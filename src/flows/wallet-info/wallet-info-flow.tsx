@@ -14,6 +14,7 @@ import {
 import { useFlow, type FlowPropsMap, Flow } from "@/flows";
 import type { Wallet } from "@temboplus/tembo-dashboard";
 import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
+import { Country } from "@temboplus/frontend-core";
 
 type Props = FlowPropsMap[Flow.WalletInfo];
 
@@ -24,16 +25,23 @@ type DetailItem = {
 
 function renderWalletInfoItems(wallet: Wallet): DetailItem[] {
   const viewModel = toWalletViewModel(wallet);
+  const country = Country.from(wallet.countryCode);
+  const countryLabel = country
+    ? `${country.flagEmoji} ${country.name}`
+    : wallet.countryCode;
 
   return [
+    { label: "Name", value: viewModel.wallet.accountName },
     { label: "Type", value: viewModel.typeLabel },
     {
       label: "Country",
-      value: `${viewModel.flag} ${viewModel.country}`,
+      value: countryLabel,
     },
     {
       label: "Account Number",
-      value: <CopyableValue value={wallet.accountNo} valueClassName="text-xs" />,
+      value: (
+        <CopyableValue value={wallet.accountNo} valueClassName="text-xs" />
+      ),
     },
     { label: "Currency", value: wallet.currency },
     {
@@ -50,9 +58,6 @@ export default function WalletInfoFlow({ wallet }: Props) {
     <div className="flex h-full flex-col">
       <SheetHeader>
         <SheetTitle>Wallet Information</SheetTitle>
-        <SheetDescription className="text-sm font-medium text-foreground">
-          {wallet.accountName}
-        </SheetDescription>
       </SheetHeader>
       <SheetBody className="space-y-5">
         <section>

@@ -6,6 +6,7 @@ import {
   COLLECTION_STATUS,
 } from "@temboplus/tembo-dashboard";
 
+import { AmountInput } from "@/shared/components/ui/amount-input";
 import { Button } from "@/shared/components/ui/button";
 import {
   DatePicker,
@@ -19,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
+import { PanelSection } from "@/shared/components/ui/panel-section";
 import {
   Sheet,
   SheetBody,
@@ -29,9 +31,9 @@ import {
   SheetTitle,
 } from "@/shared/components/ui/sheet";
 import { TextChipInput } from "@/shared/components/ui/text-chip-input";
-import type {
+import {
   CollectionHistoryDateFilterMode,
-  CollectionHistoryFilters,
+  type CollectionHistoryFilters,
 } from "@/domains/collection/history";
 
 function parseFilterDate(value: string | null | undefined) {
@@ -52,21 +54,6 @@ type CollectionHistoryFiltersSheetProps = {
     React.SetStateAction<CollectionHistoryFilters>
   >;
 };
-
-function PanelSection({
-  children,
-  title,
-}: {
-  children: React.ReactNode;
-  title: string;
-}) {
-  return (
-    <section className="space-y-3">
-      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-      {children}
-    </section>
-  );
-}
 
 export function CollectionHistoryFiltersSheet({
   draftFilters,
@@ -93,12 +80,9 @@ export function CollectionHistoryFiltersSheet({
       }}
       open={open}
     >
-      <SheetContent side="right">
+      <SheetContent className="sm:max-w-[32rem]" side="right">
         <SheetHeader>
           <SheetTitle>Filter Transactions</SheetTitle>
-          <SheetDescription>
-            Adjust collection history filters for the selected wallet.
-          </SheetDescription>
         </SheetHeader>
         <SheetBody className="space-y-5">
           <PanelSection title="Status">
@@ -172,7 +156,7 @@ export function CollectionHistoryFiltersSheet({
                   onChange={(next) => {
                     updateDraftFilters({ idIn: next });
                   }}
-                  placeholder="TemboPlus TXN ID"
+                  placeholder=""
                   value={draftFilters.idIn}
                 />
               </div>
@@ -201,7 +185,7 @@ export function CollectionHistoryFiltersSheet({
                   onChange={(next) => {
                     updateDraftFilters({ referenceIn: next });
                   }}
-                  placeholder="Reference"
+                  placeholder=""
                   value={draftFilters.referenceIn}
                 />
               </div>
@@ -231,15 +215,12 @@ export function CollectionHistoryFiltersSheet({
                 <p className="text-xs font-medium text-muted-foreground">
                   Min. Amount
                 </p>
-                <Input
+                <AmountInput
                   className="bg-background"
-                  min="0"
-                  onChange={(event) => {
-                    updateDraftFilters({ minAmount: event.target.value });
+                  onValueChange={(value) => {
+                    updateDraftFilters({ minAmount: value });
                   }}
-                  // placeholder="0"
                   size="sm"
-                  type="number"
                   value={draftFilters.minAmount}
                 />
               </div>
@@ -248,15 +229,12 @@ export function CollectionHistoryFiltersSheet({
                 <p className="text-xs font-medium text-muted-foreground">
                   Max. Amount
                 </p>
-                <Input
+                <AmountInput
                   className="bg-background"
-                  min="0"
-                  onChange={(event) => {
-                    updateDraftFilters({ maxAmount: event.target.value });
+                  onValueChange={(value) => {
+                    updateDraftFilters({ maxAmount: value });
                   }}
-                  // placeholder="0"
                   size="sm"
-                  type="number"
                   value={draftFilters.maxAmount}
                 />
               </div>
@@ -284,15 +262,23 @@ export function CollectionHistoryFiltersSheet({
                     <SelectValue placeholder="dateFilterMode" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="on">on</SelectItem>
-                    <SelectItem value="between">between</SelectItem>
-                    <SelectItem value="before">before</SelectItem>
-                    <SelectItem value="after">after</SelectItem>
+                    <SelectItem value={CollectionHistoryDateFilterMode.On}>
+                      On
+                    </SelectItem>
+                    <SelectItem value={CollectionHistoryDateFilterMode.Between}>
+                      Between
+                    </SelectItem>
+                    <SelectItem value={CollectionHistoryDateFilterMode.Before}>
+                      Before
+                    </SelectItem>
+                    <SelectItem value={CollectionHistoryDateFilterMode.After}>
+                      After
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
-              {draftFilters.dateFilterMode === "on" && (
+              {draftFilters.dateFilterMode === CollectionHistoryDateFilterMode.On && (
                 <div className="space-y-2">
                   <p className="text-xs font-medium text-muted-foreground">
                     Date
@@ -310,7 +296,7 @@ export function CollectionHistoryFiltersSheet({
                 </div>
               )}
 
-              {draftFilters.dateFilterMode === "between" && (
+              {draftFilters.dateFilterMode === CollectionHistoryDateFilterMode.Between && (
                 <div className="space-y-2">
                   <p className="text-xs font-medium text-muted-foreground">
                     Date Range
@@ -334,7 +320,7 @@ export function CollectionHistoryFiltersSheet({
                 </div>
               )}
 
-              {draftFilters.dateFilterMode === "before" && (
+              {draftFilters.dateFilterMode === CollectionHistoryDateFilterMode.Before && (
                 <div className="space-y-2">
                   <p className="text-xs font-medium text-muted-foreground">
                     End Date
@@ -351,7 +337,7 @@ export function CollectionHistoryFiltersSheet({
                 </div>
               )}
 
-              {draftFilters.dateFilterMode === "after" && (
+              {draftFilters.dateFilterMode === CollectionHistoryDateFilterMode.After && (
                 <div className="space-y-2">
                   <p className="text-xs font-medium text-muted-foreground">
                     Start Date

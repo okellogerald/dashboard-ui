@@ -8,9 +8,9 @@ import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { DateRangePicker } from "@/shared/components/ui/date-picker";
+import { PanelSection } from "@/shared/components/ui/panel-section";
 import {
   SheetBody,
-  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
@@ -26,9 +26,8 @@ import { formatCurrency } from "@/shared/lib/formatters";
 import { useFlow, type FlowPropsMap, Flow } from "@/flows";
 import { UnauthorizedError } from "@/shared/lib/api";
 import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
-import { Label } from "@/shared/components/ui/label";
-import { RadioGroupItem } from "@/shared/components/ui/radio-group";
-import { RadioGroup } from "@base-ui/react";
+import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
+import { Field, FieldLabel } from "@/shared/components/ui/field";
 
 type Props = FlowPropsMap[Flow.DownloadStatement];
 
@@ -39,6 +38,22 @@ function getDefaultRange(): WalletStatementRange {
     startDate: toDateInputValue(range.start),
   };
 }
+
+enum ExportFormat {
+  CSV = "csv",
+  Excel = "excel",
+}
+
+const exportFormatOptions = [
+  {
+    value: ExportFormat.CSV,
+    label: "CSV",
+  },
+  {
+    value: ExportFormat.Excel,
+    label: "Excel",
+  },
+] as const;
 
 export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
   const { closeFlow } = useFlow();
@@ -61,7 +76,11 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
 
     try {
       setIsPending(true);
-      await WalletClient.downloadWalletStatement(wallet.accountNo, range, exportFormat);
+      await WalletClient.downloadWalletStatement(
+        wallet.accountNo,
+        range,
+        exportFormat,
+      );
       toast.success("Wallet statement downloaded.");
       closeFlow();
     } catch (error) {
@@ -85,22 +104,16 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
     <div className="flex h-full flex-col">
       <SheetHeader>
         <SheetTitle>Download Statement</SheetTitle>
-        <SheetDescription>
-          Export a statement for {wallet.accountName}.
-        </SheetDescription>
       </SheetHeader>
       <SheetBody className="space-y-5">
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Wallet</h3>
+        <PanelSection title="Wallet">
+          <div className="space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">
+              Account Name
+            </p>
+            <div className="text-sm text-foreground">{wallet.accountName}</div>
+          </div>
           <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">
-                Account Name
-              </p>
-              <div className="text-sm text-foreground">
-                {wallet.accountName}
-              </div>
-            </div>
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground">Type</p>
               <div className="text-sm text-foreground">
@@ -127,12 +140,9 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
               </div>
             </div>
           </div>
-        </section>
+        </PanelSection>
 
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
-            Statement Range
-          </h3>
+        <PanelSection title="Statement Range">
           <DateRangePicker
             onValueChange={(next) => {
               setRange({
@@ -144,10 +154,10 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
               range.startDate || range.endDate
                 ? {
                     from: range.startDate
-                      ? parseDateInput(range.startDate) ?? undefined
+                      ? (parseDateInput(range.startDate) ?? undefined)
                       : undefined,
                     to: range.endDate
-                      ? parseDateInput(range.endDate) ?? undefined
+                      ? (parseDateInput(range.endDate) ?? undefined)
                       : undefined,
                   }
                 : undefined
@@ -156,44 +166,32 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
           <p className="text-sm text-muted-foreground">
             An Excel file will be generated for the selected date range.
           </p>
-        </section>
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
-            Export Format
-          </h3>
-
+        </PanelSection>
+        <PanelSection title="Export Format">
           <RadioGroup
             value={exportFormat}
-            onValueChange={(value) => setExportFormat(value)}
-            className="grid gap-3 sm:grid-cols-2"
+            onValueChange={(value) => {
+              setExportFormat(value as ExportFormat);
+            }}
+            className="w-fit flex gap-4"
           >
-            <Label
-              htmlFor="csv"
-              className="flex cursor-pointer items-center gap-3 rounded-lg border p-4 hover:bg-muted/50"
-            >
-              <RadioGroupItem value="csv" id="csv" />
-              <div className="space-y-1">
-                <p className="text-sm font-medium">CSV</p>
-                <p className="text-xs text-muted-foreground">
-                  Export as a .csv file
-                </p>
-              </div>
-            </Label>
+            {exportFormatOptions.map((option) => (
+              <Field key={option.value} orientation="horizontal">
+                <RadioGroupItem
+                  id={`export-format-${option.value}`}
+                  value={option.value}
+                />
 
-            <Label
-              htmlFor="excel"
-              className="flex cursor-pointer items-center gap-3 rounded-lg border p-4 hover:bg-muted/50"
-            >
-              <RadioGroupItem value="excel" id="excel" />
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Excel</p>
-                <p className="text-xs text-muted-foreground">
-                  Export as a .xlsx file
-                </p>
-              </div>
-            </Label>
+                <FieldLabel
+                  htmlFor={`export-format-${option.value}`}
+                  className="cursor-pointer font-medium"
+                >
+                  {option.label}
+                </FieldLabel>
+              </Field>
+            ))}
           </RadioGroup>
-        </section>
+        </PanelSection>
       </SheetBody>
       <SheetFooter>
         <Button onClick={closeFlow} variant="ghost">

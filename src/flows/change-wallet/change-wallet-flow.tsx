@@ -30,7 +30,7 @@ export default function ChangeWalletFlow({
       <SheetHeader>
         <SheetTitle>Change Wallet</SheetTitle>
         <SheetDescription>
-          Select a wallet to view its transactions.
+          Select a wallet to view its transactions
         </SheetDescription>
       </SheetHeader>
       <SheetBody>

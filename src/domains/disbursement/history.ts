@@ -12,11 +12,12 @@ import { parseDateInput } from "@/shared/lib/date";
 
 export const DISBURSEMENT_HISTORY_DOWNLOAD_LIMIT = 10_000;
 
-export type DisbursementHistoryDateFilterMode =
-  | "on"
-  | "between"
-  | "before"
-  | "after";
+export enum DisbursementHistoryDateFilterMode {
+  After = "After",
+  Before = "Before",
+  Between = "Between",
+  On = "On",
+}
 
 export type DisbursementHistoryFilters = {
   channel: PAYOUT_CHANNEL | null;
@@ -89,7 +90,7 @@ export type DisbursementHistoryDateRange = {
 
 export const INITIAL_DISBURSEMENT_HISTORY_FILTERS: DisbursementHistoryFilters = {
   channel: null,
-  dateFilterMode: "between",
+  dateFilterMode: DisbursementHistoryDateFilterMode.Between,
   endDate: null,
   id: "",
   idIn: [],

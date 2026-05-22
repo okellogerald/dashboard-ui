@@ -51,7 +51,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function SheetTitle({ className, ...props }: React.ComponentProps<typeof DialogTitle>) {
-  return <DialogTitle className={cn("text-lg", className)} {...props} />;
+  return <DialogTitle className={cn("text-base font-medium", className)} {...props} />;
 }
 
 function SheetDescription({

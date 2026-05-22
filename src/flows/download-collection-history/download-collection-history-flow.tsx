@@ -7,9 +7,9 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { DateRangePicker } from "@/shared/components/ui/date-picker";
+import { PanelSection } from "@/shared/components/ui/panel-section";
 import {
   SheetBody,
-  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
@@ -101,18 +101,14 @@ export default function DownloadCollectionHistoryFlow({
     <div className="flex h-full flex-col">
       <SheetHeader>
         <SheetTitle>Download Collection History</SheetTitle>
-        <SheetDescription>
-          Export collection transactions for the selected wallet.
-        </SheetDescription>
       </SheetHeader>
       <SheetBody className="space-y-5">
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Scope</h3>
+        <PanelSection title="Scope">
+          <div className="space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">Wallet</p>
+            <div className="text-sm text-foreground">{wallet.accountName}</div>
+          </div>
           <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Wallet</p>
-              <div className="text-sm text-foreground">{wallet.accountName}</div>
-            </div>
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground">Type</p>
               <WalletTypeBadge wallet={wallet} />
@@ -176,10 +172,9 @@ export default function DownloadCollectionHistoryFlow({
               </div>
             ) : null}
           </div>
-        </section>
+        </PanelSection>
 
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Export Range</h3>
+        <PanelSection title="Export Range">
           <DateRangePicker
             helperText="A maximum of 7 days can be exported."
             onValueChange={(next) => {
@@ -192,25 +187,24 @@ export default function DownloadCollectionHistoryFlow({
               range.startDate || range.endDate
                 ? {
                     from: range.startDate
-                      ? parseDateInput(range.startDate) ?? undefined
+                      ? (parseDateInput(range.startDate) ?? undefined)
                       : undefined,
                     to: range.endDate
-                      ? parseDateInput(range.endDate) ?? undefined
+                      ? (parseDateInput(range.endDate) ?? undefined)
                       : undefined,
                   }
                 : undefined
             }
           />
-          <p className="text-sm text-muted-foreground">
-            A maximum of 7 days can be exported. If the table had no date range,
-            the last 7 days are preselected automatically.
+          <p className="text-xs text-muted-foreground">
+            A maximum of 7 days can be exported
           </p>
           {validationMessage ? (
             <p className="text-sm font-medium text-rose-600">
               {validationMessage}
             </p>
           ) : null}
-        </section>
+        </PanelSection>
       </SheetBody>
       <SheetFooter>
         <Button onClick={closeFlow} variant="ghost">

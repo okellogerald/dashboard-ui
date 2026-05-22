@@ -7,7 +7,7 @@ import { statementDefaultRange, toDateInputValue } from "@/shared/lib/date";
 import type { WalletStatementRange } from "@/domains/wallet/types";
 import type { StatementEntry, Wallet } from "@temboplus/tembo-dashboard";
 
-const DEFAULT_PAGE_SIZE = 15;
+const DEFAULT_PAGE_SIZE = 10;
 
 function getDefaultRange(): WalletStatementRange {
   const range = statementDefaultRange();

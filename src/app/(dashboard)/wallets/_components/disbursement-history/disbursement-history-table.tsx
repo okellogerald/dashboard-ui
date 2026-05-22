@@ -2,18 +2,13 @@ import * as React from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  Download,
   Filter,
   Loader2,
-  RotateCw,
 } from "lucide-react";
 
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import {
-  CardContent,
-  CardHeader,
-} from "@/shared/components/ui/card";
+import { CardContent } from "@/shared/components/ui/card";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import {
   Table,
@@ -27,7 +22,7 @@ import {
   formatCurrencyWithCode,
   formatTransactionTimestamp,
 } from "@/shared/lib/formatters";
-import { WalletHistoryViewSwitcher } from "@/app/(dashboard)/wallets/_components/wallet-history-view-switcher";
+import { WalletHistoryHeader } from "@/app/(dashboard)/wallets/_components/wallet-history-header";
 import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
 import type {
   DisbursementHistoryResult,
@@ -255,10 +250,8 @@ export function DisbursementHistoryTable({
 
   return (
     <>
-      <CardHeader className="flex shrink-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <WalletHistoryViewSwitcher onValueChange={onViewChange} value={view} />
-
-        <div className="flex flex-wrap items-center gap-2">
+      <WalletHistoryHeader
+        contextualControls={
           <Button onClick={onOpenFilters} size="sm" variant="outline">
             <Filter className="size-4" />
             Filters
@@ -271,22 +264,15 @@ export function DisbursementHistoryTable({
               </Badge>
             ) : null}
           </Button>
-          <Button onClick={onDownloadHistory} size="sm" variant="default">
-            <Download className="size-4" />
-            Download
-          </Button>
-          <Button
-            disabled={isFetchingHistory}
-            onClick={onRefresh}
-            size="sm"
-            variant="outline"
-          >
-            <RotateCw
-              className={isFetchingHistory ? "size-4 animate-spin" : "size-4"}
-            />
-          </Button>
-        </div>
-      </CardHeader>
+        }
+        downloadLabel="Download Transactions"
+        isRefreshing={isFetchingHistory}
+        onDownload={onDownloadHistory}
+        onRefresh={onRefresh}
+        onViewChange={onViewChange}
+        subtitle="Transaction history for this wallet"
+        view={view}
+      />
 
       <CardContent className="flex min-h-0 flex-1 flex-col gap-4">
         <div className="min-h-0 flex-1 overflow-hidden rounded-lg border">
@@ -295,17 +281,18 @@ export function DisbursementHistoryTable({
               {isInitialLoading ? (
                 <div className="inline-flex items-center gap-2 text-muted-foreground">
                   <Loader2 className="size-4 animate-spin" />
-                  Loading disbursement transactions
+                  Loading transactions…
                 </div>
               ) : historyError ? (
                 <div className="flex flex-col items-center gap-2">
                   <p className="text-sm font-medium text-foreground">
-                    Unable to load disbursement transactions
+                    Couldn&apos;t load transactions.
                   </p>
-                  <p className="max-w-md text-xs text-muted-foreground">
-                    {historyError.message ||
-                      "An unexpected error occurred while loading disbursement history."}
-                  </p>
+                  {historyError.message ? (
+                    <p className="max-w-md text-xs text-muted-foreground">
+                      {historyError.message}
+                    </p>
+                  ) : null}
                   <Button onClick={onRetry} size="sm" variant="outline">
                     Retry
                   </Button>
@@ -318,12 +305,9 @@ export function DisbursementHistoryTable({
 
                   <div className="space-y-1">
                     <p className="text-sm font-medium text-foreground">
-                      No disbursement transactions found
-                    </p>
-                    <p className="text-xs text-muted-foreground">
                       {activeFilterCount > 0
-                        ? "Try adjusting disbursement filters to see more results."
-                        : "There are no disbursement transactions for this wallet yet."}
+                        ? "No transactions match your filters."
+                        : "No transactions on this wallet yet."}
                     </p>
                   </div>
 

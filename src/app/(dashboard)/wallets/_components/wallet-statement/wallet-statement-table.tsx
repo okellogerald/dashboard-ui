@@ -3,15 +3,13 @@ import {
   CalendarIcon,
   ChevronLeft,
   ChevronRight,
-  Download,
   FileSpreadsheet,
   Loader2,
-  RotateCw,
 } from "lucide-react";
 
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { CardContent, CardHeader } from "@/shared/components/ui/card";
+import { CardContent } from "@/shared/components/ui/card";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import {
   Table,
@@ -23,7 +21,7 @@ import {
 } from "@/shared/components/ui/table";
 import { formatCurrencyWithCode } from "@/shared/lib/formatters";
 import { formatDateTimeLabel } from "@/shared/lib/date";
-import { WalletHistoryViewSwitcher } from "@/app/(dashboard)/wallets/_components/wallet-history-view-switcher";
+import { WalletHistoryHeader } from "@/app/(dashboard)/wallets/_components/wallet-history-header";
 import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
 import type { StatementEntry } from "@temboplus/tembo-dashboard";
 import type { WalletStatementRange } from "@/domains/wallet/types";
@@ -170,19 +168,18 @@ export function WalletStatementTable({
 
   return (
     <>
-      <CardHeader className="flex shrink-0 flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <WalletHistoryViewSwitcher onValueChange={onViewChange} value={view} />
-
-        <div className="flex flex-wrap items-end gap-2">
+      <WalletHistoryHeader
+        contextualControls={
           <Popover>
             <PopoverTrigger
               render={
                 <Button
                   id="statement-date-range"
                   variant="outline"
-                  className="h-7 justify-start px-2 text-xs font-medium text-foreground bg-background/70"
+                  size="sm"
+                  className="justify-start"
                 >
-                  <CalendarIcon data-icon="inline-start" />
+                  <CalendarIcon className="size-4" />
 
                   {selectedDateRange?.from ? (
                     selectedDateRange.to ? (
@@ -215,24 +212,15 @@ export function WalletStatementTable({
               </p>
             </PopoverContent>
           </Popover>
-
-          <Button onClick={onDownloadStatement} size="sm" variant="default">
-            <Download className="size-4" />
-            Download
-          </Button>
-
-          <Button
-            disabled={isFetchingStatement}
-            onClick={onRefresh}
-            size="sm"
-            variant="outline"
-          >
-            <RotateCw
-              className={isFetchingStatement ? "size-4 animate-spin" : "size-4"}
-            />
-          </Button>
-        </div>
-      </CardHeader>
+        }
+        downloadLabel="Download Statement"
+        isRefreshing={isFetchingStatement}
+        onDownload={onDownloadStatement}
+        onRefresh={onRefresh}
+        onViewChange={onViewChange}
+        subtitle="Debits, credits, and running balance over a date range"
+        view={view}
+      />
 
       <CardContent className="flex min-h-0 flex-1 flex-col gap-4">
         <div className="min-h-0 flex-1 overflow-hidden rounded-lg border">
@@ -241,17 +229,18 @@ export function WalletStatementTable({
               {isInitialLoading ? (
                 <div className="inline-flex items-center gap-2 text-muted-foreground">
                   <Loader2 className="size-4 animate-spin" />
-                  Loading wallet statement
+                  Loading statement…
                 </div>
               ) : statementError ? (
                 <div className="flex flex-col items-center gap-2">
                   <p className="text-sm font-medium text-foreground">
-                    Unable to load wallet statement
+                    Couldn&apos;t load statement.
                   </p>
-                  <p className="max-w-md text-xs text-muted-foreground">
-                    {statementError.message ||
-                      "An unexpected error occurred while loading the wallet statement."}
-                  </p>
+                  {statementError.message ? (
+                    <p className="max-w-md text-xs text-muted-foreground">
+                      {statementError.message}
+                    </p>
+                  ) : null}
                   <Button onClick={onRetry} size="sm" variant="outline">
                     Retry
                   </Button>
@@ -264,11 +253,7 @@ export function WalletStatementTable({
 
                   <div className="space-y-1">
                     <p className="text-sm font-medium text-foreground">
-                      No statement entries found
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      There are no statement entries for the selected date
-                      range.
+                      No statement entries for this range.
                     </p>
                   </div>
                 </div>

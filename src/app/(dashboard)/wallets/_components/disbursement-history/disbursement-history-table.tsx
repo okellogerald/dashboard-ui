@@ -13,7 +13,6 @@ import { Button } from "@/shared/components/ui/button";
 import {
   CardContent,
   CardHeader,
-  CardTitle,
 } from "@/shared/components/ui/card";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import {
@@ -28,6 +27,8 @@ import {
   formatCurrencyWithCode,
   formatTransactionTimestamp,
 } from "@/shared/lib/formatters";
+import { WalletHistoryViewSwitcher } from "@/app/(dashboard)/wallets/_components/wallet-history-view-switcher";
+import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
 import type {
   DisbursementHistoryResult,
   DisbursementHistoryRow,
@@ -45,6 +46,8 @@ type DisbursementHistoryTableProps = {
   onPageChange: (page: number) => void;
   onRefresh: () => void;
   onRetry: () => void;
+  onViewChange: (view: WalletHistoryView) => void;
+  view: WalletHistoryView;
   walletCurrency: string | null;
 };
 
@@ -230,6 +233,8 @@ export function DisbursementHistoryTable({
   onPageChange,
   onRefresh,
   onRetry,
+  onViewChange,
+  view,
   walletCurrency,
 }: DisbursementHistoryTableProps) {
   const pageStart = history.matchingCount
@@ -250,13 +255,8 @@ export function DisbursementHistoryTable({
 
   return (
     <>
-      <CardHeader className="flex shrink-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <CardTitle className="text-base">Transaction History</CardTitle>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {history.matchingCount} matching records
-          </p>
-        </div>
+      <CardHeader className="flex shrink-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <WalletHistoryViewSwitcher onValueChange={onViewChange} value={view} />
 
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={onOpenFilters} size="sm" variant="outline">

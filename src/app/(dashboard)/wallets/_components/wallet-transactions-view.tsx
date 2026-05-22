@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { Loader2, RefreshCw, WalletCards } from "lucide-react";
 
@@ -12,10 +13,15 @@ import { getWalletKind } from "@/shared/lib/wallet-view/presenters";
 import { CollectionTransactionHistory } from "@/app/(dashboard)/wallets/_components/collection-history/collection-transaction-history";
 import { DisbursementTransactionHistory } from "@/app/(dashboard)/wallets/_components/disbursement-history/disbursement-transaction-history";
 import { useWalletSelection } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
+import { WalletStatementView } from "@/app/(dashboard)/wallets/_components/wallet-statement/wallet-statement-view";
+import { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
 
 export function WalletTransactionsView() {
   const queryClient = useQueryClient();
   const { selectedWallet, wallets, walletsQuery } = useWalletSelection();
+  const [view, setView] = React.useState<WalletHistoryView>(
+    WalletHistoryView.TransactionsHistory,
+  );
 
   const isRefreshing =
     useIsFetching({
@@ -88,14 +94,25 @@ export function WalletTransactionsView() {
       <div className="overflow-visible p-4 h-full">
         <Card className="flex h-full min-h-0 flex-1 flex-col shadow-[0_0_40px_8px_rgba(15,23,42,0.07)]">
           {selectedWallet ? (
-            getWalletKind(selectedWallet) === "collection" ? (
+            view === WalletHistoryView.WalletStatement ? (
+              <WalletStatementView
+                key={selectedWallet.id}
+                onViewChange={setView}
+                view={view}
+                wallet={selectedWallet}
+              />
+            ) : getWalletKind(selectedWallet) === "collection" ? (
               <CollectionTransactionHistory
                 key={selectedWallet.id}
+                onViewChange={setView}
+                view={view}
                 wallet={selectedWallet}
               />
             ) : (
               <DisbursementTransactionHistory
                 key={selectedWallet.id}
+                onViewChange={setView}
+                view={view}
                 wallet={selectedWallet}
               />
             )

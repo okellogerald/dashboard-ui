@@ -4,9 +4,20 @@ import { Flow, useFlow } from "@/flows";
 import { DisbursementHistoryTable } from "@/app/(dashboard)/wallets/_components/disbursement-history/disbursement-history-table";
 import { DisbursementHistoryFiltersSheet } from "@/app/(dashboard)/wallets/_components/disbursement-history/disbursement-history-filters-sheet";
 import { useDisbursementHistory } from "@/app/(dashboard)/wallets/_components/disbursement-history/use-disbursement-history";
+import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
 import type { Wallet } from "@temboplus/tembo-dashboard";
 
-export function DisbursementTransactionHistory({ wallet }: { wallet: Wallet }) {
+type DisbursementTransactionHistoryProps = {
+  onViewChange: (view: WalletHistoryView) => void;
+  view: WalletHistoryView;
+  wallet: Wallet;
+};
+
+export function DisbursementTransactionHistory({
+  onViewChange,
+  view,
+  wallet,
+}: DisbursementTransactionHistoryProps) {
   const { startFlow } = useFlow();
   const {
     activeFilterCount,
@@ -54,6 +65,8 @@ export function DisbursementTransactionHistory({ wallet }: { wallet: Wallet }) {
         onRetry={() => {
           void refreshHistory();
         }}
+        onViewChange={onViewChange}
+        view={view}
         walletCurrency={wallet.currency}
       />
       <DisbursementHistoryFiltersSheet

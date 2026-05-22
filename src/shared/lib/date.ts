@@ -35,14 +35,14 @@ export function formatDateLabel(date: Date | string) {
   const resolved =
     typeof date === "string" ? parseDateInput(date) : startOfDay(date);
 
-  return resolved ? format(resolved, "dd MMM yyyy") : "—";
+  return resolved ? format(resolved, "dd MMM yyyy").toUpperCase() : "—";
 }
 
 export function formatDateTimeLabel(date: Date | string) {
   const resolved =
     typeof date === "string" ? new Date(date) : date;
 
-  return format(resolved, "dd MMM yyyy, HH:mm:ss");
+  return format(resolved, "dd MMM yyyy, HH:mm:ss").toUpperCase();
 }
 
 export function inclusiveDayCount(start: Date, end: Date) {

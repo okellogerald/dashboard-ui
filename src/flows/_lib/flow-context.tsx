@@ -11,6 +11,7 @@ import type {
   DisbursementHistoryFilters,
   DisbursementHistoryRow,
 } from "@/domains/disbursement/history";
+import type { WalletStatementRange } from "@/domains/wallet/types";
 import type { Wallet } from "@temboplus/tembo-dashboard";
 
 // ---------------------------------------------------------------------------
@@ -48,6 +49,7 @@ export interface FlowPropsMap {
     wallet: Wallet;
   };
   [Flow.DownloadStatement]: {
+    defaultRange?: WalletStatementRange;
     wallet: Wallet;
   };
   [Flow.CollectionTransactionDetails]: {

@@ -4,9 +4,20 @@ import { Flow, useFlow } from "@/flows";
 import { CollectionHistoryTable } from "@/app/(dashboard)/wallets/_components/collection-history/collection-history-table";
 import { CollectionHistoryFiltersSheet } from "@/app/(dashboard)/wallets/_components/collection-history/collection-history-filters-sheet";
 import { useCollectionHistory } from "@/app/(dashboard)/wallets/_components/collection-history/use-collection-history";
+import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
 import type { Wallet } from "@temboplus/tembo-dashboard";
 
-export function CollectionTransactionHistory({ wallet }: { wallet: Wallet }) {
+type CollectionTransactionHistoryProps = {
+  onViewChange: (view: WalletHistoryView) => void;
+  view: WalletHistoryView;
+  wallet: Wallet;
+};
+
+export function CollectionTransactionHistory({
+  onViewChange,
+  view,
+  wallet,
+}: CollectionTransactionHistoryProps) {
   const { startFlow } = useFlow();
   const {
     activeFilterCount,
@@ -54,6 +65,8 @@ export function CollectionTransactionHistory({ wallet }: { wallet: Wallet }) {
         onRetry={() => {
           void refreshHistory();
         }}
+        onViewChange={onViewChange}
+        view={view}
         walletCurrency={wallet.currency}
       />
       <CollectionHistoryFiltersSheet

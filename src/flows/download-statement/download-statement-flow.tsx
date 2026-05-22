@@ -39,10 +39,11 @@ function getDefaultRange(): WalletStatementRange {
   };
 }
 
-export default function DownloadStatementFlow({ wallet }: Props) {
+export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
   const { closeFlow } = useFlow();
-  const [range, setRange] =
-    React.useState<WalletStatementRange>(getDefaultRange);
+  const [range, setRange] = React.useState<WalletStatementRange>(
+    () => defaultRange ?? getDefaultRange(),
+  );
   const [isPending, setIsPending] = React.useState(false);
   const [exportFormat, setExportFormat] = React.useState<"csv" | "excel">(
     "excel",

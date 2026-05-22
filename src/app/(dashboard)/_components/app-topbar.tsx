@@ -1,25 +1,11 @@
 "use client";
 
-import {
-  ArrowLeftRight,
-  Bookmark,
-  Download,
-  EllipsisVertical,
-  Info,
-} from "lucide-react";
+import { ArrowLeftRight, Bookmark, Download, Info } from "lucide-react";
 
 import { useWalletSelection } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
-import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { Flow, useFlow } from "@/flows";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
-import { cn } from "@/shared/lib/utils";
 import { toast } from "sonner";
 
 export function AppTopbar() {
@@ -35,8 +21,8 @@ export function AppTopbar() {
 
   const canChangeWallet = wallets.length > 1;
 
-  const canSetDefault = Boolean(
-    selectedWallet && selectedWallet.id !== defaultWalletId,
+  const isDefaultWallet = Boolean(
+    selectedWallet && selectedWallet.id === defaultWalletId,
   );
 
   function handleChangeWallet() {
@@ -56,8 +42,14 @@ export function AppTopbar() {
     startFlow(Flow.DownloadStatement, { wallet: selectedWallet });
   }
 
-  function handleSetDefaultWallet() {
+  function handleToggleDefaultWallet() {
     if (!selectedWallet) {
+      return;
+    }
+
+    if (isDefaultWallet) {
+      setDefaultWallet(null);
+      toast.success(`${selectedWallet.accountName} removed as default wallet.`);
       return;
     }
 
@@ -85,8 +77,27 @@ export function AppTopbar() {
             {selectedWallet ? (
               <WalletTypeBadge wallet={selectedWallet} />
             ) : null}
-            {selectedWallet?.id === defaultWalletId ? (
-              <Bookmark className="size-4 fill-primary text-primary" />
+            {selectedWallet ? (
+              <Button
+                aria-label={
+                  isDefaultWallet
+                    ? "Remove default wallet"
+                    : "Set as default wallet"
+                }
+                aria-pressed={isDefaultWallet}
+                className="size-6 rounded-md"
+                onClick={handleToggleDefaultWallet}
+                size="icon-xs"
+                variant="ghost"
+              >
+                <Bookmark
+                  className={
+                    isDefaultWallet
+                      ? "size-4 fill-primary text-primary"
+                      : "size-4 text-muted-foreground"
+                  }
+                />
+              </Button>
             ) : null}
           </div>
           <div className="flex gap-1.5">
@@ -99,10 +110,9 @@ export function AppTopbar() {
 
         <div className="ml-auto flex items-center">
           {selectedWallet ? (
-            <div className="flex items-center">
+            <div className="flex gap-2 items-center">
               {canChangeWallet ? (
                 <Button
-                  className="rounded-r-none border-r-0"
                   onClick={handleChangeWallet}
                   size="sm"
                   variant="outline"
@@ -111,36 +121,21 @@ export function AppTopbar() {
                   Change Wallet
                 </Button>
               ) : null}
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  aria-label="Wallet actions"
-                  className={cn(
-                    buttonVariants({ size: "sm", variant: "outline" }),
-                    canChangeWallet ? "rounded-l-none px-2" : "px-2",
-                  )}
-                >
-                  <EllipsisVertical className="size-4 text-muted-foreground" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48">
-                  <DropdownMenuItem onClick={handleViewInfo}>
-                    <Info className="size-4" />
-                    View Info
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={handleDownloadStatement}>
-                    <Download className="size-4" />
-                    Download Statement
-                  </DropdownMenuItem>
-                  {canSetDefault ? (
-                    <>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={handleSetDefaultWallet}>
-                        <Bookmark className="size-4" />
-                        Set as Default
-                      </DropdownMenuItem>
-                    </>
-                  ) : null}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <Button
+                onClick={handleDownloadStatement}
+                size="sm"
+                variant="default"
+              >
+                <Download className="size-4" />
+                Download Statement
+              </Button>
+              <Button
+                aria-label="View wallet information"
+                onClick={handleViewInfo}
+                variant="outline"
+              >
+                <Info className="size-4" />
+              </Button>
             </div>
           ) : null}
         </div>

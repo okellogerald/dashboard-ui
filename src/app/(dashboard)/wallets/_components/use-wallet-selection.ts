@@ -10,7 +10,7 @@ type WalletSelectionContextValue = {
   defaultWalletId: string | null;
   selectWallet: (walletId: string) => void;
   selectedWallet: Wallet | null;
-  setDefaultWallet: (walletId: string) => void;
+  setDefaultWallet: (walletId: string | null) => void;
   wallets: Wallet[];
   walletsQuery: ReturnType<typeof WalletQueries.useFetchAllWallets>;
 };
@@ -52,7 +52,7 @@ function useWalletSelectionState(): WalletSelectionContextValue {
       setSelectedWalletId(walletId);
     },
     selectedWallet,
-    setDefaultWallet(walletId: string) {
+    setDefaultWallet(walletId: string | null) {
       UserPreferences.setDefaultWalletId(walletId);
       setDefaultWalletIdState(walletId);
     },

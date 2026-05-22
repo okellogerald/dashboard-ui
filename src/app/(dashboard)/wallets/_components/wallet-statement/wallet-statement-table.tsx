@@ -1,6 +1,8 @@
 import * as React from "react";
 import {
   CalendarIcon,
+  ChevronLeft,
+  ChevronRight,
   Download,
   FileSpreadsheet,
   Loader2,
@@ -37,17 +39,39 @@ import { Calendar } from "@/shared/components/ui/calendar";
 type WalletStatementTableProps = {
   entries: StatementEntry[];
   isFetchingStatement: boolean;
+  limit: number;
   onDownloadStatement: () => void;
   onEndDateChange: (value: string) => void;
+  onPageChange: (page: number) => void;
   onRefresh: () => void;
   onRetry: () => void;
   onStartDateChange: (value: string) => void;
   onViewChange: (view: WalletHistoryView) => void;
+  page: number;
   range: WalletStatementRange;
   statementError: Error | null;
+  totalCount: number;
+  totalPages: number;
   view: WalletHistoryView;
   walletCurrency: string | null;
 };
+
+function getVisiblePageNumbers(currentPage: number, totalPages: number) {
+  if (totalPages <= 0) {
+    return [];
+  }
+
+  const maxButtons = 5;
+  const halfWindow = Math.floor(maxButtons / 2);
+  let start = Math.max(1, currentPage - halfWindow);
+  const end = Math.min(totalPages, start + maxButtons - 1);
+
+  if (end - start + 1 < maxButtons) {
+    start = Math.max(1, end - maxButtons + 1);
+  }
+
+  return Array.from({ length: end - start + 1 }, (_, index) => start + index);
+}
 
 function resolveText(value: string | null | undefined) {
   if (!value) {
@@ -107,20 +131,29 @@ function formatDate(value: Date | null | undefined) {
 export function WalletStatementTable({
   entries,
   isFetchingStatement,
+  limit,
   onDownloadStatement,
   onEndDateChange,
+  onPageChange,
   onRefresh,
   onRetry,
   onStartDateChange,
   onViewChange,
+  page,
   range,
   statementError,
+  totalCount,
+  totalPages,
   view,
   walletCurrency,
 }: WalletStatementTableProps) {
   const isInitialLoading = isFetchingStatement && entries.length === 0;
   const shouldShowState =
     isInitialLoading || Boolean(statementError) || entries.length === 0;
+
+  const pageStart = totalCount ? (page - 1) * limit + 1 : 0;
+  const pageEnd = totalCount ? Math.min(page * limit, totalCount) : 0;
+  const visiblePageNumbers = getVisiblePageNumbers(page, totalPages);
 
   const selectedDateRange: DateRange | undefined =
     range.startDate || range.endDate
@@ -174,7 +207,12 @@ export function WalletStatementTable({
                 selected={selectedDateRange}
                 onSelect={handleDateRangeChange}
                 numberOfMonths={2}
+                max={31}
+                excludeDisabled
               />
+              <p className="border-t px-3 py-2 text-xs text-muted-foreground">
+                Select a range of up to 1 month.
+              </p>
             </PopoverContent>
           </Popover>
 
@@ -277,7 +315,9 @@ export function WalletStatementTable({
                         className="even:bg-muted/30"
                         key={`${entry.tranRefNo ?? "row"}-${index}`}
                       >
-                        <TableCell>{index + 1}</TableCell>
+                        <TableCell>
+                          {(page - 1) * limit + index + 1}
+                        </TableCell>
                         <TableCell className="text-[#6D759D]!">
                           {formatDate(entry.valueDate)}
                         </TableCell>
@@ -316,6 +356,54 @@ export function WalletStatementTable({
               </Table>
             </div>
           )}
+        </div>
+
+        <div className="flex shrink-0 flex-col gap-3 border-t pt-4 lg:flex-row lg:items-center lg:justify-between">
+          <p className="text-sm text-muted-foreground">
+            Showing {pageStart} to {pageEnd} of {totalCount} entries
+          </p>
+
+          {totalPages > 1 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                disabled={page <= 1}
+                onClick={() => {
+                  onPageChange(Math.max(1, page - 1));
+                }}
+                size="sm"
+                variant="outline"
+              >
+                <ChevronLeft className="size-4" />
+                Previous
+              </Button>
+
+              {visiblePageNumbers.map((pageNumber) => (
+                <Button
+                  className="min-w-10"
+                  key={pageNumber}
+                  onClick={() => {
+                    onPageChange(pageNumber);
+                  }}
+                  size="sm"
+                  variant={pageNumber === page ? "default" : "outline"}
+                >
+                  {pageNumber}
+                </Button>
+              ))}
+
+              <Button
+                disabled={page >= totalPages}
+                onClick={() => {
+                  onPageChange(Math.min(totalPages, page + 1));
+                }}
+                size="sm"
+                variant="outline"
+              >
+                Next
+                <ChevronRight className="size-4" />
+              </Button>
+            </div>
+          ) : null}
         </div>
       </CardContent>
     </>

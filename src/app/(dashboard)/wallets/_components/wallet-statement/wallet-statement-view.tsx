@@ -21,17 +21,23 @@ export function WalletStatementView({
   const {
     entries,
     isFetchingStatement,
+    limit,
+    page,
     range,
     refreshStatement,
     setEndDate,
+    setPage,
     setStartDate,
     statementError,
+    totalCount,
+    totalPages,
   } = useWalletStatement(wallet);
 
   return (
     <WalletStatementTable
       entries={entries}
       isFetchingStatement={isFetchingStatement}
+      limit={limit}
       onDownloadStatement={() => {
         startFlow(Flow.DownloadStatement, {
           defaultRange: range,
@@ -39,6 +45,7 @@ export function WalletStatementView({
         });
       }}
       onEndDateChange={setEndDate}
+      onPageChange={setPage}
       onRefresh={() => {
         void refreshStatement();
       }}
@@ -47,8 +54,11 @@ export function WalletStatementView({
       }}
       onStartDateChange={setStartDate}
       onViewChange={onViewChange}
+      page={page}
       range={range}
       statementError={statementError}
+      totalCount={totalCount}
+      totalPages={totalPages}
       view={view}
       walletCurrency={wallet.currency}
     />

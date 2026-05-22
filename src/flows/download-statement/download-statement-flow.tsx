@@ -142,7 +142,10 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
           </div>
         </PanelSection>
 
-        <PanelSection title="Statement Range">
+        <PanelSection
+          description="Pick the date range to include in the export."
+          title="Statement Range"
+        >
           <DateRangePicker
             onValueChange={(next) => {
               setRange({
@@ -163,9 +166,6 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
                 : undefined
             }
           />
-          <p className="text-sm text-muted-foreground">
-            An Excel file will be generated for the selected date range.
-          </p>
         </PanelSection>
         <PanelSection title="Export Format">
           <RadioGroup

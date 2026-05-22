@@ -165,7 +165,10 @@ export default function DownloadDisbursementHistoryFlow({
           </div>
         </PanelSection>
 
-        <PanelSection title="Export Range">
+        <PanelSection
+          description="Up to 7 days per export."
+          title="Export Range"
+        >
           <DateRangePicker
             helperText="A maximum of 7 days can be exported."
             onValueChange={(next) => {
@@ -187,9 +190,6 @@ export default function DownloadDisbursementHistoryFlow({
                 : undefined
             }
           />
-          <p className="text-xs text-muted-foreground">
-            A maximum of 7 days can be exported
-          </p>
           {validationMessage ? (
             <p className="text-sm font-medium text-rose-600">
               {validationMessage}

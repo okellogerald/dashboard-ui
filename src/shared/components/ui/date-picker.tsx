@@ -85,7 +85,6 @@ type DateRangePickerProps = {
   className?: string;
   helperText?: string;
   id?: string;
-  max?: number;
   onValueChange: (range: DateRange | undefined) => void;
   placeholder?: string;
   value: DateRange | undefined;
@@ -96,7 +95,6 @@ export function DateRangePicker({
   className,
   helperText,
   id,
-  max,
   onValueChange,
   placeholder = "Pick date range",
   value,
@@ -135,8 +133,6 @@ export function DateRangePicker({
           selected={value}
           onSelect={onValueChange}
           numberOfMonths={2}
-          max={max}
-          excludeDisabled
         />
         {helperText ? (
           <p className="border-t px-3 py-2 text-xs text-muted-foreground">

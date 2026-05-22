@@ -1,13 +1,20 @@
 "use client";
 
 import * as React from "react";
+import { parseISO } from "date-fns";
 
 import { WalletQueries } from "@/domains/wallet/queries";
-import { statementDefaultRange, toDateInputValue } from "@/shared/lib/date";
+import {
+  inclusiveDayCount,
+  statementDefaultRange,
+  toDateInputValue,
+} from "@/shared/lib/date";
+import { UserPreferences } from "@/shared/lib/user-preferences";
 import type { WalletStatementRange } from "@/domains/wallet/types";
 import type { StatementEntry, Wallet } from "@temboplus/tembo-dashboard";
 
 const DEFAULT_PAGE_SIZE = 10;
+const MAX_RANGE_DAYS = 31;
 
 function getDefaultRange(): WalletStatementRange {
   const range = statementDefaultRange();
@@ -17,14 +24,50 @@ function getDefaultRange(): WalletStatementRange {
   };
 }
 
+function validateRange(range: WalletStatementRange): string | null {
+  if (!range.startDate || !range.endDate) {
+    return null;
+  }
+
+  const start = parseISO(range.startDate);
+  const end = parseISO(range.endDate);
+
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return "Choose a valid start and end date.";
+  }
+
+  if (start.getTime() > end.getTime()) {
+    return "Start date cannot be after end date.";
+  }
+
+  if (inclusiveDayCount(start, end) > MAX_RANGE_DAYS) {
+    return "Date range cannot exceed 1 month.";
+  }
+
+  return null;
+}
+
 export function useWalletStatement(wallet: Wallet) {
-  const [range, setRange] = React.useState<WalletStatementRange>(getDefaultRange);
+  const [range, setRangeState] = React.useState<WalletStatementRange>(getDefaultRange);
   const [page, setPageState] = React.useState(1);
   const [limit, setLimitState] = React.useState(DEFAULT_PAGE_SIZE);
+
+  // Hydrate range from localStorage when wallet changes.
+  React.useEffect(() => {
+    const stored = UserPreferences.getWalletStatementRange(wallet.accountNo);
+    if (stored) {
+      setRangeState(stored);
+    }
+  }, [wallet.accountNo]);
+
+  const rangeError = React.useMemo(() => validateRange(range), [range]);
+  const isRangeComplete = Boolean(range.startDate && range.endDate);
+  const isRangeValid = isRangeComplete && rangeError === null;
 
   const statementQuery = WalletQueries.useFetchWalletStatement(
     wallet.accountNo,
     range,
+    { enabled: isRangeValid },
   );
 
   const allEntries: StatementEntry[] = statementQuery.data ?? [];
@@ -50,27 +93,29 @@ export function useWalletStatement(wallet: Wallet) {
     setPageState(1);
   }
 
-  function setStartDate(startDate: string) {
-    setRange((current) => ({ ...current, startDate }));
+  function setRange(next: WalletStatementRange) {
+    setRangeState(next);
     setPageState(1);
-  }
 
-  function setEndDate(endDate: string) {
-    setRange((current) => ({ ...current, endDate }));
-    setPageState(1);
+    // Only persist complete, valid ranges so a half-picked or out-of-range
+    // selection doesn't overwrite the user's last good choice.
+    if (next.startDate && next.endDate && !validateRange(next)) {
+      UserPreferences.setWalletStatementRange(wallet.accountNo, next);
+    }
   }
 
   return {
     entries: pageEntries,
     isFetchingStatement: statementQuery.isFetching,
+    isRangeValid,
     limit,
     page: safePage,
     range,
+    rangeError,
     refreshStatement,
-    setEndDate,
     setLimit,
     setPage,
-    setStartDate,
+    setRange,
     statementError: statementQuery.error,
     totalCount,
     totalPages,

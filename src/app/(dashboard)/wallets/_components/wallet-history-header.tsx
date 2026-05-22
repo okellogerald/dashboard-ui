@@ -9,6 +9,7 @@ import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wa
 type WalletHistoryHeaderProps = {
   contextualControls?: React.ReactNode;
   downloadLabel: string;
+  isDownloadDisabled?: boolean;
   isRefreshing: boolean;
   onDownload: () => void;
   onRefresh: () => void;
@@ -20,6 +21,7 @@ type WalletHistoryHeaderProps = {
 export function WalletHistoryHeader({
   contextualControls,
   downloadLabel,
+  isDownloadDisabled = false,
   isRefreshing,
   onDownload,
   onRefresh,
@@ -49,7 +51,12 @@ export function WalletHistoryHeader({
               className={isRefreshing ? "size-4 animate-spin" : "size-4"}
             />
           </Button>
-          <Button onClick={onDownload} size="sm" variant="default">
+          <Button
+            disabled={isDownloadDisabled}
+            onClick={onDownload}
+            size="sm"
+            variant="default"
+          >
             <Download className="size-4" />
             {downloadLabel}
           </Button>

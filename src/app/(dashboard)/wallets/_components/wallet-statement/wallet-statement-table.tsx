@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertTriangle,
   ChevronLeft,
   ChevronRight,
   FileSpreadsheet,
@@ -31,18 +32,19 @@ import { format, parseISO } from "date-fns";
 
 type WalletStatementTableProps = {
   entries: StatementEntry[];
+  isDownloadDisabled: boolean;
   isFetchingStatement: boolean;
   limit: number;
   onDownloadStatement: () => void;
-  onEndDateChange: (value: string) => void;
   onLimitChange: (limit: number) => void;
   onPageChange: (page: number) => void;
+  onRangeChange: (range: WalletStatementRange) => void;
   onRefresh: () => void;
   onRetry: () => void;
-  onStartDateChange: (value: string) => void;
   onViewChange: (view: WalletHistoryView) => void;
   page: number;
   range: WalletStatementRange;
+  rangeError: string | null;
   statementError: Error | null;
   totalCount: number;
   totalPages: number;
@@ -124,18 +126,19 @@ function formatDate(value: Date | null | undefined) {
 
 export function WalletStatementTable({
   entries,
+  isDownloadDisabled,
   isFetchingStatement,
   limit,
   onDownloadStatement,
-  onEndDateChange,
   onLimitChange,
   onPageChange,
+  onRangeChange,
   onRefresh,
   onRetry,
-  onStartDateChange,
   onViewChange,
   page,
   range,
+  rangeError,
   statementError,
   totalCount,
   totalPages,
@@ -144,7 +147,10 @@ export function WalletStatementTable({
 }: WalletStatementTableProps) {
   const isInitialLoading = isFetchingStatement && entries.length === 0;
   const shouldShowState =
-    isInitialLoading || Boolean(statementError) || entries.length === 0;
+    isInitialLoading ||
+    Boolean(rangeError) ||
+    Boolean(statementError) ||
+    entries.length === 0;
 
   const pageStart = totalCount ? (page - 1) * limit + 1 : 0;
   const pageEnd = totalCount ? Math.min(page * limit, totalCount) : 0;
@@ -159,8 +165,10 @@ export function WalletStatementTable({
       : undefined;
 
   const handleDateRangeChange = (date: DateRange | undefined) => {
-    onStartDateChange(date?.from ? format(date.from, "yyyy-MM-dd") : "");
-    onEndDateChange(date?.to ? format(date.to, "yyyy-MM-dd") : "");
+    onRangeChange({
+      endDate: date?.to ? format(date.to, "yyyy-MM-dd") : "",
+      startDate: date?.from ? format(date.from, "yyyy-MM-dd") : "",
+    });
   };
 
   return (
@@ -171,13 +179,13 @@ export function WalletStatementTable({
             className="w-auto"
             helperText="Select a range of up to 1 month."
             id="statement-date-range"
-            max={31}
             onValueChange={handleDateRangeChange}
             value={selectedDateRange}
             variant="outline"
           />
         }
         downloadLabel="Download Statement"
+        isDownloadDisabled={isDownloadDisabled}
         isRefreshing={isFetchingStatement}
         onDownload={onDownloadStatement}
         onRefresh={onRefresh}
@@ -190,7 +198,21 @@ export function WalletStatementTable({
         <div className="min-h-0 flex-1 overflow-hidden rounded-lg border">
           {shouldShowState ? (
             <div className="flex h-full min-h-72 items-center justify-center px-4 py-10 text-center">
-              {isInitialLoading ? (
+              {rangeError ? (
+                <div className="flex flex-col items-center gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-full bg-amber-500/15">
+                    <AlertTriangle className="size-5 text-amber-700" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-foreground">
+                      {rangeError}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Pick a date range of up to 1 month to view the statement.
+                    </p>
+                  </div>
+                </div>
+              ) : isInitialLoading ? (
                 <div className="inline-flex items-center gap-2 text-muted-foreground">
                   <Loader2 className="size-4 animate-spin" />
                   Loading statement…

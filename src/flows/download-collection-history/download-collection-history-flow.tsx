@@ -182,7 +182,6 @@ export default function DownloadCollectionHistoryFlow({
           <h3 className="text-sm font-semibold text-foreground">Export Range</h3>
           <DateRangePicker
             helperText="A maximum of 7 days can be exported."
-            max={7}
             onValueChange={(next) => {
               setRange({
                 endDate: next?.to ? format(next.to, "yyyy-MM-dd") : "",

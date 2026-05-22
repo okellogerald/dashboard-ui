@@ -21,14 +21,15 @@ export function WalletStatementView({
   const {
     entries,
     isFetchingStatement,
+    isRangeValid,
     limit,
     page,
     range,
+    rangeError,
     refreshStatement,
-    setEndDate,
     setLimit,
     setPage,
-    setStartDate,
+    setRange,
     statementError,
     totalCount,
     totalPages,
@@ -37,6 +38,7 @@ export function WalletStatementView({
   return (
     <WalletStatementTable
       entries={entries}
+      isDownloadDisabled={!isRangeValid}
       isFetchingStatement={isFetchingStatement}
       limit={limit}
       onDownloadStatement={() => {
@@ -45,19 +47,19 @@ export function WalletStatementView({
           wallet,
         });
       }}
-      onEndDateChange={setEndDate}
       onLimitChange={setLimit}
       onPageChange={setPage}
+      onRangeChange={setRange}
       onRefresh={() => {
         void refreshStatement();
       }}
       onRetry={() => {
         void refreshStatement();
       }}
-      onStartDateChange={setStartDate}
       onViewChange={onViewChange}
       page={page}
       range={range}
+      rangeError={rangeError}
       statementError={statementError}
       totalCount={totalCount}
       totalPages={totalPages}

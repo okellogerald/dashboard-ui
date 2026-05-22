@@ -16,6 +16,7 @@ type WalletHistoryHeaderProps = {
   onViewChange: (view: WalletHistoryView) => void;
   subtitle: string;
   view: WalletHistoryView;
+  showDownload?: boolean;
 };
 
 export function WalletHistoryHeader({
@@ -28,6 +29,7 @@ export function WalletHistoryHeader({
   onViewChange,
   subtitle,
   view,
+  showDownload = true,
 }: WalletHistoryHeaderProps) {
   return (
     <CardHeader className="flex shrink-0 flex-col gap-4">
@@ -41,6 +43,17 @@ export function WalletHistoryHeader({
           {contextualControls}
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {showDownload && (
+            <Button
+              disabled={isDownloadDisabled}
+              onClick={onDownload}
+              size="sm"
+              variant="outline"
+            >
+              <Download className="size-4" />
+              {downloadLabel}
+            </Button>
+          )}
           <Button
             disabled={isRefreshing}
             onClick={onRefresh}
@@ -50,15 +63,6 @@ export function WalletHistoryHeader({
             <RotateCw
               className={isRefreshing ? "size-4 animate-spin" : "size-4"}
             />
-          </Button>
-          <Button
-            disabled={isDownloadDisabled}
-            onClick={onDownload}
-            size="sm"
-            variant="default"
-          >
-            <Download className="size-4" />
-            {downloadLabel}
           </Button>
         </div>
       </div>

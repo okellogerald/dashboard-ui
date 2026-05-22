@@ -260,7 +260,7 @@ export function CollectionHistoryTable({
             ) : null}
           </Button>
         }
-        downloadLabel="Download Transactions"
+        downloadLabel="Download"
         isRefreshing={isFetchingHistory}
         onDownload={onDownloadHistory}
         onRefresh={onRefresh}

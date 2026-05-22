@@ -184,7 +184,7 @@ export function WalletStatementTable({
             variant="outline"
           />
         }
-        downloadLabel="Download Statement"
+        downloadLabel="Export"
         isDownloadDisabled={isDownloadDisabled}
         isRefreshing={isFetchingStatement}
         onDownload={onDownloadStatement}
@@ -192,6 +192,7 @@ export function WalletStatementTable({
         onViewChange={onViewChange}
         subtitle="Debits, credits, and running balance over a date range"
         view={view}
+        showDownload={false}
       />
 
       <CardContent className="flex min-h-0 flex-1 flex-col gap-4">

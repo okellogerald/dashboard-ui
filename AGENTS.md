@@ -47,6 +47,10 @@ export const GET = withAuth(async (session, request, context) => { ... });
 - Query keys: `xxxQueryKeys` (e.g. `walletQueryKeys`)
 - Always use the namespace when calling: `WalletQueries.useFetchAllWallets()`, `WalletClient.fetchAllWallets()`, `WalletService.fetchAllWallets(token)`
 
+# Git Conventions
+
+- Use Conventional Commits for commit messages.
+
 # UI Guidelines
 
 ## Consistency & Reuse

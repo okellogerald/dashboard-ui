@@ -23,11 +23,13 @@ export type DashboardSessionUser = z.infer<
 export type DashboardSession = z.infer<typeof dashboardSessionSchema>;
 
 function getSessionSecret() {
-  return (
-    process.env.TEMBO_DASHBOARD_SESSION_SECRET ??
-    process.env.AUTH_SECRET ??
-    "temboplus-dashboard-v2-dev-secret"
-  );
+  const secret = process.env.SESSION_SECRET?.trim();
+
+  if (!secret) {
+    throw new Error("SESSION_SECRET is required for dashboard sessions.");
+  }
+
+  return secret;
 }
 
 function toBase64Url(bytes: Uint8Array) {

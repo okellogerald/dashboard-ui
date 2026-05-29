@@ -50,8 +50,21 @@ export const DisbursementClient = {
   },
 
   async downloadDisbursementHistory(query: PayoutQuery) {
-    const report = await api.get<ReportDownloadResult>(
-      `/api/disbursements/download-history?${query.toSearchParams().toString()}`,
+    // Split the query into the fields the backend DTO owns (wallet scope,
+    // date range, fileFormat) and the rest (SDK filters bag).
+    const { accountNo, walletId, startDate, endDate, ...filters } =
+      query.toFilters();
+
+    const report = await api.post<ReportDownloadResult>(
+      "/api/disbursements/download-history",
+      {
+        fileFormat: "excel",
+        accountNo,
+        walletId,
+        startDate,
+        endDate,
+        filters,
+      },
     );
 
     await downloadReport(report);

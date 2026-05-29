@@ -9,18 +9,14 @@ import {
 import { withAuth } from "@/domains/auth/session";
 import { getPdfMakerBaseUrl } from "@/shared/lib/env";
 
-export const GET = withAuth(async (session, request) => {
+export const POST = withAuth(async (session, request) => {
   try {
-    const url = new URL(request.url);
+    const body = (await request.json()) as Record<string, unknown>;
 
     // The reports service uses the wallet to stamp the wallet currency on
     // the Excel column headers. It accepts either accountNo or walletId for
-    // wallet resolution. The UI is expected to supply one; reject early if
-    // neither is present so the user gets a clear error before we round-trip
-    // to the backend.
-    const hasWalletScope =
-      url.searchParams.has("accountNo") || url.searchParams.has("walletId");
-    if (!hasWalletScope) {
+    // wallet resolution. Reject early if neither is present.
+    if (!body.accountNo && !body.walletId) {
       return NextResponse.json(
         { message: "accountNo or walletId is required" },
         { status: 400 },
@@ -30,16 +26,16 @@ export const GET = withAuth(async (session, request) => {
     const result = await reportManager
       .withBaseUrl(getPdfMakerBaseUrl())
       .fetchReport({
-        fileFormat: FileFormat.EXCEL,
+        fileFormat: (body.fileFormat as FileFormat) ?? FileFormat.EXCEL,
         projectType: ProjectType.DASHBOARD,
-        query: url.searchParams,
+        input: body,
         reportType: ReportType.COLLECTION_HISTORY,
         token: session.token,
       });
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error(error)
+    console.error(error);
     const message =
       error instanceof Error
         ? error.message

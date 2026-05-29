@@ -80,15 +80,14 @@ export const WalletClient = {
     range: WalletStatementRange,
     exportFormat: "csv" | "excel",
   ) {
-    const params = new URLSearchParams({
-      accountNo,
-      startDate: range.startDate,
-      endDate: range.endDate,
-      exportFormat,
-    });
-
-    const report = await api.get<ReportDownloadResult>(
-      `/api/wallets/download-statement?${params.toString()}`,
+    const report = await api.post<ReportDownloadResult>(
+      "/api/wallets/download-statement",
+      {
+        accountNo,
+        startDate: range.startDate,
+        endDate: range.endDate,
+        fileFormat: exportFormat,
+      },
     );
 
     await downloadReport(report);

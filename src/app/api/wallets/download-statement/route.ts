@@ -18,9 +18,6 @@ export const GET = withAuth(async (session, request) => {
     const exportFormat = url.searchParams.get("exportFormat");
     const fileFormat = exportFormat === "csv" ? FileFormat.CSV : FileFormat.EXCEL;
 
-    console.log("fileformat: ", fileFormat)
-    console.log("is csv?: ", fileFormat === "csv")
-
     if (!accountNo || !startDate || !endDate) {
       return NextResponse.json(
         { message: "accountNo, startDate, and endDate are required." },

@@ -25,7 +25,7 @@ type DetailItem = {
 
 function renderWalletInfoItems(wallet: Wallet): DetailItem[] {
   const viewModel = toWalletViewModel(wallet);
-  const country = Country.from(wallet.countryCode);
+  const country = Country.fromCode(wallet.countryCode);
   const countryLabel = country
     ? `${country.flagEmoji} ${country.name}`
     : wallet.countryCode;

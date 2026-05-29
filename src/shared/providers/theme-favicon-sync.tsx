@@ -8,6 +8,8 @@ import {
   LIGHT_THEME_FAVICON,
 } from "@/shared/lib/favicon";
 
+const FAVICON_LINK_SELECTOR = 'link[rel="icon"], link[rel="shortcut icon"]';
+
 function ensureFaviconLink(rel: "icon" | "shortcut icon") {
   let link = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
 
@@ -21,18 +23,22 @@ function ensureFaviconLink(rel: "icon" | "shortcut icon") {
 }
 
 function syncFavicon(href: string) {
-  const iconLinks = [
-    ensureFaviconLink("icon"),
-    ensureFaviconLink("shortcut icon"),
-  ];
+  ensureFaviconLink("icon");
+  ensureFaviconLink("shortcut icon");
+
+  const iconLinks = document.head.querySelectorAll<HTMLLinkElement>(
+    FAVICON_LINK_SELECTOR,
+  );
 
   iconLinks.forEach((link) => {
     link.href = href;
     link.type = "image/svg+xml";
     link.removeAttribute("media");
-  });
 
-  iconLinks[0].sizes = "any";
+    if (link.rel === "icon") {
+      link.sizes = "any";
+    }
+  });
 }
 
 export function ThemeFaviconSync() {

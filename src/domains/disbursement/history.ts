@@ -1,4 +1,7 @@
-import { endOfDay, startOfDay } from "date-fns";
+import {
+  endOfDayInTimezone,
+  startOfDayInTimezone,
+} from "@temboplus/frontend-core";
 import {
   PayoutQuery,
   type PaginationDTO,
@@ -124,14 +127,14 @@ function parseAmountFilter(value: string) {
   return Number.isFinite(amount) && amount >= 0 ? amount : undefined;
 }
 
-function toQueryStart(value: string | null) {
+function toQueryStart(value: string | null, timezone: string) {
   const parsed = parseDateInput(value);
-  return parsed ? startOfDay(parsed).toISOString() : undefined;
+  return parsed ? startOfDayInTimezone(parsed, timezone).toISOString() : undefined;
 }
 
-function toQueryEnd(value: string | null) {
+function toQueryEnd(value: string | null, timezone: string) {
   const parsed = parseDateInput(value);
-  return parsed ? endOfDay(parsed).toISOString() : undefined;
+  return parsed ? endOfDayInTimezone(parsed, timezone).toISOString() : undefined;
 }
 
 function arrayToUndefined(values: string[] | undefined): string[] | undefined {
@@ -142,6 +145,7 @@ function arrayToUndefined(values: string[] | undefined): string[] | undefined {
 function toPayoutFilters(
   walletId: string,
   filters: DisbursementHistoryFilters,
+  timezone: string,
   dateRange: DisbursementHistoryDateRange = filters,
 ): PayoutFilters {
   const idIn = arrayToUndefined(filters.idIn);
@@ -149,7 +153,7 @@ function toPayoutFilters(
 
   return {
     channel: filters.channel ?? undefined,
-    endDate: toQueryEnd(dateRange.endDate),
+    endDate: toQueryEnd(dateRange.endDate, timezone),
     // When chips are present, the SDK's `*In` form wins and the scalar is
     // dropped to keep the wire query unambiguous.
     id: idIn ? undefined : trimToUndefined(filters.id),
@@ -164,7 +168,7 @@ function toPayoutFilters(
     search: trimToUndefined(filters.search),
     sortBy: filters.sortBy,
     sortOrder: filters.sortOrder,
-    startDate: toQueryStart(dateRange.startDate),
+    startDate: toQueryStart(dateRange.startDate, timezone),
     status: filters.status ?? undefined,
     walletId,
   };
@@ -173,17 +177,19 @@ function toPayoutFilters(
 export function buildDisbursementHistoryQuery(
   walletId: string,
   filters: DisbursementHistoryFilters,
+  timezone: string,
 ) {
-  return PayoutQuery.fromFilters(toPayoutFilters(walletId, filters));
+  return PayoutQuery.fromFilters(toPayoutFilters(walletId, filters, timezone));
 }
 
 export function buildDisbursementHistoryDownloadQuery(
   walletId: string,
   filters: DisbursementHistoryFilters,
   dateRange: DisbursementHistoryDateRange,
+  timezone: string,
 ) {
   return PayoutQuery.fromFilters({
-    ...toPayoutFilters(walletId, filters, dateRange),
+    ...toPayoutFilters(walletId, filters, timezone, dateRange),
     limit: DISBURSEMENT_HISTORY_DOWNLOAD_LIMIT,
     page: 1,
   });

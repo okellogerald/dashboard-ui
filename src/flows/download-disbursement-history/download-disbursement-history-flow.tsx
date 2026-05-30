@@ -80,7 +80,7 @@ export default function DownloadDisbursementHistoryFlow({
     try {
       setIsPending(true);
       await DisbursementClient.downloadDisbursementHistory(
-        buildDisbursementHistoryDownloadQuery(wallet.id, filters, range),
+        buildDisbursementHistoryDownloadQuery(wallet.id, filters, range, timezone),
         timezone,
       );
 

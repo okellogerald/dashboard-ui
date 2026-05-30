@@ -12,8 +12,10 @@ import {
   type CollectionHistoryFilters,
 } from "@/domains/collection/history";
 import type { Wallet } from "@temboplus/tembo-dashboard";
+import { useTimezone } from "@/shared/lib/timezone";
 
 export function useCollectionHistory(wallet: Wallet) {
+  const [timezone] = useTimezone();
   const [filters, setFilters] = React.useState<CollectionHistoryFilters>(
     INITIAL_COLLECTION_HISTORY_FILTERS,
   );
@@ -24,8 +26,8 @@ export function useCollectionHistory(wallet: Wallet) {
   const [isFiltersOpen, setIsFiltersOpen] = React.useState(false);
 
   const historyQuery = React.useMemo(
-    () => buildCollectionHistoryQuery(wallet.id, filters),
-    [wallet.id, filters],
+    () => buildCollectionHistoryQuery(wallet.id, filters, timezone),
+    [wallet.id, filters, timezone],
   );
 
   const collectionsQuery = CollectionQueries.useFetchCollections(

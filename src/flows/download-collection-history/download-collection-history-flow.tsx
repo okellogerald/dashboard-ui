@@ -79,7 +79,7 @@ export default function DownloadCollectionHistoryFlow({
     try {
       setIsPending(true);
       await CollectionClient.downloadCollectionHistory(
-        buildCollectionHistoryDownloadQuery(wallet.id, filters, range),
+        buildCollectionHistoryDownloadQuery(wallet.id, filters, range, timezone),
         timezone,
       );
 

@@ -12,6 +12,7 @@ import {
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  Settings,
   Users,
   WalletCards,
 } from "lucide-react";
@@ -256,6 +257,10 @@ export function AppSidebar({
                 </DropdownMenuLabel>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => router.push("/settings")}>
+                <Settings className="size-4" />
+                Settings
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => router.push("/reset-password")}>
                 <KeyRound className="size-4" />
                 Change Password

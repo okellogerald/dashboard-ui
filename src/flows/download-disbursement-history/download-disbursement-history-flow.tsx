@@ -26,6 +26,7 @@ import {
   toDateInputValue,
 } from "@/shared/lib/date";
 import { Flow, useFlow, type FlowPropsMap } from "@/flows";
+import { useTimezone } from "@/shared/lib/timezone";
 import { UnauthorizedError } from "@/shared/lib/api";
 
 type Props = FlowPropsMap[Flow.DownloadDisbursementHistory];
@@ -62,6 +63,7 @@ export default function DownloadDisbursementHistoryFlow({
   wallet,
 }: Props) {
   const { closeFlow } = useFlow();
+  const [timezone] = useTimezone();
   const [range, setRange] = React.useState<WalletStatementRange>(() =>
     getDefaultRange(filters),
   );
@@ -79,6 +81,7 @@ export default function DownloadDisbursementHistoryFlow({
       setIsPending(true);
       await DisbursementClient.downloadDisbursementHistory(
         buildDisbursementHistoryDownloadQuery(wallet.id, filters, range),
+        timezone,
       );
 
       toast.success("Disbursement history downloaded.");

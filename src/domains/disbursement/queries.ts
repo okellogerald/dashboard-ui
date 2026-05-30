@@ -41,8 +41,13 @@ export const DisbursementQueries = {
 
   useDownloadHistory() {
     return useMutation({
-      mutationFn: (query: PayoutQuery) =>
-        DisbursementClient.downloadDisbursementHistory(query),
+      mutationFn: ({
+        query,
+        timezone,
+      }: {
+        query: PayoutQuery;
+        timezone: string;
+      }) => DisbursementClient.downloadDisbursementHistory(query, timezone),
       onError: (error) => {
         if (error instanceof UnauthorizedError) {
           return;

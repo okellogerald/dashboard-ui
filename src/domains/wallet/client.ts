@@ -79,6 +79,7 @@ export const WalletClient = {
     accountNo: string,
     range: WalletStatementRange,
     exportFormat: "csv" | "excel",
+    timezone: string,
   ) {
     const report = await api.post<ReportDownloadResult>(
       "/api/wallets/download-statement",
@@ -87,6 +88,7 @@ export const WalletClient = {
         startDate: range.startDate,
         endDate: range.endDate,
         fileFormat: exportFormat,
+        timezone,
       },
     );
 

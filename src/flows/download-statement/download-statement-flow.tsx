@@ -24,6 +24,7 @@ import {
 } from "@/shared/lib/date";
 import { formatCurrency } from "@/shared/lib/formatters";
 import { useFlow, type FlowPropsMap, Flow } from "@/flows";
+import { useTimezone } from "@/shared/lib/timezone";
 import { UnauthorizedError } from "@/shared/lib/api";
 import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
@@ -57,6 +58,7 @@ const exportFormatOptions = [
 
 export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
   const { closeFlow } = useFlow();
+  const [timezone] = useTimezone();
   const [range, setRange] = React.useState<WalletStatementRange>(
     () => defaultRange ?? getDefaultRange(),
   );
@@ -80,6 +82,7 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
         wallet.accountNo,
         range,
         exportFormat,
+        timezone,
       );
       toast.success("Wallet statement downloaded.");
       closeFlow();

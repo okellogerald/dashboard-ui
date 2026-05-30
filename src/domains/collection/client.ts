@@ -47,7 +47,7 @@ export const CollectionClient = {
     return reviveSummary(response);
   },
 
-  async downloadCollectionHistory(query: CollectionQuery) {
+  async downloadCollectionHistory(query: CollectionQuery, timezone: string) {
     // Split the query into the fields the backend DTO owns (wallet scope,
     // date range, fileFormat) and the rest (SDK filters bag).
     const { accountNo, walletId, startDate, endDate, ...filters } =
@@ -61,6 +61,7 @@ export const CollectionClient = {
         walletId,
         startDate,
         endDate,
+        timezone,
         filters,
       },
     );

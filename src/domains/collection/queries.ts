@@ -41,8 +41,13 @@ export const CollectionQueries = {
 
   useDownloadHistory() {
     return useMutation({
-      mutationFn: (query: CollectionQuery) =>
-        CollectionClient.downloadCollectionHistory(query),
+      mutationFn: ({
+        query,
+        timezone,
+      }: {
+        query: CollectionQuery;
+        timezone: string;
+      }) => CollectionClient.downloadCollectionHistory(query, timezone),
       onError: (error) => {
         if (error instanceof UnauthorizedError) {
           return;

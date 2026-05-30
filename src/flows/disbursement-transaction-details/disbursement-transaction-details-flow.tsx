@@ -12,10 +12,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/shared/components/ui/sheet";
-import {
-  formatCurrencyWithCode,
-  formatTransactionTimestamp,
-} from "@/shared/lib/formatters";
+import { formatCurrencyWithCode } from "@/shared/lib/formatters";
+import { useFormatDateTime } from "@/shared/lib/timezone";
 import { Flow, useFlow, type FlowPropsMap } from "@/flows";
 
 type Props = FlowPropsMap[Flow.DisbursementTransactionDetails];
@@ -106,6 +104,7 @@ export default function DisbursementTransactionDetailsFlow({
   walletCurrency,
 }: Props) {
   const { closeFlow } = useFlow();
+  const fmtDateTime = useFormatDateTime();
   const amountCurrency = walletCurrency ?? transaction.currencyCode;
 
   const detailItems: DetailItem[] = [
@@ -115,12 +114,12 @@ export default function DisbursementTransactionDetailsFlow({
     },
     {
       label: "Created At",
-      value: formatTransactionTimestamp(transaction.createdAt),
+      value: fmtDateTime(transaction.createdAt),
     },
     {
       label: "Updated At",
       value: transaction.updatedAt
-        ? formatTransactionTimestamp(transaction.updatedAt)
+        ? fmtDateTime(transaction.updatedAt)
         : resolveText(transaction.updatedAt),
     },
     { label: "Channel", value: transaction.serviceCode },

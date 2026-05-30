@@ -38,22 +38,36 @@ export function useTimezoneDate() {
   return useTimezoneDateBase({ storageKey: STORAGE_KEY });
 }
 
+/**
+ * SDK-serialised data reaches the UI with timestamps as ISO strings; raw
+ * Date objects come from in-memory state. Each formatter accepts either,
+ * so call sites don't have to repeat `new Date(...)` wrapping.
+ */
+type DateLike = Date | string;
+
+function liftToDateLike(format: (date: Date) => string) {
+  return (value: DateLike) =>
+    format(typeof value === "string" ? new Date(value) : value);
+}
+
 /** Reactive `(date) => "25 MAY 2026"` formatter. */
 export function useFormatDate() {
-  return useFormatDateBase({ storageKey: STORAGE_KEY });
+  return liftToDateLike(useFormatDateBase({ storageKey: STORAGE_KEY }));
 }
 
 /** Reactive `(date) => "25 MAY 2026, 02:30 PM"` formatter. */
 export function useFormatDateTime() {
-  return useFormatDateTimeBase({ storageKey: STORAGE_KEY });
+  return liftToDateLike(useFormatDateTimeBase({ storageKey: STORAGE_KEY }));
 }
 
 /** Reactive `(date) => "25 MAY 2026, 02:30:45 PM"` — for audit rows. */
 export function useFormatDateTimeWithSeconds() {
-  return useFormatDateTimeWithSecondsBase({ storageKey: STORAGE_KEY });
+  return liftToDateLike(
+    useFormatDateTimeWithSecondsBase({ storageKey: STORAGE_KEY }),
+  );
 }
 
 /** Reactive `(date) => "02:30 PM"`. */
 export function useFormatTime() {
-  return useFormatTimeBase({ storageKey: STORAGE_KEY });
+  return liftToDateLike(useFormatTimeBase({ storageKey: STORAGE_KEY }));
 }

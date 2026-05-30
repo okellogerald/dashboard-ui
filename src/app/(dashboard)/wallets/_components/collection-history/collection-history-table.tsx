@@ -18,10 +18,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
-import {
-  formatCurrencyWithCode,
-  formatTransactionTimestamp,
-} from "@/shared/lib/formatters";
+import { formatCurrencyWithCode } from "@/shared/lib/formatters";
+import { useFormatDateTime } from "@/shared/lib/timezone";
 import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
 import { WalletHistoryHeader } from "@/app/(dashboard)/wallets/_components/wallet-history-header";
 import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
@@ -60,6 +58,7 @@ type CollectionHistoryColumn = {
       page: number;
       limit: number;
       walletCurrency: string | null;
+      fmtDateTime: (date: Date | string) => string;
     },
   ) => React.ReactNode;
 };
@@ -152,7 +151,7 @@ const collectionHistoryColumns: CollectionHistoryColumn[] = [
     className: "text-[#6D759D]!",
     key: "createdAt",
     label: "System Date".toUpperCase(),
-    render: (row) => formatTransactionTimestamp(row.createdAt),
+    render: (row, { fmtDateTime }) => fmtDateTime(row.createdAt),
   },
   {
     headerClassName: "w-40",
@@ -227,6 +226,8 @@ export function CollectionHistoryTable({
   view,
   walletCurrency,
 }: CollectionHistoryTableProps) {
+  const fmtDateTime = useFormatDateTime();
+
   const pageStart = history.matchingCount
     ? (history.page - 1) * history.limit + 1
     : 0;
@@ -353,6 +354,7 @@ export function CollectionHistoryTable({
                             limit: history.limit,
                             page: history.page,
                             walletCurrency,
+                            fmtDateTime,
                           })}
                         </TableCell>
                       ))}

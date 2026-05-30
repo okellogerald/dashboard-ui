@@ -20,7 +20,7 @@ import {
   TableRow,
 } from "@/shared/components/ui/table";
 import { formatCurrencyWithCode } from "@/shared/lib/formatters";
-import { formatDateTimeLabel } from "@/shared/lib/date";
+import { useFormatDateTime } from "@/shared/lib/timezone";
 import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
 import { WalletHistoryHeader } from "@/app/(dashboard)/wallets/_components/wallet-history-header";
 import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
@@ -116,14 +116,6 @@ function FlowBadge({ value }: { value: "CR" | "DR" }) {
   return <Badge className="bg-rose-500/15 text-rose-700">Debit</Badge>;
 }
 
-function formatDate(value: Date | null | undefined) {
-  if (!value) {
-    return "—";
-  }
-
-  return formatDateTimeLabel(value);
-}
-
 export function WalletStatementTable({
   entries,
   isDownloadDisabled,
@@ -145,6 +137,10 @@ export function WalletStatementTable({
   view,
   walletCurrency,
 }: WalletStatementTableProps) {
+  const fmtDateTime = useFormatDateTime();
+  const formatDate = (value: Date | null | undefined) =>
+    value ? fmtDateTime(value) : "—";
+
   const isInitialLoading = isFetchingStatement && entries.length === 0;
   const shouldShowState =
     isInitialLoading ||

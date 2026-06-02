@@ -1,0 +1,78 @@
+# Release-candidate workflow for the Dashboard app.
+#
+# Two triggers, both deliberate:
+#
+# 1. workflow_dispatch — manual button from the Actions UI. Default ref is
+#    `main`; can be overridden to any branch, tag, or SHA.
+#
+# 2. Pre-release tag push (`v*-rc.*`) — for stamping a specific commit as an
+#    RC artifact (e.g. when QA needs a fixed thing to test against).
+#
+# Production releases use a different workflow (.github/workflows/release.yml)
+# triggered only by clean semver tags (vX.Y.Z, no suffix) — pushing a v*-rc.*
+# tag will NOT trigger production.
+
+name: rc
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag, or SHA to build and push as a release candidate"
+        required: true
+        default: "main"
+
+  push:
+    tags:
+      - "v*-rc.*"
+
+concurrency:
+  group: rc-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # workflow_dispatch: use the user-supplied input.
+          # tag push: GITHUB_REF already points at the tag — leave default.
+          ref: ${{ inputs.ref || github.ref }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Resolve image tags
+        id: meta
+        run: |
+          IMAGE="ghcr.io/temboplus-frontend/dashboard"
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            # Manual run: tag floating :rc + immutable :rc-<short-sha>
+            SHORT_SHA=$(git rev-parse --short HEAD)
+            TAGS="${IMAGE}:rc,${IMAGE}:rc-${SHORT_SHA}"
+          else
+            # Tag push: tag floating :rc + the actual tag name (e.g. v0.3.0-rc.1)
+            TAGS="${IMAGE}:rc,${IMAGE}:${GITHUB_REF_NAME}"
+          fi
+          echo "tags=${TAGS}" >> "$GITHUB_OUTPUT"
+          echo "Will publish: ${TAGS}"
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.production
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          build-args: |
+            DEPLOY_ENV=staging
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -1,0 +1,69 @@
+ARG BUN_VERSION=1.3.14
+
+# Single base layer: Node 22 (Next.js runtime), Bun installed alongside for
+# workspace installs and build orchestration, ca-certificates so outbound
+# HTTPS works.
+FROM node:22-bookworm-slim AS base
+
+ARG BUN_VERSION
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates \
+  && npm install -g "bun@${BUN_VERSION}" \
+  && npm cache clean --force \
+  && rm -rf /var/lib/apt/lists/*
+
+FROM base AS deps
+WORKDIR /app
+
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+
+FROM deps AS build
+WORKDIR /app
+
+COPY . .
+RUN bun run build
+
+FROM base AS runner
+WORKDIR /app
+
+# DEPLOY_ENV selects which deploy bundle is embedded under /deploy.
+# CI passes `staging` (rc.yml) or `production` (release.yml). Default
+# `production` so a manual `docker build` on a laptop still works.
+ARG DEPLOY_ENV=production
+ARG APP_PORT=3000
+
+ENV NODE_ENV=production
+ENV PORT=${APP_PORT}
+ENV HOSTNAME=0.0.0.0
+
+RUN addgroup --system --gid 1001 nodejs \
+  && adduser --system --uid 1001 nextjs
+
+COPY --from=build /app/public ./public
+COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+# Embedded deploy bundle — the operational files a server needs to run
+# this image. Files keep their env-suffixed names so the server flow
+# matches a clone-based deploy without modification:
+#
+#   docker run --rm -v $(pwd):/out --user $(id -u):$(id -g) \
+#     ghcr.io/temboplus-frontend/dashboard:rc \
+#     cp -r /deploy/. /out/
+#   cp .env.${DEPLOY_ENV}.example .env.${DEPLOY_ENV} && vi .env.${DEPLOY_ENV}
+#   make -f Makefile.${DEPLOY_ENV} start
+#
+# The bundle is env-specific: rc.yml builds with DEPLOY_ENV=staging
+# (only staging deploy files included); release.yml builds with
+# DEPLOY_ENV=production (only production deploy files included).
+COPY docker-compose.${DEPLOY_ENV}.yml  /deploy/docker-compose.${DEPLOY_ENV}.yml
+COPY Makefile.${DEPLOY_ENV}            /deploy/Makefile.${DEPLOY_ENV}
+COPY .env.${DEPLOY_ENV}.example        /deploy/.env.${DEPLOY_ENV}.example
+
+USER nextjs
+
+EXPOSE ${APP_PORT}
+
+CMD ["node", "server.js"]

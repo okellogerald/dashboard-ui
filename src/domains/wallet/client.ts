@@ -1,17 +1,13 @@
-import { api } from "@/shared/lib/api";
-import { downloadReport } from "@/shared/lib/report-download";
+import type { ReportDownloadResult } from "@temboplus/reports-client";
+import type { StatementEntry, Wallet, WalletInfo } from "@temboplus/tembo-dashboard";
 import {
   StatementEntry as StatementEntryModel,
   WalletInfo as WalletInfoModel,
   Wallet as WalletModel,
 } from "@temboplus/tembo-dashboard";
-import type {
-  StatementEntry,
-  Wallet,
-  WalletInfo,
-} from "@temboplus/tembo-dashboard";
-import type { ReportDownloadResult } from "@temboplus/reports-client";
 import type { WalletStatementRange } from "@/domains/wallet/types";
+import { api } from "@/shared/lib/api";
+import { downloadReport } from "@/shared/lib/report-download";
 
 type WalletJson = ReturnType<Wallet["toJSON"]>;
 type WalletInfoJson = ReturnType<WalletInfo["toJSON"]>;
@@ -37,7 +33,6 @@ function reviveWalletInfo(walletInfo: WalletInfoJson) {
   return model;
 }
 
-
 export const WalletClient = {
   async fetchAllWallets() {
     const response = await api.get<WalletJson[]>("/api/wallets");
@@ -52,17 +47,12 @@ export const WalletClient = {
   },
 
   async fetchWalletBalance(accountNo: string) {
-    const response = await api.get<WalletInfoJson>(
-      `/api/wallets/${accountNo}/balance`,
-    );
+    const response = await api.get<WalletInfoJson>(`/api/wallets/${accountNo}/balance`);
 
     return reviveWalletInfo(response);
   },
 
-  async fetchWalletStatement(
-    accountNo: string,
-    range: WalletStatementRange,
-  ) {
+  async fetchWalletStatement(accountNo: string, range: WalletStatementRange) {
     const params = new URLSearchParams({
       endDate: range.endDate,
       startDate: range.startDate,
@@ -81,16 +71,13 @@ export const WalletClient = {
     exportFormat: "csv" | "excel",
     timezone: string,
   ) {
-    const report = await api.post<ReportDownloadResult>(
-      "/api/wallets/download-statement",
-      {
-        accountNo,
-        startDate: range.startDate,
-        endDate: range.endDate,
-        fileFormat: exportFormat,
-        timezone,
-      },
-    );
+    const report = await api.post<ReportDownloadResult>("/api/wallets/download-statement", {
+      accountNo,
+      startDate: range.startDate,
+      endDate: range.endDate,
+      fileFormat: exportFormat,
+      timezone,
+    });
 
     await downloadReport(report);
   },

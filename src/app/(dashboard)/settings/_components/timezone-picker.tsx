@@ -1,7 +1,7 @@
 "use client";
 
+import { TIMEZONE_OPTIONS, type TimezoneOption } from "@temboplus/frontend-core";
 import { useMemo, useState } from "react";
-
 import {
   Combobox,
   ComboboxContent,
@@ -13,10 +13,6 @@ import {
   ComboboxList,
   ComboboxSeparator,
 } from "@/shared/components/ui/combobox";
-import {
-  TIMEZONE_OPTIONS,
-  type TimezoneOption,
-} from "@temboplus/frontend-core";
 
 /**
  * Three-group timezone picker:
@@ -54,21 +50,14 @@ export function TimezonePicker({
       (opt.marketLabel?.toLowerCase().includes(trimmed) ?? false);
 
     return {
-      operating: TIMEZONE_OPTIONS.filter(
-        (o) => o.group === "operating" && matches(o),
-      ),
-      anchors: TIMEZONE_OPTIONS.filter(
-        (o) => o.group === "anchors" && matches(o),
-      ),
+      operating: TIMEZONE_OPTIONS.filter((o) => o.group === "operating" && matches(o)),
+      anchors: TIMEZONE_OPTIONS.filter((o) => o.group === "anchors" && matches(o)),
       others:
-        trimmed === ""
-          ? []
-          : TIMEZONE_OPTIONS.filter((o) => o.group === "others" && matches(o)),
+        trimmed === "" ? [] : TIMEZONE_OPTIONS.filter((o) => o.group === "others" && matches(o)),
     };
   }, [query]);
 
-  const noMatches =
-    operating.length === 0 && anchors.length === 0 && others.length === 0;
+  const noMatches = operating.length === 0 && anchors.length === 0 && others.length === 0;
 
   return (
     <Combobox
@@ -79,18 +68,12 @@ export function TimezonePicker({
       }}
       onInputValueChange={setQuery}
       isItemEqualToValue={(a, b) =>
-        (a as TimezoneOption | null)?.value ===
-        (b as TimezoneOption | null)?.value
+        (a as TimezoneOption | null)?.value === (b as TimezoneOption | null)?.value
       }
-      itemToStringLabel={(item) =>
-        (item as TimezoneOption | null)?.value ?? ""
-      }
+      itemToStringLabel={(item) => (item as TimezoneOption | null)?.value ?? ""}
     >
       <div className={className}>
-        <ComboboxInput
-          aria-label="Timezone"
-          placeholder="Search timezones..."
-        />
+        <ComboboxInput aria-label="Timezone" placeholder="Search timezones..." />
       </div>
       <ComboboxContent>
         <ComboboxList>
@@ -121,9 +104,7 @@ export function TimezonePicker({
 
           {others.length > 0 ? (
             <>
-              {operating.length > 0 || anchors.length > 0 ? (
-                <ComboboxSeparator />
-              ) : null}
+              {operating.length > 0 || anchors.length > 0 ? <ComboboxSeparator /> : null}
               <ComboboxGroup>
                 <ComboboxLabel>Other</ComboboxLabel>
                 {others.map((item) => (

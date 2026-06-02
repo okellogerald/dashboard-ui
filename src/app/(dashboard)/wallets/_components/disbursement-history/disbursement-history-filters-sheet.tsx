@@ -1,20 +1,20 @@
-import * as React from "react";
-import { format, parseISO } from "date-fns";
-
 import {
   BANK_PAYOUT_CHANNEL,
   MOBILE_PAYOUT_CHANNEL,
-  PAYOUT_STATUS,
   type PAYOUT_CHANNEL,
+  PAYOUT_STATUS,
 } from "@temboplus/tembo-dashboard";
-
+import { format, parseISO } from "date-fns";
+import type * as React from "react";
+import {
+  DisbursementHistoryDateFilterMode,
+  type DisbursementHistoryFilters,
+} from "@/domains/disbursement/history";
 import { AmountInput } from "@/shared/components/ui/amount-input";
 import { Button } from "@/shared/components/ui/button";
-import {
-  DatePicker,
-  DateRangePicker,
-} from "@/shared/components/ui/date-picker";
+import { DatePicker, DateRangePicker } from "@/shared/components/ui/date-picker";
 import { Input } from "@/shared/components/ui/input";
+import { PanelSection } from "@/shared/components/ui/panel-section";
 import {
   Select,
   SelectContent,
@@ -22,21 +22,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
-import { PanelSection } from "@/shared/components/ui/panel-section";
 import {
   Sheet,
   SheetBody,
   SheetContent,
-  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
 } from "@/shared/components/ui/sheet";
 import { TextChipInput } from "@/shared/components/ui/text-chip-input";
-import {
-  DisbursementHistoryDateFilterMode,
-  type DisbursementHistoryFilters,
-} from "@/domains/disbursement/history";
 
 function parseFilterDate(value: string | null | undefined) {
   return value ? parseISO(value) : undefined;
@@ -52,9 +46,7 @@ type DisbursementHistoryFiltersSheetProps = {
   onClose: () => void;
   onReset: () => void;
   open: boolean;
-  setDraftFilters: React.Dispatch<
-    React.SetStateAction<DisbursementHistoryFilters>
-  >;
+  setDraftFilters: React.Dispatch<React.SetStateAction<DisbursementHistoryFilters>>;
 };
 
 const payoutChannelOptions: PAYOUT_CHANNEL[] = [
@@ -95,16 +87,11 @@ export function DisbursementHistoryFiltersSheet({
           <PanelSection title="Status">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Channel
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Channel</p>
                 <Select
                   onValueChange={(value) => {
                     updateDraftFilters({
-                      channel:
-                        value === "Any Service"
-                          ? null
-                          : (value as PAYOUT_CHANNEL),
+                      channel: value === "Any Service" ? null : (value as PAYOUT_CHANNEL),
                     });
                   }}
                   value={draftFilters.channel ?? "Any Service"}
@@ -124,16 +111,11 @@ export function DisbursementHistoryFiltersSheet({
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Status
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Status</p>
                 <Select
                   onValueChange={(value) => {
                     updateDraftFilters({
-                      status:
-                        value === "Any Status"
-                          ? null
-                          : (value as PAYOUT_STATUS),
+                      status: value === "Any Status" ? null : (value as PAYOUT_STATUS),
                     });
                   }}
                   value={draftFilters.status ?? "Any Status"}
@@ -169,9 +151,7 @@ export function DisbursementHistoryFiltersSheet({
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Account Number
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Account Number</p>
                 <Input
                   className="bg-background"
                   onChange={(event) => {
@@ -184,9 +164,7 @@ export function DisbursementHistoryFiltersSheet({
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Partner Reference
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Partner Reference</p>
                 <TextChipInput
                   ariaLabel="Filter by partner reference"
                   onChange={(next) => {
@@ -202,9 +180,7 @@ export function DisbursementHistoryFiltersSheet({
           <PanelSection title="Amount">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Min. Amount
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Min. Amount</p>
                 <AmountInput
                   className="bg-background"
                   onValueChange={(value) => {
@@ -216,9 +192,7 @@ export function DisbursementHistoryFiltersSheet({
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Max. Amount
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Max. Amount</p>
                 <AmountInput
                   className="bg-background"
                   onValueChange={(value) => {
@@ -234,14 +208,11 @@ export function DisbursementHistoryFiltersSheet({
           <PanelSection title="Date">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Date Filter Mode
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Date Filter Mode</p>
                 <Select
                   onValueChange={(value) => {
                     updateDraftFilters({
-                      dateFilterMode:
-                        value as DisbursementHistoryDateFilterMode,
+                      dateFilterMode: value as DisbursementHistoryDateFilterMode,
                       endDate: null,
                       startDate: null,
                     });
@@ -252,27 +223,19 @@ export function DisbursementHistoryFiltersSheet({
                     <SelectValue placeholder="dateFilterMode" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={DisbursementHistoryDateFilterMode.On}>
-                      On
-                    </SelectItem>
+                    <SelectItem value={DisbursementHistoryDateFilterMode.On}>On</SelectItem>
                     <SelectItem value={DisbursementHistoryDateFilterMode.Between}>
                       Between
                     </SelectItem>
-                    <SelectItem value={DisbursementHistoryDateFilterMode.Before}>
-                      Before
-                    </SelectItem>
-                    <SelectItem value={DisbursementHistoryDateFilterMode.After}>
-                      After
-                    </SelectItem>
+                    <SelectItem value={DisbursementHistoryDateFilterMode.Before}>Before</SelectItem>
+                    <SelectItem value={DisbursementHistoryDateFilterMode.After}>After</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               {draftFilters.dateFilterMode === DisbursementHistoryDateFilterMode.On && (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Date
-                  </p>
+                  <p className="text-xs font-medium text-muted-foreground">Date</p>
                   <DatePicker
                     onValueChange={(date) => {
                       const value = formatFilterDate(date);
@@ -288,9 +251,7 @@ export function DisbursementHistoryFiltersSheet({
 
               {draftFilters.dateFilterMode === DisbursementHistoryDateFilterMode.Between && (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Date Range
-                  </p>
+                  <p className="text-xs font-medium text-muted-foreground">Date Range</p>
                   <DateRangePicker
                     onValueChange={(range) => {
                       updateDraftFilters({
@@ -312,9 +273,7 @@ export function DisbursementHistoryFiltersSheet({
 
               {draftFilters.dateFilterMode === DisbursementHistoryDateFilterMode.Before && (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    End Date
-                  </p>
+                  <p className="text-xs font-medium text-muted-foreground">End Date</p>
                   <DatePicker
                     onValueChange={(date) => {
                       updateDraftFilters({
@@ -329,9 +288,7 @@ export function DisbursementHistoryFiltersSheet({
 
               {draftFilters.dateFilterMode === DisbursementHistoryDateFilterMode.After && (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Start Date
-                  </p>
+                  <p className="text-xs font-medium text-muted-foreground">Start Date</p>
                   <DatePicker
                     onValueChange={(date) => {
                       updateDraftFilters({

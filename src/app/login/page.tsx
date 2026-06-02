@@ -1,5 +1,5 @@
-import { SignInForm } from "@/app/login/_components/sign-in-form";
 import Image from "next/image";
+import { SignInForm } from "@/app/login/_components/sign-in-form";
 
 export default function LoginPage() {
   return (

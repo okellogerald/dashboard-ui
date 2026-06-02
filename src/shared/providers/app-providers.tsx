@@ -1,16 +1,15 @@
 "use client";
 
-import * as React from "react";
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
-import { ThemeProvider } from "next-themes";
 import { usePathname } from "next/navigation";
+import { ThemeProvider } from "next-themes";
+import * as React from "react";
 import { toast } from "sonner";
-
-import { Toaster } from "@/shared/components/ui/sonner";
+import { AuthClient } from "@/domains/auth/client";
 import { FlowProvider } from "@/flows";
+import { Toaster } from "@/shared/components/ui/sonner";
 import { makeQueryClient } from "@/shared/lib/query-client";
 import { useIdleTimeout } from "@/shared/lib/use-idle-timeout";
-import { AuthClient } from "@/domains/auth/client";
 import { ThemeFaviconSync } from "@/shared/providers/theme-favicon-sync";
 
 function IdleTimeoutGuard({ children }: { children: React.ReactNode }) {
@@ -41,18 +40,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = React.useState(makeQueryClient);
 
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      disableTransitionOnChange
-      enableSystem
-    >
+    <ThemeProvider attribute="class" defaultTheme="system" disableTransitionOnChange enableSystem>
       <ThemeFaviconSync />
       <QueryClientProvider client={queryClient}>
         <FlowProvider>
-          <IdleTimeoutGuard>
-            {children}
-          </IdleTimeoutGuard>
+          <IdleTimeoutGuard>{children}</IdleTimeoutGuard>
         </FlowProvider>
         <Toaster closeButton position="top-right" />
       </QueryClientProvider>

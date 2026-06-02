@@ -1,16 +1,16 @@
-import { api } from "@/shared/lib/api";
-import { downloadReport } from "@/shared/lib/report-download";
-import {
-  Collection as CollectionModel,
-  TransactionSummary as TransactionSummaryModel,
-} from "@temboplus/tembo-dashboard";
+import type { ReportDownloadResult } from "@temboplus/reports-client";
 import type {
   Collection,
   CollectionQuery,
   PaginationDTO,
   TransactionSummary,
 } from "@temboplus/tembo-dashboard";
-import type { ReportDownloadResult } from "@temboplus/reports-client";
+import {
+  Collection as CollectionModel,
+  TransactionSummary as TransactionSummaryModel,
+} from "@temboplus/tembo-dashboard";
+import { api } from "@/shared/lib/api";
+import { downloadReport } from "@/shared/lib/report-download";
 
 type CollectionJson = ReturnType<Collection["toJSON"]>;
 type TransactionSummaryJson = ReturnType<TransactionSummary["toJSON"]>;
@@ -50,21 +50,17 @@ export const CollectionClient = {
   async downloadCollectionHistory(query: CollectionQuery, timezone: string) {
     // Split the query into the fields the backend DTO owns (wallet scope,
     // date range, fileFormat) and the rest (SDK filters bag).
-    const { accountNo, walletId, startDate, endDate, ...filters } =
-      query.toFilters();
+    const { accountNo, walletId, startDate, endDate, ...filters } = query.toFilters();
 
-    const report = await api.post<ReportDownloadResult>(
-      "/api/collections/download-history",
-      {
-        fileFormat: "excel",
-        accountNo,
-        walletId,
-        startDate,
-        endDate,
-        timezone,
-        filters,
-      },
-    );
+    const report = await api.post<ReportDownloadResult>("/api/collections/download-history", {
+      fileFormat: "excel",
+      accountNo,
+      walletId,
+      startDate,
+      endDate,
+      timezone,
+      filters,
+    });
 
     await downloadReport(report);
   },

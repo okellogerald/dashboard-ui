@@ -1,9 +1,8 @@
-import { getApiBaseUrl } from "@/shared/lib/env";
 import { WalletRepository } from "@temboplus/tembo-dashboard";
 import type { WalletStatementRange } from "@/domains/wallet/types";
+import { getApiBaseUrl } from "@/shared/lib/env";
 
-const repo = (token: string) =>
-  new WalletRepository({ root: getApiBaseUrl(), token });
+const repo = (token: string) => new WalletRepository({ root: getApiBaseUrl(), token });
 
 export const WalletService = {
   async fetchAllWallets(token: string) {
@@ -18,11 +17,7 @@ export const WalletService = {
     return repo(token).getWalletBalance(accountNo);
   },
 
-  async fetchWalletStatement(
-    token: string,
-    accountNo: string,
-    range: WalletStatementRange,
-  ) {
+  async fetchWalletStatement(token: string, accountNo: string, range: WalletStatementRange) {
     return repo(token).getWalletStatement({
       accountNo,
       endDate: range.endDate,

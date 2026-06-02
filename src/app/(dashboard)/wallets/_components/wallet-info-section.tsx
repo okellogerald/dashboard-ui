@@ -1,11 +1,5 @@
-import {
-  ArrowLeftRight,
-  Bookmark,
-  Download,
-  EllipsisVertical,
-  Info,
-} from "lucide-react";
-
+import type { Wallet } from "@temboplus/tembo-dashboard";
+import { ArrowLeftRight, Bookmark, Download, EllipsisVertical, Info } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { buttonVariants } from "@/shared/components/ui/button-variants";
 import { CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -17,7 +11,6 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
-import type { Wallet } from "@temboplus/tembo-dashboard";
 import { cn } from "@/shared/lib/utils";
 
 type WalletInfoSectionProps = {
@@ -39,21 +32,15 @@ export function WalletInfoSection({
   selectedWallet,
   walletsCount,
 }: WalletInfoSectionProps) {
-  const canSetDefault = Boolean(
-    selectedWallet && selectedWallet.id !== defaultWalletId,
-  );
+  const canSetDefault = Boolean(selectedWallet && selectedWallet.id !== defaultWalletId);
 
   return (
     <CardHeader>
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <CardTitle className="text-lg">
-              {selectedWallet?.accountName ?? "Wallet"}
-            </CardTitle>
-            {selectedWallet ? (
-              <WalletTypeBadge wallet={selectedWallet} />
-            ) : null}
+            <CardTitle className="text-lg">{selectedWallet?.accountName ?? "Wallet"}</CardTitle>
+            {selectedWallet ? <WalletTypeBadge wallet={selectedWallet} /> : null}
             {selectedWallet?.id === defaultWalletId ? (
               <Bookmark className="size-4 fill-primary text-primary" />
             ) : null}

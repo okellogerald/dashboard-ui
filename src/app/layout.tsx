@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-
-import { Providers } from "@/shared/providers/app-providers";
 import { DARK_THEME_FAVICON, LIGHT_THEME_FAVICON } from "@/shared/lib/favicon";
+import { Providers } from "@/shared/providers/app-providers";
 import "@/shared/styles/globals.css";
 
 export const metadata: Metadata = {

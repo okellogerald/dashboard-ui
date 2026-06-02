@@ -1,23 +1,17 @@
 "use client";
 
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
+import type { Wallet } from "@temboplus/tembo-dashboard";
 import { Loader2, RefreshCw, WalletCards } from "lucide-react";
 import { useRouter } from "next/navigation";
-
-import { Button } from "@/shared/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
-import { Separator } from "@/shared/components/ui/separator";
+import { useWalletSelection } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
 import { authQueryKeys } from "@/domains/auth/queries";
 import { walletQueryKeys } from "@/domains/wallet/queries";
-import { useWalletSelection } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
+import { Button } from "@/shared/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { Separator } from "@/shared/components/ui/separator";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
-import type { Wallet } from "@temboplus/tembo-dashboard";
 
 export function WalletBalancesView() {
   const router = useRouter();
@@ -27,8 +21,7 @@ export function WalletBalancesView() {
   const isRefreshing =
     useIsFetching({
       predicate: (query) =>
-        query.queryKey[0] === authQueryKeys.all[0] ||
-        query.queryKey[0] === walletQueryKeys.all[0],
+        query.queryKey[0] === authQueryKeys.all[0] || query.queryKey[0] === walletQueryKeys.all[0],
     }) > 0;
 
   function openWalletTransactions(wallet: Wallet) {
@@ -60,9 +53,7 @@ export function WalletBalancesView() {
           <WalletCards className="size-10 text-muted-foreground" />
           <div className="space-y-1">
             <p className="font-medium">Wallets are unavailable.</p>
-            <p className="text-sm text-muted-foreground">
-              {walletsQuery.error.message}
-            </p>
+            <p className="text-sm text-muted-foreground">{walletsQuery.error.message}</p>
           </div>
           <Button
             onClick={() => {
@@ -141,9 +132,7 @@ export function WalletBalancesView() {
                 tabIndex={0}
               >
                 <CardHeader className="gap-3">
-                  <CardTitle className="truncate text-[15px]">
-                    {wallet.accountName}
-                  </CardTitle>
+                  <CardTitle className="truncate text-[15px]">{wallet.accountName}</CardTitle>
 
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <WalletTypeBadge wallet={wallet} />
@@ -156,9 +145,7 @@ export function WalletBalancesView() {
                 </CardHeader>
 
                 <CardContent className="mt-auto space-y-1.5">
-                  <p className="text-sm text-muted-foreground">
-                    Available balance
-                  </p>
+                  <p className="text-sm text-muted-foreground">Available balance</p>
                   <p className="text-[1.5rem] font-semibold tracking-tight text-foreground">
                     {wallet.balance.toWholeNumber(true)}
                   </p>

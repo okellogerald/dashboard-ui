@@ -1,18 +1,15 @@
-import * as React from "react";
+import { COLLECTION_CHANNEL, COLLECTION_STATUS } from "@temboplus/tembo-dashboard";
 import { format, parseISO } from "date-fns";
-
+import type * as React from "react";
 import {
-  COLLECTION_CHANNEL,
-  COLLECTION_STATUS,
-} from "@temboplus/tembo-dashboard";
-
+  CollectionHistoryDateFilterMode,
+  type CollectionHistoryFilters,
+} from "@/domains/collection/history";
 import { AmountInput } from "@/shared/components/ui/amount-input";
 import { Button } from "@/shared/components/ui/button";
-import {
-  DatePicker,
-  DateRangePicker,
-} from "@/shared/components/ui/date-picker";
+import { DatePicker, DateRangePicker } from "@/shared/components/ui/date-picker";
 import { Input } from "@/shared/components/ui/input";
+import { PanelSection } from "@/shared/components/ui/panel-section";
 import {
   Select,
   SelectContent,
@@ -20,21 +17,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
-import { PanelSection } from "@/shared/components/ui/panel-section";
 import {
   Sheet,
   SheetBody,
   SheetContent,
-  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
 } from "@/shared/components/ui/sheet";
 import { TextChipInput } from "@/shared/components/ui/text-chip-input";
-import {
-  CollectionHistoryDateFilterMode,
-  type CollectionHistoryFilters,
-} from "@/domains/collection/history";
 
 function parseFilterDate(value: string | null | undefined) {
   return value ? parseISO(value) : undefined;
@@ -50,9 +41,7 @@ type CollectionHistoryFiltersSheetProps = {
   onClose: () => void;
   onReset: () => void;
   open: boolean;
-  setDraftFilters: React.Dispatch<
-    React.SetStateAction<CollectionHistoryFilters>
-  >;
+  setDraftFilters: React.Dispatch<React.SetStateAction<CollectionHistoryFilters>>;
 };
 
 export function CollectionHistoryFiltersSheet({
@@ -88,16 +77,11 @@ export function CollectionHistoryFiltersSheet({
           <PanelSection title="Status">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Channel
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Channel</p>
                 <Select
                   onValueChange={(value) => {
                     updateDraftFilters({
-                      channel:
-                        value === "Any Channel"
-                          ? null
-                          : (value as COLLECTION_CHANNEL),
+                      channel: value === "Any Channel" ? null : (value as COLLECTION_CHANNEL),
                     });
                   }}
                   value={draftFilters.channel ?? "Any Channel"}
@@ -117,16 +101,11 @@ export function CollectionHistoryFiltersSheet({
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Status
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Status</p>
                 <Select
                   onValueChange={(value) => {
                     updateDraftFilters({
-                      status:
-                        value === "Any Status"
-                          ? null
-                          : (value as COLLECTION_STATUS),
+                      status: value === "Any Status" ? null : (value as COLLECTION_STATUS),
                     });
                   }}
                   value={draftFilters.status ?? "Any Status"}
@@ -162,9 +141,7 @@ export function CollectionHistoryFiltersSheet({
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Account Number
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Account Number</p>
                 <Input
                   className="bg-background"
                   onChange={(event) => {
@@ -177,9 +154,7 @@ export function CollectionHistoryFiltersSheet({
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Partner Reference
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Partner Reference</p>
                 <TextChipInput
                   ariaLabel="Filter by partner reference"
                   onChange={(next) => {
@@ -191,9 +166,7 @@ export function CollectionHistoryFiltersSheet({
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Channel Reference
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Channel Reference</p>
                 <Input
                   className="bg-background"
                   onChange={(event) => {
@@ -212,9 +185,7 @@ export function CollectionHistoryFiltersSheet({
           <PanelSection title="Amount">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Min. Amount
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Min. Amount</p>
                 <AmountInput
                   className="bg-background"
                   onValueChange={(value) => {
@@ -226,9 +197,7 @@ export function CollectionHistoryFiltersSheet({
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Max. Amount
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Max. Amount</p>
                 <AmountInput
                   className="bg-background"
                   onValueChange={(value) => {
@@ -244,14 +213,11 @@ export function CollectionHistoryFiltersSheet({
           <PanelSection title="Date">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Date Filter Mode
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Date Filter Mode</p>
                 <Select
                   onValueChange={(value) => {
                     updateDraftFilters({
-                      dateFilterMode:
-                        value as CollectionHistoryDateFilterMode,
+                      dateFilterMode: value as CollectionHistoryDateFilterMode,
                       endDate: null,
                       startDate: null,
                     });
@@ -262,27 +228,17 @@ export function CollectionHistoryFiltersSheet({
                     <SelectValue placeholder="dateFilterMode" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={CollectionHistoryDateFilterMode.On}>
-                      On
-                    </SelectItem>
-                    <SelectItem value={CollectionHistoryDateFilterMode.Between}>
-                      Between
-                    </SelectItem>
-                    <SelectItem value={CollectionHistoryDateFilterMode.Before}>
-                      Before
-                    </SelectItem>
-                    <SelectItem value={CollectionHistoryDateFilterMode.After}>
-                      After
-                    </SelectItem>
+                    <SelectItem value={CollectionHistoryDateFilterMode.On}>On</SelectItem>
+                    <SelectItem value={CollectionHistoryDateFilterMode.Between}>Between</SelectItem>
+                    <SelectItem value={CollectionHistoryDateFilterMode.Before}>Before</SelectItem>
+                    <SelectItem value={CollectionHistoryDateFilterMode.After}>After</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               {draftFilters.dateFilterMode === CollectionHistoryDateFilterMode.On && (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Date
-                  </p>
+                  <p className="text-xs font-medium text-muted-foreground">Date</p>
                   <DatePicker
                     onValueChange={(date) => {
                       const value = formatFilterDate(date);
@@ -298,9 +254,7 @@ export function CollectionHistoryFiltersSheet({
 
               {draftFilters.dateFilterMode === CollectionHistoryDateFilterMode.Between && (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Date Range
-                  </p>
+                  <p className="text-xs font-medium text-muted-foreground">Date Range</p>
                   <DateRangePicker
                     onValueChange={(range) => {
                       updateDraftFilters({
@@ -322,9 +276,7 @@ export function CollectionHistoryFiltersSheet({
 
               {draftFilters.dateFilterMode === CollectionHistoryDateFilterMode.Before && (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    End Date
-                  </p>
+                  <p className="text-xs font-medium text-muted-foreground">End Date</p>
                   <DatePicker
                     onValueChange={(date) => {
                       updateDraftFilters({
@@ -339,9 +291,7 @@ export function CollectionHistoryFiltersSheet({
 
               {draftFilters.dateFilterMode === CollectionHistoryDateFilterMode.After && (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Start Date
-                  </p>
+                  <p className="text-xs font-medium text-muted-foreground">Start Date</p>
                   <DatePicker
                     onValueChange={(date) => {
                       updateDraftFilters({

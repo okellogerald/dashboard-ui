@@ -1,7 +1,7 @@
 "use client";
 
-import * as React from "react";
-
+import type * as React from "react";
+import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
@@ -14,7 +14,6 @@ import {
 } from "@/shared/components/ui/sheet";
 import { formatCurrencyWithCode } from "@/shared/lib/formatters";
 import { useFormatDateTime } from "@/shared/lib/timezone";
-import { Flow, useFlow, type FlowPropsMap } from "@/flows";
 
 type Props = FlowPropsMap[Flow.CollectionTransactionDetails];
 
@@ -32,11 +31,7 @@ function resolveText(value: string | null | undefined) {
   return trimmed ? trimmed : "\u2014";
 }
 
-function CopyableOptionalValue({
-  value,
-}: {
-  value: string | null | undefined;
-}) {
+function CopyableOptionalValue({ value }: { value: string | null | undefined }) {
   const resolved = resolveText(value);
 
   if (resolved === "\u2014") {
@@ -46,13 +41,7 @@ function CopyableOptionalValue({
   return <CopyableValue value={resolved} valueClassName="text-xs" />;
 }
 
-function OptionalAmount({
-  currency,
-  value,
-}: {
-  currency: string;
-  value: number | null;
-}) {
+function OptionalAmount({ currency, value }: { currency: string; value: number | null }) {
   if (value === null) {
     return <span>{"\u2014"}</span>;
   }
@@ -68,9 +57,7 @@ function StatusBadge({
   value: string;
 }) {
   if (category === "success") {
-    return (
-      <Badge className="bg-emerald-500/15 text-emerald-700">{value}</Badge>
-    );
+    return <Badge className="bg-emerald-500/15 text-emerald-700">{value}</Badge>;
   }
 
   if (category === "pending") {
@@ -85,9 +72,7 @@ function DetailGrid({ items }: { items: DetailItem[] }) {
     <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
       {items.map((item) => (
         <div className="space-y-1" key={item.label}>
-          <p className="text-xs font-medium text-muted-foreground">
-            {item.label}
-          </p>
+          <p className="text-xs font-medium text-muted-foreground">{item.label}</p>
           <div className="text-sm text-foreground">{item.value}</div>
         </div>
       ))}
@@ -95,10 +80,7 @@ function DetailGrid({ items }: { items: DetailItem[] }) {
   );
 }
 
-export default function CollectionTransactionDetailsFlow({
-  transaction,
-  walletCurrency,
-}: Props) {
+export default function CollectionTransactionDetailsFlow({ transaction, walletCurrency }: Props) {
   const { closeFlow } = useFlow();
   const fmtDateTime = useFormatDateTime();
   const amountCurrency = walletCurrency ?? transaction.currencyCode;
@@ -127,21 +109,11 @@ export default function CollectionTransactionDetailsFlow({
     },
     {
       label: "Service Fee",
-      value: (
-        <OptionalAmount
-          currency={amountCurrency}
-          value={transaction.serviceFee}
-        />
-      ),
+      value: <OptionalAmount currency={amountCurrency} value={transaction.serviceFee} />,
     },
     {
       label: "Status",
-      value: (
-        <StatusBadge
-          category={transaction.statusCategory}
-          value={transaction.status}
-        />
-      ),
+      value: <StatusBadge category={transaction.statusCategory} value={transaction.status} />,
     },
     {
       label: "Channel Reference",

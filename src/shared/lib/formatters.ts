@@ -9,10 +9,7 @@ export function formatCurrency(amount: number, currency: string = "TZS") {
   return Amount.from(amount, currency as never)!.toWholeNumber();
 }
 
-export function formatCurrencyWithCode(
-  amount: number,
-  currency: string = "TZS",
-) {
+export function formatCurrencyWithCode(amount: number, currency: string = "TZS") {
   if (!Amount.from(amount, currency as never)) {
     return `${currency} ${amount.toLocaleString("en-US")}`;
   }

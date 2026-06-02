@@ -1,32 +1,26 @@
 "use client";
 
-import * as React from "react";
 import { format } from "date-fns";
 import { Download, Loader2 } from "lucide-react";
+import * as React from "react";
 import { toast } from "sonner";
-
-import { Button } from "@/shared/components/ui/button";
-import { DateRangePicker } from "@/shared/components/ui/date-picker";
-import { PanelSection } from "@/shared/components/ui/panel-section";
-import {
-  SheetBody,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/shared/components/ui/sheet";
-import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { CollectionClient } from "@/domains/collection/client";
 import { buildCollectionHistoryDownloadQuery } from "@/domains/collection/history";
 import type { WalletStatementRange } from "@/domains/wallet/types";
+import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
+import { Button } from "@/shared/components/ui/button";
+import { DateRangePicker } from "@/shared/components/ui/date-picker";
+import { PanelSection } from "@/shared/components/ui/panel-section";
+import { SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
+import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
+import { UnauthorizedError } from "@/shared/lib/api";
 import {
   inclusiveDayCount,
   parseDateInput,
   resolveHistoryDateRange,
   toDateInputValue,
 } from "@/shared/lib/date";
-import { Flow, useFlow, type FlowPropsMap } from "@/flows";
 import { useTimezone } from "@/shared/lib/timezone";
-import { UnauthorizedError } from "@/shared/lib/api";
 
 type Props = FlowPropsMap[Flow.DownloadCollectionHistory];
 
@@ -57,15 +51,10 @@ function getValidationMessage(range: WalletStatementRange) {
   return null;
 }
 
-export default function DownloadCollectionHistoryFlow({
-  filters,
-  wallet,
-}: Props) {
+export default function DownloadCollectionHistoryFlow({ filters, wallet }: Props) {
   const { closeFlow } = useFlow();
   const [timezone] = useTimezone();
-  const [range, setRange] = React.useState<WalletStatementRange>(() =>
-    getDefaultRange(filters),
-  );
+  const [range, setRange] = React.useState<WalletStatementRange>(() => getDefaultRange(filters));
   const [isPending, setIsPending] = React.useState(false);
 
   const validationMessage = getValidationMessage(range);
@@ -90,11 +79,7 @@ export default function DownloadCollectionHistoryFlow({
         return;
       }
 
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Collection history download failed.",
-      );
+      toast.error(error instanceof Error ? error.message : "Collection history download failed.");
     } finally {
       setIsPending(false);
     }
@@ -117,20 +102,12 @@ export default function DownloadCollectionHistoryFlow({
               <WalletTypeBadge wallet={wallet} />
             </div>
             <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">
-                Channel
-              </p>
-              <div className="text-sm text-foreground">
-                {filters.channel ?? "Any Channel"}
-              </div>
+              <p className="text-xs font-medium text-muted-foreground">Channel</p>
+              <div className="text-sm text-foreground">{filters.channel ?? "Any Channel"}</div>
             </div>
             <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">
-                Status
-              </p>
-              <div className="text-sm text-foreground">
-                {filters.status ?? "Any Status"}
-              </div>
+              <p className="text-xs font-medium text-muted-foreground">Status</p>
+              <div className="text-sm text-foreground">{filters.status ?? "Any Status"}</div>
             </div>
             {filters.idIn.length || filters.id.trim() ? (
               <div className="space-y-1">
@@ -144,19 +121,13 @@ export default function DownloadCollectionHistoryFlow({
             ) : null}
             {filters.msisdn.trim() ? (
               <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Account Number
-                </p>
-                <div className="text-sm text-foreground">
-                  {filters.msisdn.trim()}
-                </div>
+                <p className="text-xs font-medium text-muted-foreground">Account Number</p>
+                <div className="text-sm text-foreground">{filters.msisdn.trim()}</div>
               </div>
             ) : null}
             {filters.referenceIn.length || filters.reference.trim() ? (
               <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Partner Reference
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Partner Reference</p>
                 <div className="text-sm text-foreground">
                   {filters.referenceIn.length
                     ? `${filters.referenceIn.length} reference${filters.referenceIn.length === 1 ? "" : "s"}`
@@ -166,21 +137,14 @@ export default function DownloadCollectionHistoryFlow({
             ) : null}
             {filters.partnerReference.trim() ? (
               <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Channel Reference
-                </p>
-                <div className="text-sm text-foreground">
-                  {filters.partnerReference.trim()}
-                </div>
+                <p className="text-xs font-medium text-muted-foreground">Channel Reference</p>
+                <div className="text-sm text-foreground">{filters.partnerReference.trim()}</div>
               </div>
             ) : null}
           </div>
         </PanelSection>
 
-        <PanelSection
-          description="Up to 7 days per export."
-          title="Export Range"
-        >
+        <PanelSection description="Up to 7 days per export." title="Export Range">
           <DateRangePicker
             helperText="A maximum of 7 days can be exported."
             onValueChange={(next) => {
@@ -195,17 +159,13 @@ export default function DownloadCollectionHistoryFlow({
                     from: range.startDate
                       ? (parseDateInput(range.startDate) ?? undefined)
                       : undefined,
-                    to: range.endDate
-                      ? (parseDateInput(range.endDate) ?? undefined)
-                      : undefined,
+                    to: range.endDate ? (parseDateInput(range.endDate) ?? undefined) : undefined,
                   }
                 : undefined
             }
           />
           {validationMessage ? (
-            <p className="text-sm font-medium text-rose-600">
-              {validationMessage}
-            </p>
+            <p className="text-sm font-medium text-rose-600">{validationMessage}</p>
           ) : null}
         </PanelSection>
       </SheetBody>

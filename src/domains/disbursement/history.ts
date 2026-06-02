@@ -1,14 +1,11 @@
+import { endOfDayInTimezone, startOfDayInTimezone } from "@temboplus/frontend-core";
 import {
-  endOfDayInTimezone,
-  startOfDayInTimezone,
-} from "@temboplus/frontend-core";
-import {
-  PayoutQuery,
-  type PaginationDTO,
   type PAYOUT_CHANNEL,
   type PAYOUT_STATUS,
+  type PaginationDTO,
   type Payout,
   type PayoutFilters,
+  PayoutQuery,
 } from "@temboplus/tembo-dashboard";
 
 import { parseDateInput } from "@/shared/lib/date";
@@ -207,9 +204,7 @@ export function createEmptyDisbursementHistoryResult(
   };
 }
 
-export function toDisbursementHistoryRow(
-  payout: Payout,
-): DisbursementHistoryRow {
+export function toDisbursementHistoryRow(payout: Payout): DisbursementHistoryRow {
   return {
     amount: payout.amount.numericValue,
     beepTransactionId: payout.beepTransactionId ?? null,
@@ -258,9 +253,7 @@ export function toDisbursementHistoryResult(data: {
   };
 }
 
-export function getDisbursementHistoryActiveFilterCount(
-  filters: DisbursementHistoryFilters,
-) {
+export function getDisbursementHistoryActiveFilterCount(filters: DisbursementHistoryFilters) {
   let count = 0;
 
   if (filters.channel) count += 1;

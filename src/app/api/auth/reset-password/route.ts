@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
 
-import {
-  AuthEndpointUnavailableError,
-  AuthService,
-} from "@/domains/auth/service";
-import { resetPasswordSchema } from "@/domains/auth/types";
+import { AuthEndpointUnavailableError, AuthService } from "@/domains/auth/service";
 import { clearDashboardSession, withAuth } from "@/domains/auth/session";
+import { resetPasswordSchema } from "@/domains/auth/types";
 
 export const POST = withAuth(async (session, request) => {
   const body = await request.json().catch(() => null);
@@ -30,13 +27,12 @@ export const POST = withAuth(async (session, request) => {
 
     return response;
   } catch (error) {
-    console.log(error)
+    console.log(error);
     if (error instanceof AuthEndpointUnavailableError) {
       return NextResponse.json({ message: error.message }, { status: 501 });
     }
 
-    const message =
-      error instanceof Error ? error.message : "Unable to reset password.";
+    const message = error instanceof Error ? error.message : "Unable to reset password.";
 
     return NextResponse.json({ message }, { status: 502 });
   }

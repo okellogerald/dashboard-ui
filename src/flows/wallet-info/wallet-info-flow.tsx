@@ -1,20 +1,13 @@
 "use client";
 
-import * as React from "react";
-
+import { Country } from "@temboplus/frontend-core";
+import type { Wallet } from "@temboplus/tembo-dashboard";
+import type * as React from "react";
+import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
 import { Button } from "@/shared/components/ui/button";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
-import {
-  SheetBody,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/shared/components/ui/sheet";
-import { useFlow, type FlowPropsMap, Flow } from "@/flows";
-import type { Wallet } from "@temboplus/tembo-dashboard";
+import { SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
 import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
-import { Country } from "@temboplus/frontend-core";
 
 type Props = FlowPropsMap[Flow.WalletInfo];
 
@@ -26,9 +19,7 @@ type DetailItem = {
 function renderWalletInfoItems(wallet: Wallet): DetailItem[] {
   const viewModel = toWalletViewModel(wallet);
   const country = Country.fromCode(wallet.countryCode);
-  const countryLabel = country
-    ? `${country.flagEmoji} ${country.name}`
-    : wallet.countryCode;
+  const countryLabel = country ? `${country.flagEmoji} ${country.name}` : wallet.countryCode;
 
   return [
     { label: "Name", value: viewModel.wallet.accountName },
@@ -39,9 +30,7 @@ function renderWalletInfoItems(wallet: Wallet): DetailItem[] {
     },
     {
       label: "Account Number",
-      value: (
-        <CopyableValue value={wallet.accountNo} valueClassName="text-xs" />
-      ),
+      value: <CopyableValue value={wallet.accountNo} valueClassName="text-xs" />,
     },
     { label: "Currency", value: wallet.currency },
     {
@@ -64,9 +53,7 @@ export default function WalletInfoFlow({ wallet }: Props) {
           <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
             {renderWalletInfoItems(wallet).map((item) => (
               <div className="space-y-1" key={item.label}>
-                <p className="text-xs font-medium text-muted-foreground">
-                  {item.label}
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">{item.label}</p>
                 <div className="text-sm text-foreground">{item.value}</div>
               </div>
             ))}

@@ -1,13 +1,10 @@
+import { endOfDayInTimezone, startOfDayInTimezone } from "@temboplus/frontend-core";
 import {
-  endOfDayInTimezone,
-  startOfDayInTimezone,
-} from "@temboplus/frontend-core";
-import {
-  CollectionQuery,
-  type Collection,
-  type CollectionFilters,
   type COLLECTION_CHANNEL,
   type COLLECTION_STATUS,
+  type Collection,
+  type CollectionFilters,
+  CollectionQuery,
   type PaginationDTO,
 } from "@temboplus/tembo-dashboard";
 
@@ -176,9 +173,7 @@ export function buildCollectionHistoryQuery(
   filters: CollectionHistoryFilters,
   timezone: string,
 ) {
-  return CollectionQuery.fromFilters(
-    toCollectionFilters(walletId, filters, timezone),
-  );
+  return CollectionQuery.fromFilters(toCollectionFilters(walletId, filters, timezone));
 }
 
 export function buildCollectionHistoryDownloadQuery(
@@ -206,9 +201,7 @@ export function createEmptyCollectionHistoryResult(
   };
 }
 
-export function toCollectionHistoryRow(
-  collection: Collection,
-): CollectionHistoryRow {
+export function toCollectionHistoryRow(collection: Collection): CollectionHistoryRow {
   return {
     accountNo: collection.accountNo,
     amount: collection.amount.numericValue,
@@ -251,9 +244,7 @@ export function toCollectionHistoryResult(data: {
   };
 }
 
-export function getCollectionHistoryActiveFilterCount(
-  filters: CollectionHistoryFilters,
-) {
+export function getCollectionHistoryActiveFilterCount(filters: CollectionHistoryFilters) {
   let count = 0;
 
   if (filters.channel) count += 1;

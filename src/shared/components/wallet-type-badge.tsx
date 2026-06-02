@@ -1,7 +1,7 @@
-import { Badge } from "@/shared/components/ui/badge";
-import { resolveWalletKind } from "@/shared/lib/wallet-view/presenters";
 import type { Wallet } from "@temboplus/tembo-dashboard";
+import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/lib/utils";
+import { resolveWalletKind } from "@/shared/lib/wallet-view/presenters";
 
 const TYPE_LABEL: Record<string, string> = {
   collection: "Collection",

@@ -1,11 +1,10 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
+import type { PayoutQuery } from "@temboplus/tembo-dashboard";
 import { toast } from "sonner";
-
 import { DisbursementClient } from "@/domains/disbursement/client";
 import { UnauthorizedError } from "@/shared/lib/api";
-import type { PayoutQuery } from "@temboplus/tembo-dashboard";
 
 export const disbursementQueryKeys = {
   all: ["disbursements"] as const,
@@ -26,7 +25,7 @@ export const DisbursementQueries = {
       queryKey:
         walletId && query
           ? disbursementQueryKeys.list(walletId, query.toQueryString())
-          : [...disbursementQueryKeys.all, "list", "idle"] as const,
+          : ([...disbursementQueryKeys.all, "list", "idle"] as const),
     });
   },
 
@@ -41,13 +40,8 @@ export const DisbursementQueries = {
 
   useDownloadHistory() {
     return useMutation({
-      mutationFn: ({
-        query,
-        timezone,
-      }: {
-        query: PayoutQuery;
-        timezone: string;
-      }) => DisbursementClient.downloadDisbursementHistory(query, timezone),
+      mutationFn: ({ query, timezone }: { query: PayoutQuery; timezone: string }) =>
+        DisbursementClient.downloadDisbursementHistory(query, timezone),
       onError: (error) => {
         if (error instanceof UnauthorizedError) {
           return;

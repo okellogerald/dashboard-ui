@@ -1,17 +1,12 @@
 "use client";
 
-import * as React from "react";
-import { parseISO } from "date-fns";
-
-import { WalletQueries } from "@/domains/wallet/queries";
-import {
-  inclusiveDayCount,
-  statementDefaultRange,
-  toDateInputValue,
-} from "@/shared/lib/date";
-import { UserPreferences } from "@/shared/lib/user-preferences";
-import type { WalletStatementRange } from "@/domains/wallet/types";
 import type { StatementEntry, Wallet } from "@temboplus/tembo-dashboard";
+import { parseISO } from "date-fns";
+import * as React from "react";
+import { WalletQueries } from "@/domains/wallet/queries";
+import type { WalletStatementRange } from "@/domains/wallet/types";
+import { inclusiveDayCount, statementDefaultRange, toDateInputValue } from "@/shared/lib/date";
+import { UserPreferences } from "@/shared/lib/user-preferences";
 
 const DEFAULT_PAGE_SIZE = 10;
 const MAX_RANGE_DAYS = 31;
@@ -64,11 +59,9 @@ export function useWalletStatement(wallet: Wallet) {
   const isRangeComplete = Boolean(range.startDate && range.endDate);
   const isRangeValid = isRangeComplete && rangeError === null;
 
-  const statementQuery = WalletQueries.useFetchWalletStatement(
-    wallet.accountNo,
-    range,
-    { enabled: isRangeValid },
-  );
+  const statementQuery = WalletQueries.useFetchWalletStatement(wallet.accountNo, range, {
+    enabled: isRangeValid,
+  });
 
   const allEntries: StatementEntry[] = statementQuery.data ?? [];
   const totalCount = allEntries.length;

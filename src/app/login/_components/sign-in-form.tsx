@@ -1,28 +1,18 @@
 "use client";
 
-import * as React from "react";
-import {
-  Check,
-  Copy,
-  EyeIcon,
-  EyeOff,
-  LoaderCircle,
-} from "lucide-react";
-import { startTransition } from "react";
+import { Check, Copy, EyeIcon, EyeOff, LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
+import * as React from "react";
+import { startTransition } from "react";
 
 import { AuthQueries } from "@/domains/auth/queries";
-import { loginSchema } from "@/domains/auth/types";
 import type { LoginCredentials } from "@/domains/auth/types";
+import { loginSchema } from "@/domains/auth/types";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/components/ui/input-group";
 import { Label } from "@/shared/components/ui/label";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/shared/components/ui/input-group";
 
 type FieldErrors = Partial<Record<keyof LoginCredentials, string>>;
 
@@ -139,9 +129,7 @@ export function SignInForm() {
                   type="email"
                   value={values.email}
                 />
-                {errors.email ? (
-                  <p className="text-sm text-destructive">{errors.email}</p>
-                ) : null}
+                {errors.email ? <p className="text-sm text-destructive">{errors.email}</p> : null}
               </div>
 
               <div className="space-y-2">
@@ -154,9 +142,7 @@ export function SignInForm() {
                     aria-invalid={Boolean(errors.password)}
                     autoComplete="current-password"
                     id="password"
-                    onChange={(event) =>
-                      updateValue("password", event.target.value)
-                    }
+                    onChange={(event) => updateValue("password", event.target.value)}
                     // placeholder="Enter your password"
                     type={seePassword ? "text" : "password"}
                     value={values.password}
@@ -166,11 +152,7 @@ export function SignInForm() {
                     onClick={toggleSeePassword}
                     className="cursor-pointer"
                   >
-                    {seePassword ? (
-                      <EyeIcon className="size-4" />
-                    ) : (
-                      <EyeOff className="size-4" />
-                    )}
+                    {seePassword ? <EyeIcon className="size-4" /> : <EyeOff className="size-4" />}
                   </InputGroupAddon>
                 </InputGroup>
                 {errors.password ? (
@@ -184,9 +166,7 @@ export function SignInForm() {
                 size="lg"
                 type="submit"
               >
-                {loginAction.isPending ? (
-                  <LoaderCircle className="size-4 animate-spin" />
-                ) : null}
+                {loginAction.isPending ? <LoaderCircle className="size-4 animate-spin" /> : null}
                 Sign in
               </Button>
             </form>
@@ -201,9 +181,7 @@ export function SignInForm() {
             </p>
           </div>
           <div className="w-full space-y-2">
-            <h3 className="text-sm font-medium text-on-surface-container">
-              Support Email
-            </h3>
+            <h3 className="text-sm font-medium text-on-surface-container">Support Email</h3>
             <div className="flex w-full items-center gap-2">
               <div className="min-w-0 flex-1 rounded-lg bg-white px-3 py-2 text-sm text-on-surface">
                 <span className="block truncate">{SUPPORT_EMAIL}</span>

@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-
-import { TransferService } from "@/domains/transfer/service";
 import { withAuth } from "@/domains/auth/session";
+import { TransferService } from "@/domains/transfer/service";
 
 const transferBodySchema = z.object({
   amount: z.number().int().positive("Amount must be a positive integer."),
@@ -17,10 +16,7 @@ export const POST = withAuth(async (session, request) => {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json(
-      { message: "Invalid JSON body." },
-      { status: 400 },
-    );
+    return NextResponse.json({ message: "Invalid JSON body." }, { status: 400 });
   }
 
   const parsed = transferBodySchema.safeParse(body);
@@ -32,14 +28,13 @@ export const POST = withAuth(async (session, request) => {
   }
 
   try {
-    console.log("data: ", parsed.data)
+    console.log("data: ", parsed.data);
     const result = await TransferService.executeTransfer(session.token, parsed.data);
 
     return NextResponse.json(result);
   } catch (error) {
-    console.log("error: ", error)
-    const message =
-      error instanceof Error ? error.message : "Transfer failed.";
+    console.log("error: ", error);
+    const message = error instanceof Error ? error.message : "Transfer failed.";
 
     return NextResponse.json({ message }, { status: 502 });
   }

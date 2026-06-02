@@ -6,9 +6,7 @@ import { Flow, type FlowPropsMap } from "@/flows/_lib/flow-context";
 // Registry types
 // ---------------------------------------------------------------------------
 
-type FlowComponent = React.LazyExoticComponent<
-  React.ComponentType<FlowPropsMap[Flow]>
->;
+type FlowComponent = React.LazyExoticComponent<React.ComponentType<FlowPropsMap[Flow]>>;
 export type FlowMode = "modal" | "sheet";
 
 export type FlowRegistryEntry = {
@@ -42,10 +40,7 @@ export const flowRegistry = new Map<Flow, FlowRegistryEntry>([
     Flow.DownloadCollectionHistory,
     {
       component: lazyFlowComponent(
-        () =>
-          import(
-            "@/flows/download-collection-history/download-collection-history-flow"
-          ),
+        () => import("@/flows/download-collection-history/download-collection-history-flow"),
       ),
       mode: "sheet",
     },
@@ -54,10 +49,7 @@ export const flowRegistry = new Map<Flow, FlowRegistryEntry>([
     Flow.DownloadDisbursementHistory,
     {
       component: lazyFlowComponent(
-        () =>
-          import(
-            "@/flows/download-disbursement-history/download-disbursement-history-flow"
-          ),
+        () => import("@/flows/download-disbursement-history/download-disbursement-history-flow"),
       ),
       mode: "sheet",
     },
@@ -66,10 +58,7 @@ export const flowRegistry = new Map<Flow, FlowRegistryEntry>([
     Flow.CollectionTransactionDetails,
     {
       component: lazyFlowComponent(
-        () =>
-          import(
-            "@/flows/collection-transaction-details/collection-transaction-details-flow"
-          ),
+        () => import("@/flows/collection-transaction-details/collection-transaction-details-flow"),
       ),
       mode: "sheet",
     },
@@ -79,9 +68,7 @@ export const flowRegistry = new Map<Flow, FlowRegistryEntry>([
     {
       component: lazyFlowComponent(
         () =>
-          import(
-            "@/flows/disbursement-transaction-details/disbursement-transaction-details-flow"
-          ),
+          import("@/flows/disbursement-transaction-details/disbursement-transaction-details-flow"),
       ),
       mode: "sheet",
     },
@@ -89,27 +76,21 @@ export const flowRegistry = new Map<Flow, FlowRegistryEntry>([
   [
     Flow.Transfer,
     {
-      component: lazyFlowComponent(
-        () => import("@/flows/transfer/transfer-flow"),
-      ),
+      component: lazyFlowComponent(() => import("@/flows/transfer/transfer-flow")),
       mode: "sheet",
     },
   ],
   [
     Flow.WalletInfo,
     {
-      component: lazyFlowComponent(
-        () => import("@/flows/wallet-info/wallet-info-flow"),
-      ),
+      component: lazyFlowComponent(() => import("@/flows/wallet-info/wallet-info-flow")),
       mode: "sheet",
     },
   ],
   [
     Flow.ChangeWallet,
     {
-      component: lazyFlowComponent(
-        () => import("@/flows/change-wallet/change-wallet-flow"),
-      ),
+      component: lazyFlowComponent(() => import("@/flows/change-wallet/change-wallet-flow")),
       mode: "sheet",
     },
   ],

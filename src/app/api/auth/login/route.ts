@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { AuthService } from "@/domains/auth/service";
+import { buildDashboardSession, setDashboardSession } from "@/domains/auth/session";
 import { loginSchema } from "@/domains/auth/types";
-import {
-  buildDashboardSession,
-  setDashboardSession,
-} from "@/domains/auth/session";
 
 function getErrorStatusCode(error: unknown) {
   if (
@@ -59,14 +56,10 @@ export async function POST(request: Request) {
     const statusCode = getErrorStatusCode(error);
 
     if (statusCode === 401 || statusCode === 403) {
-      return NextResponse.json(
-        { message: "Invalid email or password." },
-        { status: 401 },
-      );
+      return NextResponse.json({ message: "Invalid email or password." }, { status: 401 });
     }
 
-    const message =
-      error instanceof Error ? error.message : "Unable to sign in.";
+    const message = error instanceof Error ? error.message : "Unable to sign in.";
 
     return NextResponse.json({ message }, { status: 502 });
   }

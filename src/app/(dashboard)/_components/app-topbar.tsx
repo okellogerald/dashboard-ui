@@ -1,29 +1,20 @@
 "use client";
 
 import { ArrowLeftRight, Bookmark, Download, Info } from "lucide-react";
-
+import { toast } from "sonner";
 import { useWalletSelection } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
+import { Flow, useFlow } from "@/flows";
 import { Button } from "@/shared/components/ui/button";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
-import { Flow, useFlow } from "@/flows";
-import { toast } from "sonner";
 
 export function AppTopbar() {
   const { startFlow } = useFlow();
-  const {
-    defaultWalletId,
-    selectWallet,
-    selectedWallet,
-    setDefaultWallet,
-    wallets,
-    walletsQuery,
-  } = useWalletSelection();
+  const { defaultWalletId, selectWallet, selectedWallet, setDefaultWallet, wallets, walletsQuery } =
+    useWalletSelection();
 
   const canChangeWallet = wallets.length > 1;
 
-  const isDefaultWallet = Boolean(
-    selectedWallet && selectedWallet.id === defaultWalletId,
-  );
+  const isDefaultWallet = Boolean(selectedWallet && selectedWallet.id === defaultWalletId);
 
   function handleChangeWallet() {
     startFlow(Flow.ChangeWallet, {
@@ -74,16 +65,10 @@ export function AppTopbar() {
               {selectedWallet?.accountName ??
                 (walletsQuery.isLoading ? "Loading wallet" : "Wallet")}
             </h1>
-            {selectedWallet ? (
-              <WalletTypeBadge wallet={selectedWallet} />
-            ) : null}
+            {selectedWallet ? <WalletTypeBadge wallet={selectedWallet} /> : null}
             {selectedWallet ? (
               <Button
-                aria-label={
-                  isDefaultWallet
-                    ? "Remove default wallet"
-                    : "Set as default wallet"
-                }
+                aria-label={isDefaultWallet ? "Remove default wallet" : "Set as default wallet"}
                 aria-pressed={isDefaultWallet}
                 className="size-6 rounded-md"
                 onClick={handleToggleDefaultWallet}
@@ -112,20 +97,12 @@ export function AppTopbar() {
           {selectedWallet ? (
             <div className="flex gap-2 items-center">
               {canChangeWallet ? (
-                <Button
-                  onClick={handleChangeWallet}
-                  size="sm"
-                  variant="outline"
-                >
+                <Button onClick={handleChangeWallet} size="sm" variant="outline">
                   <ArrowLeftRight className="size-4" />
                   Change Wallet
                 </Button>
               ) : null}
-              <Button
-                onClick={handleDownloadStatement}
-                size="sm"
-                variant="default"
-              >
+              <Button onClick={handleDownloadStatement} size="sm" variant="default">
                 <Download className="size-4" />
                 Download Statement
               </Button>

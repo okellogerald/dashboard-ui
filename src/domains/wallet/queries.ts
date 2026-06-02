@@ -7,19 +7,11 @@ import type { WalletStatementRange } from "@/domains/wallet/types";
 
 export const walletQueryKeys = {
   all: ["wallets"] as const,
-  balance: (accountNo: string) =>
-    [...walletQueryKeys.all, "balance", accountNo] as const,
-  detail: (accountNo: string) =>
-    [...walletQueryKeys.all, "detail", accountNo] as const,
+  balance: (accountNo: string) => [...walletQueryKeys.all, "balance", accountNo] as const,
+  detail: (accountNo: string) => [...walletQueryKeys.all, "detail", accountNo] as const,
   list: () => [...walletQueryKeys.all, "list"] as const,
   statement: (accountNo: string, range: WalletStatementRange) =>
-    [
-      ...walletQueryKeys.all,
-      "statement",
-      accountNo,
-      range.startDate,
-      range.endDate,
-    ] as const,
+    [...walletQueryKeys.all, "statement", accountNo, range.startDate, range.endDate] as const,
 };
 
 export const WalletQueries = {
@@ -37,21 +29,18 @@ export const WalletQueries = {
       queryFn: () => WalletClient.fetchWalletInfo(accountNo!),
       queryKey: accountNo
         ? walletQueryKeys.detail(accountNo)
-        : [...walletQueryKeys.all, "detail", "idle"] as const,
+        : ([...walletQueryKeys.all, "detail", "idle"] as const),
       staleTime: 0,
     });
   },
 
-  useFetchWalletBalance(
-    accountNo: string | null,
-    options?: { enabled?: boolean },
-  ) {
+  useFetchWalletBalance(accountNo: string | null, options?: { enabled?: boolean }) {
     return useQuery({
       enabled: Boolean(accountNo) && options?.enabled !== false,
       queryFn: () => WalletClient.fetchWalletBalance(accountNo!),
       queryKey: accountNo
         ? walletQueryKeys.balance(accountNo)
-        : [...walletQueryKeys.all, "balance", "idle"] as const,
+        : ([...walletQueryKeys.all, "balance", "idle"] as const),
       staleTime: 0,
     });
   },
@@ -67,7 +56,7 @@ export const WalletQueries = {
       queryKey:
         accountNo && range
           ? walletQueryKeys.statement(accountNo, range)
-          : [...walletQueryKeys.all, "statement", "idle"] as const,
+          : ([...walletQueryKeys.all, "statement", "idle"] as const),
       staleTime: 0,
     });
   },

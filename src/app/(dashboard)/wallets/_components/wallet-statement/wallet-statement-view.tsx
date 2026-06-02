@@ -1,10 +1,10 @@
 "use client";
 
-import { Flow, useFlow } from "@/flows";
-import { WalletStatementTable } from "@/app/(dashboard)/wallets/_components/wallet-statement/wallet-statement-table";
-import { useWalletStatement } from "@/app/(dashboard)/wallets/_components/wallet-statement/use-wallet-statement";
-import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
 import type { Wallet } from "@temboplus/tembo-dashboard";
+import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
+import { useWalletStatement } from "@/app/(dashboard)/wallets/_components/wallet-statement/use-wallet-statement";
+import { WalletStatementTable } from "@/app/(dashboard)/wallets/_components/wallet-statement/wallet-statement-table";
+import { Flow, useFlow } from "@/flows";
 
 type WalletStatementViewProps = {
   onViewChange: (view: WalletHistoryView) => void;
@@ -12,11 +12,7 @@ type WalletStatementViewProps = {
   wallet: Wallet;
 };
 
-export function WalletStatementView({
-  onViewChange,
-  view,
-  wallet,
-}: WalletStatementViewProps) {
+export function WalletStatementView({ onViewChange, view, wallet }: WalletStatementViewProps) {
   const { startFlow } = useFlow();
   const {
     entries,

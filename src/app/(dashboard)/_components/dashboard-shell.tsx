@@ -3,8 +3,8 @@
 import * as React from "react";
 
 import { AppSidebar } from "@/app/(dashboard)/_components/app-sidebar";
-import { FlowOutlet } from "@/flows";
 import { WalletSelectionProvider } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
+import { FlowOutlet } from "@/flows";
 import { UserPreferences } from "@/shared/lib/user-preferences";
 import { cn } from "@/shared/lib/utils";
 
@@ -37,9 +37,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             }}
           />
           <div className="flex min-h-screen min-w-0 flex-col">
-            <main className="flex min-h-0 flex-1 flex-col">
-              {children}
-            </main>
+            <main className="flex min-h-0 flex-1 flex-col">{children}</main>
           </div>
         </WalletSelectionProvider>
       </div>

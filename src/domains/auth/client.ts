@@ -1,6 +1,5 @@
-import { api } from "@/shared/lib/api";
-import { User as AuthUserModel } from "@temboplus/tembo-dashboard";
 import type { User as AuthUser } from "@temboplus/tembo-dashboard";
+import { User as AuthUserModel } from "@temboplus/tembo-dashboard";
 import type {
   LoginCredentials,
   LoginResponse,
@@ -10,6 +9,7 @@ import type {
   SessionResponse,
   SessionUser,
 } from "@/domains/auth/types";
+import { api } from "@/shared/lib/api";
 
 function reviveSessionUser(user: SessionUser): AuthUser {
   return AuthUserModel.fromJson({
@@ -36,9 +36,6 @@ export const AuthClient = {
   },
 
   async resetPassword(credentials: ResetPasswordCredentials) {
-    return api.post<ResetPasswordResponse>(
-      "/api/auth/reset-password",
-      credentials,
-    );
+    return api.post<ResetPasswordResponse>("/api/auth/reset-password", credentials);
   },
 };

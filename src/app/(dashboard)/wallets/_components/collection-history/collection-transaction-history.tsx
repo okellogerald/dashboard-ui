@@ -1,11 +1,11 @@
 "use client";
 
-import { Flow, useFlow } from "@/flows";
-import { CollectionHistoryTable } from "@/app/(dashboard)/wallets/_components/collection-history/collection-history-table";
+import type { Wallet } from "@temboplus/tembo-dashboard";
 import { CollectionHistoryFiltersSheet } from "@/app/(dashboard)/wallets/_components/collection-history/collection-history-filters-sheet";
+import { CollectionHistoryTable } from "@/app/(dashboard)/wallets/_components/collection-history/collection-history-table";
 import { useCollectionHistory } from "@/app/(dashboard)/wallets/_components/collection-history/use-collection-history";
 import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
-import type { Wallet } from "@temboplus/tembo-dashboard";
+import { Flow, useFlow } from "@/flows";
 
 type CollectionTransactionHistoryProps = {
   onViewChange: (view: WalletHistoryView) => void;

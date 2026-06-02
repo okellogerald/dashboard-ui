@@ -19,11 +19,7 @@ export function SettingsView() {
             label="Timezone"
             helper="Drives how dates and times are rendered across the dashboard, and is forwarded to downloaded reports."
           >
-            <TimezonePicker
-              className="w-full sm:w-80"
-              value={timezone}
-              onChange={setTimezone}
-            />
+            <TimezonePicker className="w-full sm:w-80" value={timezone} onChange={setTimezone} />
           </SettingsRow>
         </SettingsGroup>
       </div>
@@ -31,13 +27,7 @@ export function SettingsView() {
   );
 }
 
-function SettingsGroup({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function SettingsGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-3">
       <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
@@ -61,9 +51,7 @@ function SettingsRow({
         <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
           {label}
         </div>
-        {helper ? (
-          <p className="text-xs text-muted-foreground">{helper}</p>
-        ) : null}
+        {helper ? <p className="text-xs text-muted-foreground">{helper}</p> : null}
       </div>
       <div className="flex flex-shrink-0 sm:items-start">{children}</div>
     </div>

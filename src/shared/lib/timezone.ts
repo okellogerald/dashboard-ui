@@ -46,8 +46,7 @@ export function useTimezoneDate() {
 type DateLike = Date | string;
 
 function liftToDateLike(format: (date: Date) => string) {
-  return (value: DateLike) =>
-    format(typeof value === "string" ? new Date(value) : value);
+  return (value: DateLike) => format(typeof value === "string" ? new Date(value) : value);
 }
 
 /** Reactive `(date) => "25 MAY 2026"` formatter. */
@@ -62,9 +61,7 @@ export function useFormatDateTime() {
 
 /** Reactive `(date) => "25 MAY 2026, 02:30:45 PM"` — for audit rows. */
 export function useFormatDateTimeWithSeconds() {
-  return liftToDateLike(
-    useFormatDateTimeWithSecondsBase({ storageKey: STORAGE_KEY }),
-  );
+  return liftToDateLike(useFormatDateTimeWithSecondsBase({ storageKey: STORAGE_KEY }));
 }
 
 /** Reactive `(date) => "02:30 PM"`. */

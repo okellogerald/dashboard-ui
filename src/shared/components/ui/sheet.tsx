@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import type * as React from "react";
 
 import {
   Dialog,
@@ -41,10 +41,7 @@ function SheetContent({
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <DialogHeader
-      className={cn(
-        "shrink-0 gap-1 border-b border-border/80 px-5 py-4",
-        className,
-      )}
+      className={cn("shrink-0 gap-1 border-b border-border/80 px-5 py-4", className)}
       {...props}
     />
   );
@@ -54,22 +51,14 @@ function SheetTitle({ className, ...props }: React.ComponentProps<typeof DialogT
   return <DialogTitle className={cn("text-base font-medium", className)} {...props} />;
 }
 
-function SheetDescription({
-  className,
-  ...props
-}: React.ComponentProps<typeof DialogDescription>) {
+function SheetDescription({ className, ...props }: React.ComponentProps<typeof DialogDescription>) {
   return <DialogDescription className={cn("text-sm", className)} {...props} />;
 }
 
 function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
   // `min-h-0` is required so this flex child can actually shrink below its
   // content size and let `overflow-y-auto` kick in.
-  return (
-    <div
-      className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-4", className)}
-      {...props}
-    />
-  );
+  return <div className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-4", className)} {...props} />;
 }
 
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
@@ -84,12 +73,4 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-export {
-  Sheet,
-  SheetBody,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-};
+export { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle };

@@ -6,10 +6,7 @@ export async function GET(request: Request) {
   const session = await getDashboardSession(request);
 
   if (!session) {
-    const response = NextResponse.json(
-      { message: "Unauthorized" },
-      { status: 401 },
-    );
+    const response = NextResponse.json({ message: "Unauthorized" }, { status: 401 });
 
     clearDashboardSession(response);
 

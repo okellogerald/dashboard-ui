@@ -1,12 +1,9 @@
 "use client";
 
-import * as React from "react";
 import { useTheme } from "next-themes";
+import * as React from "react";
 
-import {
-  DARK_THEME_FAVICON,
-  LIGHT_THEME_FAVICON,
-} from "@/shared/lib/favicon";
+import { DARK_THEME_FAVICON, LIGHT_THEME_FAVICON } from "@/shared/lib/favicon";
 
 const FAVICON_LINK_SELECTOR = 'link[rel="icon"], link[rel="shortcut icon"]';
 
@@ -26,9 +23,7 @@ function syncFavicon(href: string) {
   ensureFaviconLink("icon");
   ensureFaviconLink("shortcut icon");
 
-  const iconLinks = document.head.querySelectorAll<HTMLLinkElement>(
-    FAVICON_LINK_SELECTOR,
-  );
+  const iconLinks = document.head.querySelectorAll<HTMLLinkElement>(FAVICON_LINK_SELECTOR);
 
   iconLinks.forEach((link) => {
     link.href = href;
@@ -49,9 +44,7 @@ export function ThemeFaviconSync() {
       return;
     }
 
-    syncFavicon(
-      resolvedTheme === "dark" ? DARK_THEME_FAVICON : LIGHT_THEME_FAVICON,
-    );
+    syncFavicon(resolvedTheme === "dark" ? DARK_THEME_FAVICON : LIGHT_THEME_FAVICON);
   }, [resolvedTheme]);
 
   return null;

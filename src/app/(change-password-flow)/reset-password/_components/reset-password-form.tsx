@@ -1,13 +1,13 @@
 "use client";
 
-import * as React from "react";
 import { KeyRound, LoaderCircle } from "lucide-react";
-import { startTransition } from "react";
 import { useRouter } from "next/navigation";
+import * as React from "react";
+import { startTransition } from "react";
 
 import { AuthQueries } from "@/domains/auth/queries";
-import { resetPasswordSchema } from "@/domains/auth/types";
 import type { ResetPasswordCredentials } from "@/domains/auth/types";
+import { resetPasswordSchema } from "@/domains/auth/types";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
@@ -92,9 +92,7 @@ export function ResetPasswordForm() {
           </div>
           <div>
             <CardTitle>Change password</CardTitle>
-            <CardDescription>
-              Update the password used for your TemboPlus account.
-            </CardDescription>
+            <CardDescription>Update the password used for your TemboPlus account.</CardDescription>
           </div>
         </div>
       </CardHeader>
@@ -107,17 +105,13 @@ export function ResetPasswordForm() {
               aria-invalid={Boolean(errors.currentPassword)}
               autoComplete="current-password"
               id="currentPassword"
-              onChange={(event) =>
-                updateValue("currentPassword", event.target.value)
-              }
+              onChange={(event) => updateValue("currentPassword", event.target.value)}
               placeholder="Enter your current password"
               type="password"
               value={values.currentPassword}
             />
             {errors.currentPassword ? (
-              <p className="text-sm text-destructive">
-                {errors.currentPassword}
-              </p>
+              <p className="text-sm text-destructive">{errors.currentPassword}</p>
             ) : null}
           </div>
 
@@ -127,9 +121,7 @@ export function ResetPasswordForm() {
               aria-invalid={Boolean(errors.newPassword)}
               autoComplete="new-password"
               id="newPassword"
-              onChange={(event) =>
-                updateValue("newPassword", event.target.value)
-              }
+              onChange={(event) => updateValue("newPassword", event.target.value)}
               placeholder="Enter a new password"
               type="password"
               value={values.newPassword}
@@ -145,17 +137,13 @@ export function ResetPasswordForm() {
               aria-invalid={Boolean(errors.confirmPassword)}
               autoComplete="new-password"
               id="confirmPassword"
-              onChange={(event) =>
-                updateValue("confirmPassword", event.target.value)
-              }
+              onChange={(event) => updateValue("confirmPassword", event.target.value)}
               placeholder="Re-enter the new password"
               type="password"
               value={values.confirmPassword}
             />
             {errors.confirmPassword ? (
-              <p className="text-sm text-destructive">
-                {errors.confirmPassword}
-              </p>
+              <p className="text-sm text-destructive">{errors.confirmPassword}</p>
             ) : null}
           </div>
 

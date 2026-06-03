@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
 import { SheetBody, SheetDescription, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
@@ -10,12 +10,7 @@ import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 
 type Props = FlowPropsMap[Flow.ChangeWallet];
 
-export default function ChangeWalletFlow({
-  defaultWalletId,
-  onSelectWallet,
-  selectedWalletId,
-  wallets,
-}: Props) {
+export default function ChangeWalletFlow({ onSelectWallet, selectedWalletId, wallets }: Props) {
   const { closeFlow } = useFlow();
 
   return (
@@ -59,9 +54,6 @@ export default function ChangeWalletFlow({
                       {wallet.accountName}
                     </p>
                     <WalletTypeBadge wallet={wallet} />
-                    {wallet.id === defaultWalletId ? (
-                      <Bookmark className="size-4 fill-primary text-primary" />
-                    ) : null}
                   </div>
                   <p
                     className="mt-0.5 truncate text-xs text-muted-foreground"

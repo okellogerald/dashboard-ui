@@ -31,7 +31,6 @@ export enum Flow {
 
 export interface FlowPropsMap {
   [Flow.ChangeWallet]: {
-    defaultWalletId: string | null;
     onSelectWallet: (walletId: string) => void;
     selectedWalletId: string | null;
     wallets: Wallet[];

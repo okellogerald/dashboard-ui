@@ -1,12 +1,12 @@
 import type { WalletStatementRange } from "@/domains/wallet/types";
 
 const KEYS = {
-  defaultWalletId: "temboplus.default-wallet",
   sidebarCollapsed: "temboplus.sidebar.collapsed",
   walletStatementRanges: "temboplus.wallet-statement.ranges",
 } as const;
 
 const LEGACY_KEYS = {
+  defaultWallet: "temboplus.default-wallet",
   defaultWalletTab: "temboplus.default-wallet-tab",
 } as const;
 
@@ -18,6 +18,7 @@ function cleanupLegacyKeys(): void {
   }
 
   try {
+    window.localStorage.removeItem(LEGACY_KEYS.defaultWallet);
     window.localStorage.removeItem(LEGACY_KEYS.defaultWalletTab);
     hasCleanedLegacyKeys = true;
   } catch {
@@ -77,14 +78,6 @@ function readWalletStatementRanges(): Record<string, WalletStatementRange> {
 }
 
 export const UserPreferences = {
-  getDefaultWalletId(): string | null {
-    return read(KEYS.defaultWalletId);
-  },
-
-  setDefaultWalletId(id: string | null): void {
-    write(KEYS.defaultWalletId, id);
-  },
-
   getSidebarCollapsed(): boolean {
     return read(KEYS.sidebarCollapsed) === "true";
   },

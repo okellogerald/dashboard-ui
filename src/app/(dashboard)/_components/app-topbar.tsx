@@ -1,7 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Bookmark, Download, Info } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowLeftRight, Download, Info } from "lucide-react";
 import { useWalletSelection } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
 import { Flow, useFlow } from "@/flows";
 import { Button } from "@/shared/components/ui/button";
@@ -9,16 +8,12 @@ import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 
 export function AppTopbar() {
   const { startFlow } = useFlow();
-  const { defaultWalletId, selectWallet, selectedWallet, setDefaultWallet, wallets, walletsQuery } =
-    useWalletSelection();
+  const { selectWallet, selectedWallet, wallets, walletsQuery } = useWalletSelection();
 
   const canChangeWallet = wallets.length > 1;
 
-  const isDefaultWallet = Boolean(selectedWallet && selectedWallet.id === defaultWalletId);
-
   function handleChangeWallet() {
     startFlow(Flow.ChangeWallet, {
-      defaultWalletId,
       onSelectWallet: selectWallet,
       selectedWalletId: selectedWallet?.id ?? null,
       wallets,
@@ -31,21 +26,6 @@ export function AppTopbar() {
     }
 
     startFlow(Flow.DownloadStatement, { wallet: selectedWallet });
-  }
-
-  function handleToggleDefaultWallet() {
-    if (!selectedWallet) {
-      return;
-    }
-
-    if (isDefaultWallet) {
-      setDefaultWallet(null);
-      toast.success(`${selectedWallet.accountName} removed as default wallet.`);
-      return;
-    }
-
-    setDefaultWallet(selectedWallet.id);
-    toast.success(`${selectedWallet.accountName} set as default wallet.`);
   }
 
   function handleViewInfo() {
@@ -66,24 +46,6 @@ export function AppTopbar() {
                 (walletsQuery.isLoading ? "Loading wallet" : "Wallet")}
             </h1>
             {selectedWallet ? <WalletTypeBadge wallet={selectedWallet} /> : null}
-            {selectedWallet ? (
-              <Button
-                aria-label={isDefaultWallet ? "Remove default wallet" : "Set as default wallet"}
-                aria-pressed={isDefaultWallet}
-                className="size-6 rounded-md"
-                onClick={handleToggleDefaultWallet}
-                size="icon-xs"
-                variant="ghost"
-              >
-                <Bookmark
-                  className={
-                    isDefaultWallet
-                      ? "size-4 fill-primary text-primary"
-                      : "size-4 text-muted-foreground"
-                  }
-                />
-              </Button>
-            ) : null}
           </div>
           <div className="flex gap-1.5">
             <p className="text-xs text-muted-foreground">Balance:</p>

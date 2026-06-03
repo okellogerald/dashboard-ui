@@ -1,5 +1,5 @@
 import type { Wallet } from "@temboplus/tembo-dashboard";
-import { ArrowLeftRight, Bookmark, Download, EllipsisVertical, Info } from "lucide-react";
+import { ArrowLeftRight, Download, EllipsisVertical, Info } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { buttonVariants } from "@/shared/components/ui/button-variants";
 import { CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -7,33 +7,26 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { cn } from "@/shared/lib/utils";
 
 type WalletInfoSectionProps = {
-  defaultWalletId: string | null;
   onChangeWallet: () => void;
   onDownloadStatement: () => void;
-  onSetDefaultWallet: () => void;
   onViewInfo: () => void;
   selectedWallet: Wallet | null;
   walletsCount: number;
 };
 
 export function WalletInfoSection({
-  defaultWalletId,
   onChangeWallet,
   onDownloadStatement,
-  onSetDefaultWallet,
   onViewInfo,
   selectedWallet,
   walletsCount,
 }: WalletInfoSectionProps) {
-  const canSetDefault = Boolean(selectedWallet && selectedWallet.id !== defaultWalletId);
-
   return (
     <CardHeader>
       <div className="flex items-center justify-between">
@@ -41,9 +34,6 @@ export function WalletInfoSection({
           <div className="flex items-center gap-2">
             <CardTitle className="text-lg">{selectedWallet?.accountName ?? "Wallet"}</CardTitle>
             {selectedWallet ? <WalletTypeBadge wallet={selectedWallet} /> : null}
-            {selectedWallet?.id === defaultWalletId ? (
-              <Bookmark className="size-4 fill-primary text-primary" />
-            ) : null}
           </div>
           <div className="mt-1">
             <p className="text-xs text-muted-foreground">Available Balance</p>
@@ -84,15 +74,6 @@ export function WalletInfoSection({
                 <Download className="size-4" />
                 Download Statement
               </DropdownMenuItem>
-              {canSetDefault ? (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={onSetDefaultWallet}>
-                    <Bookmark className="size-4" />
-                    Set as Default
-                  </DropdownMenuItem>
-                </>
-              ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

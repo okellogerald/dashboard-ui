@@ -1,10 +1,10 @@
-import { endOfDay, startOfDay } from "date-fns";
+import { endOfDayInTimezone, startOfDayInTimezone } from "@temboplus/frontend-core";
 import {
-  CollectionQuery,
-  type Collection,
-  type CollectionFilters,
   type COLLECTION_CHANNEL,
   type COLLECTION_STATUS,
+  type Collection,
+  type CollectionFilters,
+  CollectionQuery,
   type PaginationDTO,
 } from "@temboplus/tembo-dashboard";
 
@@ -120,14 +120,14 @@ function parseAmountFilter(value: string) {
   return Number.isFinite(amount) && amount >= 0 ? amount : undefined;
 }
 
-function toQueryStart(value: string | null) {
+function toQueryStart(value: string | null, timezone: string) {
   const parsed = parseDateInput(value);
-  return parsed ? startOfDay(parsed).toISOString() : undefined;
+  return parsed ? startOfDayInTimezone(parsed, timezone).toISOString() : undefined;
 }
 
-function toQueryEnd(value: string | null) {
+function toQueryEnd(value: string | null, timezone: string) {
   const parsed = parseDateInput(value);
-  return parsed ? endOfDay(parsed).toISOString() : undefined;
+  return parsed ? endOfDayInTimezone(parsed, timezone).toISOString() : undefined;
 }
 
 function arrayToUndefined(values: string[] | undefined): string[] | undefined {
@@ -138,6 +138,7 @@ function arrayToUndefined(values: string[] | undefined): string[] | undefined {
 function toCollectionFilters(
   walletId: string,
   filters: CollectionHistoryFilters,
+  timezone: string,
   dateRange: CollectionHistoryDateRange = filters,
 ): CollectionFilters {
   const idIn = arrayToUndefined(filters.idIn);
@@ -145,7 +146,7 @@ function toCollectionFilters(
 
   return {
     channel: filters.channel ?? undefined,
-    endDate: toQueryEnd(dateRange.endDate),
+    endDate: toQueryEnd(dateRange.endDate, timezone),
     // When chips are present, the SDK's `*In` form wins and the scalar is
     // dropped to keep the wire query unambiguous.
     id: idIn ? undefined : trimToUndefined(filters.id),
@@ -161,7 +162,7 @@ function toCollectionFilters(
     search: trimToUndefined(filters.search),
     sortBy: filters.sortBy,
     sortOrder: filters.sortOrder,
-    startDate: toQueryStart(dateRange.startDate),
+    startDate: toQueryStart(dateRange.startDate, timezone),
     status: filters.status ?? undefined,
     walletId,
   };
@@ -170,17 +171,19 @@ function toCollectionFilters(
 export function buildCollectionHistoryQuery(
   walletId: string,
   filters: CollectionHistoryFilters,
+  timezone: string,
 ) {
-  return CollectionQuery.fromFilters(toCollectionFilters(walletId, filters));
+  return CollectionQuery.fromFilters(toCollectionFilters(walletId, filters, timezone));
 }
 
 export function buildCollectionHistoryDownloadQuery(
   walletId: string,
   filters: CollectionHistoryFilters,
   dateRange: CollectionHistoryDateRange,
+  timezone: string,
 ) {
   return CollectionQuery.fromFilters({
-    ...toCollectionFilters(walletId, filters, dateRange),
+    ...toCollectionFilters(walletId, filters, timezone, dateRange),
     limit: COLLECTION_HISTORY_DOWNLOAD_LIMIT,
     page: 1,
   });
@@ -198,9 +201,7 @@ export function createEmptyCollectionHistoryResult(
   };
 }
 
-export function toCollectionHistoryRow(
-  collection: Collection,
-): CollectionHistoryRow {
+export function toCollectionHistoryRow(collection: Collection): CollectionHistoryRow {
   return {
     accountNo: collection.accountNo,
     amount: collection.amount.numericValue,
@@ -243,9 +244,7 @@ export function toCollectionHistoryResult(data: {
   };
 }
 
-export function getCollectionHistoryActiveFilterCount(
-  filters: CollectionHistoryFilters,
-) {
+export function getCollectionHistoryActiveFilterCount(filters: CollectionHistoryFilters) {
   let count = 0;
 
   if (filters.channel) count += 1;

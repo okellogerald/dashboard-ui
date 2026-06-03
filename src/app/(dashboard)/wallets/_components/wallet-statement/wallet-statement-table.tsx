@@ -1,16 +1,16 @@
-import * as React from "react";
-import {
-  AlertTriangle,
-  ChevronLeft,
-  ChevronRight,
-  FileSpreadsheet,
-  Loader2,
-} from "lucide-react";
-
+import type { StatementEntry } from "@temboplus/tembo-dashboard";
+import { format, parseISO } from "date-fns";
+import { AlertTriangle, ChevronLeft, ChevronRight, FileSpreadsheet, Loader2 } from "lucide-react";
+import type { DateRange } from "react-day-picker";
+import { WalletHistoryHeader } from "@/app/(dashboard)/wallets/_components/wallet-history-header";
+import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
+import type { WalletStatementRange } from "@/domains/wallet/types";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { CardContent } from "@/shared/components/ui/card";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
+import { DateRangePicker } from "@/shared/components/ui/date-picker";
+import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
 import {
   Table,
   TableBody,
@@ -20,15 +20,7 @@ import {
   TableRow,
 } from "@/shared/components/ui/table";
 import { formatCurrencyWithCode } from "@/shared/lib/formatters";
-import { formatDateTimeLabel } from "@/shared/lib/date";
-import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
-import { WalletHistoryHeader } from "@/app/(dashboard)/wallets/_components/wallet-history-header";
-import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
-import type { StatementEntry } from "@temboplus/tembo-dashboard";
-import type { WalletStatementRange } from "@/domains/wallet/types";
-import { DateRangePicker } from "@/shared/components/ui/date-picker";
-import type { DateRange } from "react-day-picker";
-import { format, parseISO } from "date-fns";
+import { useFormatDateTime } from "@/shared/lib/timezone";
 
 type WalletStatementTableProps = {
   entries: StatementEntry[];
@@ -78,11 +70,7 @@ function resolveText(value: string | null | undefined) {
   return trimmed ? trimmed : "—";
 }
 
-function CopyableOptionalValue({
-  value,
-}: {
-  value: string | null | undefined;
-}) {
+function CopyableOptionalValue({ value }: { value: string | null | undefined }) {
   const resolved = resolveText(value);
 
   if (resolved === "—") {
@@ -116,14 +104,6 @@ function FlowBadge({ value }: { value: "CR" | "DR" }) {
   return <Badge className="bg-rose-500/15 text-rose-700">Debit</Badge>;
 }
 
-function formatDate(value: Date | null | undefined) {
-  if (!value) {
-    return "—";
-  }
-
-  return formatDateTimeLabel(value);
-}
-
 export function WalletStatementTable({
   entries,
   isDownloadDisabled,
@@ -145,12 +125,12 @@ export function WalletStatementTable({
   view,
   walletCurrency,
 }: WalletStatementTableProps) {
+  const fmtDateTime = useFormatDateTime();
+  const formatDate = (value: Date | null | undefined) => (value ? fmtDateTime(value) : "—");
+
   const isInitialLoading = isFetchingStatement && entries.length === 0;
   const shouldShowState =
-    isInitialLoading ||
-    Boolean(rangeError) ||
-    Boolean(statementError) ||
-    entries.length === 0;
+    isInitialLoading || Boolean(rangeError) || Boolean(statementError) || entries.length === 0;
 
   const pageStart = totalCount ? (page - 1) * limit + 1 : 0;
   const pageEnd = totalCount ? Math.min(page * limit, totalCount) : 0;
@@ -205,9 +185,7 @@ export function WalletStatementTable({
                     <AlertTriangle className="size-5 text-amber-700" />
                   </div>
                   <div className="space-y-1">
-                    <p className="text-sm font-medium text-foreground">
-                      {rangeError}
-                    </p>
+                    <p className="text-sm font-medium text-foreground">{rangeError}</p>
                     <p className="text-xs text-muted-foreground">
                       Pick a date range of up to 1 month to view the statement.
                     </p>
@@ -252,27 +230,13 @@ export function WalletStatementTable({
                 <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)]">
                   <TableRow className="hover:bg-transparent">
                     <TableHead className="w-14">#</TableHead>
-                    <TableHead className="min-w-44">
-                      {"Date".toUpperCase()}
-                    </TableHead>
-                    <TableHead className="min-w-24">
-                      {"Type".toUpperCase()}
-                    </TableHead>
-                    <TableHead className="w-44">
-                      {"Transaction Ref".toUpperCase()}
-                    </TableHead>
-                    <TableHead className="min-w-56 max-w-72">
-                      {"Narration".toUpperCase()}
-                    </TableHead>
-                    <TableHead className="min-w-32 text-right">
-                      {"Credit".toUpperCase()}
-                    </TableHead>
-                    <TableHead className="min-w-32 text-right">
-                      {"Debit".toUpperCase()}
-                    </TableHead>
-                    <TableHead className="min-w-32 text-right">
-                      {"Balance".toUpperCase()}
-                    </TableHead>
+                    <TableHead className="min-w-44">{"Date".toUpperCase()}</TableHead>
+                    <TableHead className="min-w-24">{"Type".toUpperCase()}</TableHead>
+                    <TableHead className="w-44">{"Transaction Ref".toUpperCase()}</TableHead>
+                    <TableHead className="min-w-56 max-w-72">{"Narration".toUpperCase()}</TableHead>
+                    <TableHead className="min-w-32 text-right">{"Credit".toUpperCase()}</TableHead>
+                    <TableHead className="min-w-32 text-right">{"Debit".toUpperCase()}</TableHead>
+                    <TableHead className="min-w-32 text-right">{"Balance".toUpperCase()}</TableHead>
                   </TableRow>
                 </TableHeader>
 
@@ -287,9 +251,7 @@ export function WalletStatementTable({
                         className="even:bg-muted/30"
                         key={`${entry.tranRefNo ?? "row"}-${index}`}
                       >
-                        <TableCell>
-                          {(page - 1) * limit + index + 1}
-                        </TableCell>
+                        <TableCell>{(page - 1) * limit + index + 1}</TableCell>
                         <TableCell className="text-[#6D759D]!">
                           {formatDate(entry.valueDate)}
                         </TableCell>
@@ -300,26 +262,16 @@ export function WalletStatementTable({
                           <CopyableOptionalValue value={entry.tranRefNo} />
                         </TableCell>
                         <TableCell>
-                          <TruncatedValue
-                            className="max-w-72"
-                            value={entry.narration}
-                          />
+                          <TruncatedValue className="max-w-72" value={entry.narration} />
                         </TableCell>
                         <TableCell className="text-right font-medium text-emerald-700">
-                          {credit !== null
-                            ? formatCurrencyWithCode(credit, currency)
-                            : "—"}
+                          {credit !== null ? formatCurrencyWithCode(credit, currency) : "—"}
                         </TableCell>
                         <TableCell className="text-right font-medium text-rose-700">
-                          {debit !== null
-                            ? formatCurrencyWithCode(debit, currency)
-                            : "—"}
+                          {debit !== null ? formatCurrencyWithCode(debit, currency) : "—"}
                         </TableCell>
                         <TableCell className="text-right font-medium">
-                          {formatCurrencyWithCode(
-                            entry.balance.numericValue,
-                            currency,
-                          )}
+                          {formatCurrencyWithCode(entry.balance.numericValue, currency)}
                         </TableCell>
                       </TableRow>
                     );

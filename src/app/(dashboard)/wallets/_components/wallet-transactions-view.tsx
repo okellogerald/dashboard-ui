@@ -1,33 +1,29 @@
 "use client";
 
-import * as React from "react";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { Loader2, RefreshCw, WalletCards } from "lucide-react";
-
-import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent } from "@/shared/components/ui/card";
+import * as React from "react";
 import { AppTopbar } from "@/app/(dashboard)/_components/app-topbar";
-import { authQueryKeys } from "@/domains/auth/queries";
-import { walletQueryKeys } from "@/domains/wallet/queries";
-import { getWalletKind } from "@/shared/lib/wallet-view/presenters";
 import { CollectionTransactionHistory } from "@/app/(dashboard)/wallets/_components/collection-history/collection-transaction-history";
 import { DisbursementTransactionHistory } from "@/app/(dashboard)/wallets/_components/disbursement-history/disbursement-transaction-history";
 import { useWalletSelection } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
-import { WalletStatementView } from "@/app/(dashboard)/wallets/_components/wallet-statement/wallet-statement-view";
 import { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
+import { WalletStatementView } from "@/app/(dashboard)/wallets/_components/wallet-statement/wallet-statement-view";
+import { authQueryKeys } from "@/domains/auth/queries";
+import { walletQueryKeys } from "@/domains/wallet/queries";
+import { Button } from "@/shared/components/ui/button";
+import { Card, CardContent } from "@/shared/components/ui/card";
+import { getWalletKind } from "@/shared/lib/wallet-view/presenters";
 
 export function WalletTransactionsView() {
   const queryClient = useQueryClient();
   const { selectedWallet, wallets, walletsQuery } = useWalletSelection();
-  const [view, setView] = React.useState<WalletHistoryView>(
-    WalletHistoryView.TransactionsHistory,
-  );
+  const [view, setView] = React.useState<WalletHistoryView>(WalletHistoryView.TransactionsHistory);
 
   const isRefreshing =
     useIsFetching({
       predicate: (query) =>
-        query.queryKey[0] === authQueryKeys.all[0] ||
-        query.queryKey[0] === walletQueryKeys.all[0],
+        query.queryKey[0] === authQueryKeys.all[0] || query.queryKey[0] === walletQueryKeys.all[0],
     }) > 0;
 
   async function refreshDashboard() {
@@ -52,9 +48,7 @@ export function WalletTransactionsView() {
           <WalletCards className="size-10 text-muted-foreground" />
           <div className="space-y-1">
             <p className="font-medium">Wallets are unavailable.</p>
-            <p className="text-sm text-muted-foreground">
-              {walletsQuery.error.message}
-            </p>
+            <p className="text-sm text-muted-foreground">{walletsQuery.error.message}</p>
           </div>
           <Button
             onClick={() => {
@@ -62,9 +56,7 @@ export function WalletTransactionsView() {
             }}
             variant="outline"
           >
-            <RefreshCw
-              className={isRefreshing ? "size-4 animate-spin" : "size-4"}
-            />
+            <RefreshCw className={isRefreshing ? "size-4 animate-spin" : "size-4"} />
             Retry
           </Button>
         </CardContent>

@@ -1,11 +1,11 @@
 "use client";
 
-import { Flow, useFlow } from "@/flows";
-import { DisbursementHistoryTable } from "@/app/(dashboard)/wallets/_components/disbursement-history/disbursement-history-table";
+import type { Wallet } from "@temboplus/tembo-dashboard";
 import { DisbursementHistoryFiltersSheet } from "@/app/(dashboard)/wallets/_components/disbursement-history/disbursement-history-filters-sheet";
+import { DisbursementHistoryTable } from "@/app/(dashboard)/wallets/_components/disbursement-history/disbursement-history-table";
 import { useDisbursementHistory } from "@/app/(dashboard)/wallets/_components/disbursement-history/use-disbursement-history";
 import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
-import type { Wallet } from "@temboplus/tembo-dashboard";
+import { Flow, useFlow } from "@/flows";
 
 type DisbursementTransactionHistoryProps = {
   onViewChange: (view: WalletHistoryView) => void;

@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-
-import { WalletService } from "@/domains/wallet/service";
 import { withAuth } from "@/domains/auth/session";
+import { WalletService } from "@/domains/wallet/service";
 
 const statementRangeSchema = z.object({
   endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -18,10 +17,7 @@ export const GET = withAuth(async (session, request, context) => {
   });
 
   if (!parsed.success) {
-    return NextResponse.json(
-      { message: "Invalid wallet statement date range." },
-      { status: 400 },
-    );
+    return NextResponse.json({ message: "Invalid wallet statement date range." }, { status: 400 });
   }
 
   try {
@@ -33,10 +29,7 @@ export const GET = withAuth(async (session, request, context) => {
 
     return NextResponse.json(statement);
   } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Failed to load wallet statement.";
+    const message = error instanceof Error ? error.message : "Failed to load wallet statement.";
 
     return NextResponse.json({ message }, { status: 502 });
   }

@@ -1,18 +1,14 @@
 "use client";
 
-import * as React from "react";
+import type { Wallet } from "@temboplus/tembo-dashboard";
 import { usePathname, useRouter } from "next/navigation";
-
-import type {
-  CollectionHistoryFilters,
-  CollectionHistoryRow,
-} from "@/domains/collection/history";
+import * as React from "react";
+import type { CollectionHistoryFilters, CollectionHistoryRow } from "@/domains/collection/history";
 import type {
   DisbursementHistoryFilters,
   DisbursementHistoryRow,
 } from "@/domains/disbursement/history";
 import type { WalletStatementRange } from "@/domains/wallet/types";
-import type { Wallet } from "@temboplus/tembo-dashboard";
 
 // ---------------------------------------------------------------------------
 // Flow enum — every flow in the app gets an entry here
@@ -131,17 +127,14 @@ export function FlowProvider({ children }: { children: React.ReactNode }) {
     pathnameRef.current = pathname;
   }, [pathname]);
 
-  const startFlow = React.useCallback(
-    <F extends Flow>(flow: F, props: FlowPropsMap[F]) => {
-      dispatch({
-        flow,
-        originPathname: pathnameRef.current,
-        props,
-        type: "START_FLOW",
-      });
-    },
-    [],
-  );
+  const startFlow = React.useCallback(<F extends Flow>(flow: F, props: FlowPropsMap[F]) => {
+    dispatch({
+      flow,
+      originPathname: pathnameRef.current,
+      props,
+      type: "START_FLOW",
+    });
+  }, []);
 
   const closeFlow = React.useCallback(() => {
     const origin = state.activeFlow?.originPathname ?? "/";

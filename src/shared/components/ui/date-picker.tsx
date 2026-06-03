@@ -1,17 +1,13 @@
 "use client";
 
-import * as React from "react";
-import { CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
+import { CalendarIcon } from "lucide-react";
+import * as React from "react";
 import type { DateRange } from "react-day-picker";
 
 import { Button } from "@/shared/components/ui/button";
 import { Calendar } from "@/shared/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/shared/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/popover";
 import { cn } from "@/shared/lib/utils";
 
 type DatePickerVariant = "outline" | "ghost";
@@ -114,8 +110,7 @@ export function DateRangePicker({
             {value?.from ? (
               value.to ? (
                 <>
-                  {format(value.from, "LLL dd, y")} -{" "}
-                  {format(value.to, "LLL dd, y")}
+                  {format(value.from, "LLL dd, y")} - {format(value.to, "LLL dd, y")}
                 </>
               ) : (
                 format(value.from, "LLL dd, y")
@@ -135,9 +130,7 @@ export function DateRangePicker({
           numberOfMonths={2}
         />
         {helperText ? (
-          <p className="border-t px-3 py-2 text-xs text-muted-foreground">
-            {helperText}
-          </p>
+          <p className="border-t px-3 py-2 text-xs text-muted-foreground">{helperText}</p>
         ) : null}
       </PopoverContent>
     </Popover>

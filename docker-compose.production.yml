@@ -1,0 +1,12 @@
+services:
+  web:
+    image: temboplus/dashboard:${TAG:-latest}
+    pull_policy: always
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required (32+ bytes; generate with `openssl rand -base64 32`)}
+    ports:
+      - "${WEB_BIND_ADDRESS:-127.0.0.1}:${WEB_HOST_PORT:?WEB_HOST_PORT is required in production; set the host port the reverse proxy hits}:3000"

@@ -1,8 +1,7 @@
 "use client";
 
-import * as React from "react";
-
 import { Check, Copy } from "lucide-react";
+import * as React from "react";
 import { toast } from "sonner";
 
 import { cn } from "@/shared/lib/utils";
@@ -89,10 +88,7 @@ export function CopyableValue({
       title="Copy value"
       type="button"
     >
-      <span
-        className={cn("min-w-0", valueClassName)}
-        title={resolved}
-      >
+      <span className={cn("min-w-0", valueClassName)} title={resolved}>
         {displayValue}
       </span>
       {copied ? (

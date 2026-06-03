@@ -1,11 +1,10 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
+import type { CollectionQuery } from "@temboplus/tembo-dashboard";
 import { toast } from "sonner";
-
 import { CollectionClient } from "@/domains/collection/client";
 import { UnauthorizedError } from "@/shared/lib/api";
-import type { CollectionQuery } from "@temboplus/tembo-dashboard";
 
 export const collectionQueryKeys = {
   all: ["collections"] as const,
@@ -26,7 +25,7 @@ export const CollectionQueries = {
       queryKey:
         walletId && query
           ? collectionQueryKeys.list(walletId, query.toQueryString())
-          : [...collectionQueryKeys.all, "list", "idle"] as const,
+          : ([...collectionQueryKeys.all, "list", "idle"] as const),
     });
   },
 
@@ -41,8 +40,8 @@ export const CollectionQueries = {
 
   useDownloadHistory() {
     return useMutation({
-      mutationFn: (query: CollectionQuery) =>
-        CollectionClient.downloadCollectionHistory(query),
+      mutationFn: ({ query, timezone }: { query: CollectionQuery; timezone: string }) =>
+        CollectionClient.downloadCollectionHistory(query, timezone),
       onError: (error) => {
         if (error instanceof UnauthorizedError) {
           return;

@@ -32,15 +32,13 @@ export function toDateInputValue(date: Date) {
 }
 
 export function formatDateLabel(date: Date | string) {
-  const resolved =
-    typeof date === "string" ? parseDateInput(date) : startOfDay(date);
+  const resolved = typeof date === "string" ? parseDateInput(date) : startOfDay(date);
 
   return resolved ? format(resolved, "dd MMM yyyy").toUpperCase() : "—";
 }
 
 export function formatDateTimeLabel(date: Date | string) {
-  const resolved =
-    typeof date === "string" ? new Date(date) : date;
+  const resolved = typeof date === "string" ? new Date(date) : date;
 
   return format(resolved, "dd MMM yyyy, HH:mm:ss").toUpperCase();
 }

@@ -1,0 +1,17 @@
+services:
+  web:
+    # Image is built and pushed by .github/workflows/rc.yml.
+    # Defaults to the floating `:rc` tag. Override TAG to pin a specific
+    # build for rollback (e.g. TAG=v0.3.0-rc.1 make start).
+    # `pull_policy: always` ensures `docker compose up -d` fetches the
+    # current tag content from GHCR rather than reusing a cached layer.
+    image: ghcr.io/temboplus-frontend/dashboard:${TAG:-rc}
+    pull_policy: always
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required (32+ bytes; generate with `openssl rand -base64 32`)}
+    ports:
+      - "127.0.0.1:${WEB_HOST_PORT:-8080}:3000"

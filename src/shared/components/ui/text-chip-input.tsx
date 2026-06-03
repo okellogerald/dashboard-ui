@@ -1,7 +1,7 @@
 "use client";
 
-import * as React from "react";
 import { XIcon } from "lucide-react";
+import * as React from "react";
 
 import { cn } from "@/shared/lib/utils";
 
@@ -43,7 +43,10 @@ export interface TextChipInputProps {
 }
 
 function tokenize(text: string): string[] {
-  return text.split(SPLIT_RE).map((t) => t.trim()).filter(Boolean);
+  return text
+    .split(SPLIT_RE)
+    .map((t) => t.trim())
+    .filter(Boolean);
 }
 
 function mergeUnique(existing: string[], incoming: string[]): string[] {

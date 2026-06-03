@@ -1,11 +1,15 @@
 "use client";
 
-import * as React from "react";
+import type { Wallet } from "@temboplus/tembo-dashboard";
 import { ArrowLeftRight, Loader2, Send } from "lucide-react";
+import * as React from "react";
 import { toast } from "sonner";
-
+import { TransferMutations } from "@/domains/transfer/queries";
+import { WalletQueries } from "@/domains/wallet/queries";
+import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
+import { PanelSection } from "@/shared/components/ui/panel-section";
 import {
   Select,
   SelectContent,
@@ -13,8 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
-import { Textarea } from "@/shared/components/ui/textarea";
-import { PanelSection } from "@/shared/components/ui/panel-section";
 import {
   SheetBody,
   SheetDescription,
@@ -22,11 +24,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/shared/components/ui/sheet";
-import { TransferMutations } from "@/domains/transfer/queries";
-import { WalletQueries } from "@/domains/wallet/queries";
+import { Textarea } from "@/shared/components/ui/textarea";
 import { resolveWalletKind } from "@/shared/lib/wallet-view/presenters";
-import { useFlow, type FlowPropsMap, Flow } from "@/flows";
-import type { Wallet } from "@temboplus/tembo-dashboard";
 
 type Props = FlowPropsMap[Flow.Transfer];
 const EMPTY_WALLETS: Wallet[] = [];
@@ -71,21 +70,15 @@ export default function TransferFlow({ fromAccountNo }: Props) {
     [walletsQuery.data],
   );
 
-  const [sourceAccountNo, setSourceAccountNo] = React.useState(
-    fromAccountNo ?? "",
-  );
+  const [sourceAccountNo, setSourceAccountNo] = React.useState(fromAccountNo ?? "");
   const [destinationAccountNo, setDestinationAccountNo] = React.useState("");
   const [rawAmount, setRawAmount] = React.useState(""); // digits only
   const [description, setDescription] = React.useState("");
 
   // Display amount with thousand separators (e.g., "1,234,567")
-  const formattedAmount = rawAmount
-    ? Number(rawAmount).toLocaleString("en-US")
-    : "";
+  const formattedAmount = rawAmount ? Number(rawAmount).toLocaleString("en-US") : "";
 
-  const sourceWallet = transferableWallets.find(
-    (wallet) => wallet.accountNo === sourceAccountNo,
-  );
+  const sourceWallet = transferableWallets.find((wallet) => wallet.accountNo === sourceAccountNo);
 
   // Destination options: same currency as source, excluding source itself
   const destinationOptions = React.useMemo(
@@ -93,8 +86,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
       sourceWallet
         ? transferableWallets.filter(
             (wallet) =>
-              wallet.accountNo !== sourceAccountNo &&
-              wallet.currency === sourceWallet.currency,
+              wallet.accountNo !== sourceAccountNo && wallet.currency === sourceWallet.currency,
           )
         : EMPTY_WALLETS,
     [sourceAccountNo, sourceWallet, transferableWallets],
@@ -104,17 +96,14 @@ export default function TransferFlow({ fromAccountNo }: Props) {
   React.useEffect(() => {
     if (
       destinationAccountNo &&
-      !destinationOptions.some(
-        (wallet) => wallet.accountNo === destinationAccountNo,
-      )
+      !destinationOptions.some((wallet) => wallet.accountNo === destinationAccountNo)
     ) {
       setDestinationAccountNo("");
     }
   }, [destinationAccountNo, destinationOptions]);
 
   const parsedAmount = Number(rawAmount);
-  const isAmountValid =
-    rawAmount !== "" && Number.isInteger(parsedAmount) && parsedAmount > 0;
+  const isAmountValid = rawAmount !== "" && Number.isInteger(parsedAmount) && parsedAmount > 0;
 
   const canSubmit =
     sourceAccountNo &&
@@ -149,9 +138,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
       <div className="flex h-full flex-col">
         <SheetHeader>
           <SheetTitle>Transfer</SheetTitle>
-          <SheetDescription>
-            Transfer funds between disbursement wallets.
-          </SheetDescription>
+          <SheetDescription>Transfer funds between disbursement wallets.</SheetDescription>
         </SheetHeader>
         <SheetBody className="flex flex-1 items-center justify-center">
           <Loader2 className="size-5 animate-spin text-muted-foreground" />
@@ -166,21 +153,16 @@ export default function TransferFlow({ fromAccountNo }: Props) {
       <div className="flex h-full flex-col">
         <SheetHeader>
           <SheetTitle>Transfer</SheetTitle>
-          <SheetDescription>
-            Transfer funds between disbursement wallets
-          </SheetDescription>
+          <SheetDescription>Transfer funds between disbursement wallets</SheetDescription>
         </SheetHeader>
         <SheetBody className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <div className="flex size-12 items-center justify-center rounded-full bg-muted">
             <ArrowLeftRight className="size-6 text-muted-foreground" />
           </div>
           <div className="max-w-[18rem] space-y-1">
-            <p className="text-sm font-medium text-foreground">
-              Transfers unavailable
-            </p>
+            <p className="text-sm font-medium text-foreground">Transfers unavailable</p>
             <p className="text-sm text-muted-foreground">
-              You need at least two disbursement wallets in the same currency to
-              make a transfer.
+              You need at least two disbursement wallets in the same currency to make a transfer.
             </p>
           </div>
         </SheetBody>
@@ -197,9 +179,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
     <div className="flex h-full flex-col">
       <SheetHeader>
         <SheetTitle>Transfer</SheetTitle>
-        <SheetDescription>
-          Transfer funds between disbursement wallets
-        </SheetDescription>
+        <SheetDescription>Transfer funds between disbursement wallets</SheetDescription>
       </SheetHeader>
       <SheetBody className="space-y-5">
         <PanelSection title="Source Wallet">
@@ -235,11 +215,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
             >
               <SelectTrigger className="w-full bg-background" size="sm">
                 <SelectValue
-                  placeholder={
-                    sourceAccountNo
-                      ? "Select wallet"
-                      : "Select a wallet above first"
-                  }
+                  placeholder={sourceAccountNo ? "Select wallet" : "Select a wallet above first"}
                 />
               </SelectTrigger>
               <SelectContent>
@@ -272,9 +248,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
               />
             </div>
             <div className="space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">
-                Description
-              </p>
+              <p className="text-xs font-medium text-muted-foreground">Description</p>
               <Textarea
                 className="bg-background"
                 maxLength={200}

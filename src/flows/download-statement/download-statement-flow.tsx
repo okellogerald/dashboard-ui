@@ -1,33 +1,24 @@
 "use client";
 
-import * as React from "react";
 import { format } from "date-fns";
 import { Download, Loader2 } from "lucide-react";
+import * as React from "react";
 import { toast } from "sonner";
-
+import { WalletClient } from "@/domains/wallet/client";
+import type { WalletStatementRange } from "@/domains/wallet/types";
+import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
 import { Button } from "@/shared/components/ui/button";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { DateRangePicker } from "@/shared/components/ui/date-picker";
-import { PanelSection } from "@/shared/components/ui/panel-section";
-import {
-  SheetBody,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/shared/components/ui/sheet";
-import { WalletClient } from "@/domains/wallet/client";
-import type { WalletStatementRange } from "@/domains/wallet/types";
-import {
-  parseDateInput,
-  statementDefaultRange,
-  toDateInputValue,
-} from "@/shared/lib/date";
-import { formatCurrency } from "@/shared/lib/formatters";
-import { useFlow, type FlowPropsMap, Flow } from "@/flows";
-import { UnauthorizedError } from "@/shared/lib/api";
-import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
-import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { Field, FieldLabel } from "@/shared/components/ui/field";
+import { PanelSection } from "@/shared/components/ui/panel-section";
+import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
+import { SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
+import { UnauthorizedError } from "@/shared/lib/api";
+import { parseDateInput, statementDefaultRange, toDateInputValue } from "@/shared/lib/date";
+import { formatCurrency } from "@/shared/lib/formatters";
+import { useTimezone } from "@/shared/lib/timezone";
+import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 
 type Props = FlowPropsMap[Flow.DownloadStatement];
 
@@ -57,13 +48,12 @@ const exportFormatOptions = [
 
 export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
   const { closeFlow } = useFlow();
+  const [timezone] = useTimezone();
   const [range, setRange] = React.useState<WalletStatementRange>(
     () => defaultRange ?? getDefaultRange(),
   );
   const [isPending, setIsPending] = React.useState(false);
-  const [exportFormat, setExportFormat] = React.useState<"csv" | "excel">(
-    "excel",
-  );
+  const [exportFormat, setExportFormat] = React.useState<"csv" | "excel">("excel");
 
   async function handleDownload() {
     const startDate = parseDateInput(range.startDate);
@@ -76,11 +66,7 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
 
     try {
       setIsPending(true);
-      await WalletClient.downloadWalletStatement(
-        wallet.accountNo,
-        range,
-        exportFormat,
-      );
+      await WalletClient.downloadWalletStatement(wallet.accountNo, range, exportFormat, timezone);
       toast.success("Wallet statement downloaded.");
       closeFlow();
     } catch (error) {
@@ -88,11 +74,7 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
         return;
       }
 
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Wallet statement download failed.",
-      );
+      toast.error(error instanceof Error ? error.message : "Wallet statement download failed.");
     } finally {
       setIsPending(false);
     }
@@ -108,35 +90,24 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
       <SheetBody className="space-y-5">
         <PanelSection title="Wallet">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-muted-foreground">
-              Account Name
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">Account Name</p>
             <div className="text-sm text-foreground">{wallet.accountName}</div>
           </div>
           <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground">Type</p>
-              <div className="text-sm text-foreground">
-                {viewModel.typeLabel}
-              </div>
+              <div className="text-sm text-foreground">{viewModel.typeLabel}</div>
             </div>
             <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">
-                Available Balance
-              </p>
+              <p className="text-xs font-medium text-muted-foreground">Available Balance</p>
               <div className="text-sm text-foreground">
                 {formatCurrency(wallet.balance.numericValue, wallet.currency)}
               </div>
             </div>
             <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">
-                Account Number
-              </p>
+              <p className="text-xs font-medium text-muted-foreground">Account Number</p>
               <div className="text-sm text-foreground">
-                <CopyableValue
-                  value={wallet.accountNo}
-                  valueClassName="text-xs"
-                />
+                <CopyableValue value={wallet.accountNo} valueClassName="text-xs" />
               </div>
             </div>
           </div>
@@ -159,9 +130,7 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
                     from: range.startDate
                       ? (parseDateInput(range.startDate) ?? undefined)
                       : undefined,
-                    to: range.endDate
-                      ? (parseDateInput(range.endDate) ?? undefined)
-                      : undefined,
+                    to: range.endDate ? (parseDateInput(range.endDate) ?? undefined) : undefined,
                   }
                 : undefined
             }
@@ -177,10 +146,7 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
           >
             {exportFormatOptions.map((option) => (
               <Field key={option.value} orientation="horizontal">
-                <RadioGroupItem
-                  id={`export-format-${option.value}`}
-                  value={option.value}
-                />
+                <RadioGroupItem id={`export-format-${option.value}`} value={option.value} />
 
                 <FieldLabel
                   htmlFor={`export-format-${option.value}`}

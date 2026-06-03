@@ -1,0 +1,62 @@
+# Production release workflow for the Dashboard app.
+#
+# Triggered ONLY by clean semver tags (vX.Y.Z, no -rc / -beta / etc. suffix).
+# Pushes the production image to Docker Hub under `temboplus/dashboard`.
+#
+# Release candidates use a different workflow (.github/workflows/rc.yml)
+# triggered by `v*-rc.*` tags or the workflow_dispatch button. Those push to
+# `ghcr.io/temboplus-frontend/dashboard`, not Docker Hub.
+#
+# Required repo secrets:
+#   - DOCKERHUB_USERNAME  — Docker Hub account (not the org name)
+#   - DOCKERHUB_TOKEN     — Docker Hub personal access token, "Read & Write"
+#
+# The `environment: production` line below activates the manual-approval gate
+# configured under repo Settings → Environments → production. Set up
+# "Required reviewers" there before tagging a real release, otherwise the job
+# blocks indefinitely.
+
+name: release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Resolve image tags
+        id: meta
+        run: |
+          IMAGE="temboplus/dashboard"
+          # Float :latest at the most recent production release + immutable :vX.Y.Z
+          TAGS="${IMAGE}:latest,${IMAGE}:${GITHUB_REF_NAME}"
+          echo "tags=${TAGS}" >> "$GITHUB_OUTPUT"
+          echo "Will publish: ${TAGS}"
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.production
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          build-args: |
+            DEPLOY_ENV=production
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

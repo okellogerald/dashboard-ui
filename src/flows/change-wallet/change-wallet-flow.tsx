@@ -1,19 +1,12 @@
 "use client";
 
-import * as React from "react";
 import { Bookmark, Check } from "lucide-react";
-
-import {
-  SheetBody,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/shared/components/ui/sheet";
-import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
+import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
+import { SheetBody, SheetDescription, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { formatCurrency } from "@/shared/lib/formatters";
-import { useFlow, type FlowPropsMap, Flow } from "@/flows";
 import { cn } from "@/shared/lib/utils";
+import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 
 type Props = FlowPropsMap[Flow.ChangeWallet];
 
@@ -29,9 +22,7 @@ export default function ChangeWalletFlow({
     <div className="flex h-full flex-col">
       <SheetHeader>
         <SheetTitle>Change Wallet</SheetTitle>
-        <SheetDescription>
-          Select a wallet to view its transactions
-        </SheetDescription>
+        <SheetDescription>Select a wallet to view its transactions</SheetDescription>
       </SheetHeader>
       <SheetBody>
         <div className="divide-y divide-border">
@@ -54,9 +45,7 @@ export default function ChangeWalletFlow({
                 <span
                   className={cn(
                     "flex size-5 shrink-0 items-center justify-center rounded-full",
-                    isActive
-                      ? "bg-primary text-primary-foreground"
-                      : "border border-border",
+                    isActive ? "bg-primary text-primary-foreground" : "border border-border",
                   )}
                 >
                   {isActive ? <Check className="size-3" /> : null}
@@ -81,8 +70,7 @@ export default function ChangeWalletFlow({
                       wallet.currency,
                     )}`}
                   >
-                    {vm.country} · Available:{" "}
-                    {wallet.currency}{" "}
+                    {vm.country} · Available: {wallet.currency}{" "}
                     {formatCurrency(wallet.balance.numericValue, wallet.currency)}
                   </p>
                 </div>

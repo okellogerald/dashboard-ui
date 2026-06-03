@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -17,9 +17,7 @@ const dashboardSessionSchema = z.object({
   }),
 });
 
-export type DashboardSessionUser = z.infer<
-  typeof dashboardSessionSchema.shape.user
->;
+export type DashboardSessionUser = z.infer<typeof dashboardSessionSchema.shape.user>;
 export type DashboardSession = z.infer<typeof dashboardSessionSchema>;
 
 function getSessionSecret() {
@@ -39,16 +37,12 @@ function toBase64Url(bytes: Uint8Array) {
     binary += String.fromCharCode(byte);
   }
 
-  return btoa(binary)
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/g, "");
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 function fromBase64Url(value: string) {
   const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
-  const padding =
-    normalized.length % 4 === 0 ? "" : "=".repeat(4 - (normalized.length % 4));
+  const padding = normalized.length % 4 === 0 ? "" : "=".repeat(4 - (normalized.length % 4));
   const binary = atob(`${normalized}${padding}`);
   const bytes = new Uint8Array(binary.length);
 
@@ -71,11 +65,7 @@ async function getSigningKey() {
 
 async function signSessionPayload(payload: string) {
   const key = await getSigningKey();
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    encoder.encode(payload),
-  );
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(payload));
 
   return toBase64Url(new Uint8Array(signature));
 }
@@ -113,9 +103,7 @@ export function buildDashboardSession(input: {
   user: DashboardSessionUser;
 }): DashboardSession {
   const issuedAt = new Date();
-  const expiresAt = new Date(
-    issuedAt.getTime() + DASHBOARD_SESSION_MAX_AGE * 1000,
-  );
+  const expiresAt = new Date(issuedAt.getTime() + DASHBOARD_SESSION_MAX_AGE * 1000);
 
   return {
     expiresAt: expiresAt.toISOString(),
@@ -190,10 +178,7 @@ export async function isDashboardRequestAuthorized(request: Request) {
   return Boolean(await getDashboardSession(request));
 }
 
-export async function setDashboardSession(
-  response: NextResponse,
-  session: DashboardSession,
-) {
+export async function setDashboardSession(response: NextResponse, session: DashboardSession) {
   response.cookies.set({
     httpOnly: true,
     maxAge: DASHBOARD_SESSION_MAX_AGE,
@@ -225,13 +210,7 @@ export function withAuth<
   C extends { params: Promise<Record<string, string>> } = {
     params: Promise<Record<string, string>>;
   },
->(
-  handler: (
-    session: DashboardSession,
-    request: Request,
-    context: C,
-  ) => Promise<NextResponse>,
-) {
+>(handler: (session: DashboardSession, request: Request, context: C) => Promise<NextResponse>) {
   return async (request: Request, context: C) => {
     const session = await getDashboardSession(request);
 

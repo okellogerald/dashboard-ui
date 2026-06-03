@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import type * as React from "react";
 
 import { Input } from "@/shared/components/ui/input";
 
@@ -19,11 +19,7 @@ type AmountInputProps = Omit<
   value: string;
 };
 
-export function AmountInput({
-  onValueChange,
-  value,
-  ...props
-}: AmountInputProps) {
+export function AmountInput({ onValueChange, value, ...props }: AmountInputProps) {
   return (
     <Input
       {...props}

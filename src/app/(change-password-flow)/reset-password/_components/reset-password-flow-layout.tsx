@@ -1,19 +1,15 @@
 "use client";
 
-import * as React from "react";
 import { X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import type * as React from "react";
 
 import { AuthQueries } from "@/domains/auth/queries";
 import { Button } from "@/shared/components/ui/button";
 import { formatCompactName } from "@/shared/lib/formatters";
 
-export function ResetPasswordFlowLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export function ResetPasswordFlowLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const sessionQuery = AuthQueries.useFetchSession();
   const displayName = sessionQuery.data?.getDisplayName() ?? "User";

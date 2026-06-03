@@ -1,8 +1,7 @@
-import { NextResponse } from "next/server";
-
-import { DisbursementService } from "@/domains/disbursement/service";
 import { PayoutQuery } from "@temboplus/tembo-dashboard";
+import { NextResponse } from "next/server";
 import { withAuth } from "@/domains/auth/session";
+import { DisbursementService } from "@/domains/disbursement/service";
 
 export const GET = withAuth(async (session, request) => {
   try {
@@ -12,8 +11,7 @@ export const GET = withAuth(async (session, request) => {
 
     return NextResponse.json(disbursements);
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to load disbursements.";
+    const message = error instanceof Error ? error.message : "Failed to load disbursements.";
 
     return NextResponse.json({ message }, { status: 502 });
   }

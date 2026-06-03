@@ -1,44 +1,32 @@
+import { FileFormat, ProjectType, ReportType, reportManager } from "@temboplus/reports-client";
 import { NextResponse } from "next/server";
-
-import {
-  FileFormat,
-  ProjectType,
-  ReportType,
-  reportManager,
-} from "@temboplus/reports-client";
-import { CollectionQuery } from "@temboplus/tembo-dashboard";
 import { withAuth } from "@/domains/auth/session";
 import { getPdfMakerBaseUrl } from "@/shared/lib/env";
 
-type BuiltReportQuery = {
-  build(): Record<string, string | number | boolean | undefined>;
-};
-
-export const GET = withAuth(async (session, request) => {
+export const POST = withAuth(async (session, request) => {
   try {
-    const url = new URL(request.url);
-    const query = (
-      CollectionQuery.fromSearchParams(
-        url.searchParams,
-      ) as unknown as BuiltReportQuery
-    ).build();
+    const body = (await request.json()) as Record<string, unknown>;
 
-    const result = await reportManager
-      .withBaseUrl(getPdfMakerBaseUrl())
-      .fetchReport({
-        fileFormat: FileFormat.EXCEL,
-        projectType: ProjectType.DASHBOARD,
-        query,
-        reportType: ReportType.COLLECTION_WALLET_TRANSACTION_HISTORY,
-        token: session.token,
-      });
+    // The reports service uses the wallet to stamp the wallet currency on
+    // the Excel column headers. It accepts either accountNo or walletId for
+    // wallet resolution. Reject early if neither is present.
+    if (!body.accountNo && !body.walletId) {
+      return NextResponse.json({ message: "accountNo or walletId is required" }, { status: 400 });
+    }
+
+    const result = await reportManager.withBaseUrl(getPdfMakerBaseUrl()).fetchReport({
+      fileFormat: (body.fileFormat as FileFormat) ?? FileFormat.EXCEL,
+      projectType: ProjectType.DASHBOARD,
+      input: body,
+      reportType: ReportType.COLLECTION_HISTORY,
+      token: session.token,
+    });
 
     return NextResponse.json(result);
   } catch (error) {
+    console.error(error);
     const message =
-      error instanceof Error
-        ? error.message
-        : "Failed to download collection history.";
+      error instanceof Error ? error.message : "Failed to download collection history.";
 
     return NextResponse.json({ message }, { status: 502 });
   }

@@ -30,11 +30,7 @@ export function PageSizeSelect({
       }}
       value={String(value)}
     >
-      <SelectTrigger
-        aria-label="Rows per page"
-        className={className}
-        size="sm"
-      >
+      <SelectTrigger aria-label="Rows per page" className={className} size="sm">
         <SelectValue />
       </SelectTrigger>
       <SelectContent align="start" alignItemWithTrigger={false}>

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-
-import { DisbursementService } from "@/domains/disbursement/service";
 import { withAuth } from "@/domains/auth/session";
+import { DisbursementService } from "@/domains/disbursement/service";
 
 export const GET = withAuth(async (session) => {
   try {
@@ -9,10 +8,7 @@ export const GET = withAuth(async (session) => {
 
     return NextResponse.json(summary);
   } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Failed to load disbursement summary.";
+    const message = error instanceof Error ? error.message : "Failed to load disbursement summary.";
 
     return NextResponse.json({ message }, { status: 502 });
   }

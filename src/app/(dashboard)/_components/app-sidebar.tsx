@@ -1,8 +1,5 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeftRight,
   ChevronDown,
@@ -12,11 +9,16 @@ import {
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  Settings,
   Users,
   WalletCards,
 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 
 import { AuthQueries } from "@/domains/auth/queries";
+import { Flow, useFlow } from "@/flows";
 import { Avatar, AvatarFallback } from "@/shared/components/ui/avatar";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -31,12 +33,10 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { Separator } from "@/shared/components/ui/separator";
-import { Flow, useFlow } from "@/flows";
 import { formatCompactName, getInitials } from "@/shared/lib/formatters";
 import { cn } from "@/shared/lib/utils";
 
-const sectionTitleClasses =
-  "text-xs font-medium text-muted-foreground/70 tracking-wide";
+const sectionTitleClasses = "text-xs font-medium text-muted-foreground/70 tracking-wide";
 const navItemClasses = cn(
   buttonVariants({ size: "lg", variant: "secondary" }),
   "w-full justify-start gap-2.5 rounded-[var(--radius)] shadow-none",
@@ -88,10 +88,7 @@ export function AppSidebar({
             collapsed ? "px-4 justify-center" : "px-4 sm:px-6",
           )}
         >
-          <Link
-            href="/wallets"
-            title="TemboPlus"
-          >
+          <Link href="/wallets" title="TemboPlus">
             <Image
               alt="TemboPlus"
               className="dark:brightness-0 dark:invert"
@@ -104,17 +101,10 @@ export function AppSidebar({
           </Link>
         </div>
 
-        <div
-          className={cn(
-            "flex flex-1 flex-col py-6",
-            collapsed ? "px-3" : "px-4 sm:px-6",
-          )}
-        >
+        <div className={cn("flex flex-1 flex-col py-6", collapsed ? "px-3" : "px-4 sm:px-6")}>
           <div className="space-y-6">
             <div className="space-y-1.5">
-              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>
-                Accounts
-              </p>
+              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>Accounts</p>
               <div className="space-y-0">
                 <Link
                   className={cn(
@@ -128,14 +118,7 @@ export function AppSidebar({
                   title="Wallets"
                 >
                   <WalletCards className="size-4" />
-                  <span
-                    className={cn(
-                      "flex-1 text-left",
-                      collapsed && "lg:hidden",
-                    )}
-                  >
-                    Wallets
-                  </span>
+                  <span className={cn("flex-1 text-left", collapsed && "lg:hidden")}>Wallets</span>
                 </Link>
                 <button
                   className={cn(
@@ -150,51 +133,33 @@ export function AppSidebar({
                   type="button"
                 >
                   <ArrowLeftRight className="size-4" />
-                  <span className={cn(collapsed && "lg:hidden")}>
-                    Transfers
-                  </span>
+                  <span className={cn(collapsed && "lg:hidden")}>Transfers</span>
                 </button>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>
-                Management
-              </p>
+              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>Management</p>
               <div className="space-y-0">
                 <div
                   aria-disabled="true"
-                  className={cn(
-                    disabledNavClasses,
-                    collapsed && "justify-center px-0",
-                  )}
+                  className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
                   title="Settlements is coming soon"
                 >
                   <Landmark className="size-4" />
-                  <span className={cn(collapsed && "lg:hidden")}>
-                    Settlements
-                  </span>
-                  <Badge
-                    className={cn("ml-auto", collapsed && "lg:hidden")}
-                    variant="secondary"
-                  >
+                  <span className={cn(collapsed && "lg:hidden")}>Settlements</span>
+                  <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="secondary">
                     Soon
                   </Badge>
                 </div>
                 <div
                   aria-disabled="true"
-                  className={cn(
-                    disabledNavClasses,
-                    collapsed && "justify-center px-0",
-                  )}
+                  className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
                   title="Team is coming soon"
                 >
                   <Users className="size-4" />
                   <span className={cn(collapsed && "lg:hidden")}>Team</span>
-                  <Badge
-                    className={cn("ml-auto", collapsed && "lg:hidden")}
-                    variant="secondary"
-                  >
+                  <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="secondary">
                     Soon
                   </Badge>
                 </div>
@@ -203,12 +168,7 @@ export function AppSidebar({
           </div>
         </div>
 
-        <div
-          className={cn(
-            "pb-4",
-            collapsed ? "px-3" : "px-4 sm:px-6",
-          )}
-        >
+        <div className={cn("pb-4", collapsed ? "px-3" : "px-4 sm:px-6")}>
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label="Account menu"
@@ -222,32 +182,17 @@ export function AppSidebar({
               <Avatar size="sm">
                 <AvatarFallback>{initials}</AvatarFallback>
               </Avatar>
-              <span
-                className={cn(
-                  "min-w-0 flex-1 truncate text-left",
-                  collapsed && "lg:hidden",
-                )}
-              >
+              <span className={cn("min-w-0 flex-1 truncate text-left", collapsed && "lg:hidden")}>
                 {compactName}
               </span>
               <ChevronDown
-                className={cn(
-                  "size-3.5 text-muted-foreground",
-                  collapsed && "lg:hidden",
-                )}
+                className={cn("size-3.5 text-muted-foreground", collapsed && "lg:hidden")}
               />
             </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              className="w-64"
-              side="right"
-              sideOffset={8}
-            >
+            <DropdownMenuContent align="end" className="w-64" side="right" sideOffset={8}>
               <DropdownMenuGroup>
                 <DropdownMenuLabel className="space-y-0.5 px-2 py-1.5">
-                  <p className="truncate text-sm font-medium text-foreground">
-                    {displayName}
-                  </p>
+                  <p className="truncate text-sm font-medium text-foreground">{displayName}</p>
                   {user?.email ? (
                     <p className="truncate text-xs font-normal text-muted-foreground">
                       {user.email}
@@ -256,6 +201,10 @@ export function AppSidebar({
                 </DropdownMenuLabel>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => router.push("/settings")}>
+                <Settings className="size-4" />
+                Settings
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => router.push("/reset-password")}>
                 <KeyRound className="size-4" />
                 Change Password

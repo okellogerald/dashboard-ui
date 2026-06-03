@@ -20,12 +20,8 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
-      "@frontend-core-types/*": [
-        "./node_modules/@temboplus/frontend-core/dist/*"
-      ],
-      "@tembo-dashboard-types/*": [
-        "./node_modules/@temboplus/tembo-dashboard/dist/*"
-      ]
+      "@frontend-core-types/*": ["./node_modules/@temboplus/frontend-core/dist/*"],
+      "@tembo-dashboard-types/*": ["./node_modules/@temboplus/tembo-dashboard/dist/*"]
     }
   },
   "include": [

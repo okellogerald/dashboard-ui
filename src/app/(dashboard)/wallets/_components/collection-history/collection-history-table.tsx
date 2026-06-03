@@ -1,15 +1,13 @@
-import * as React from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Filter,
-  Loader2,
-} from "lucide-react";
-
+import { ChevronLeft, ChevronRight, Filter, Loader2 } from "lucide-react";
+import type * as React from "react";
+import { WalletHistoryHeader } from "@/app/(dashboard)/wallets/_components/wallet-history-header";
+import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
+import type { CollectionHistoryResult, CollectionHistoryRow } from "@/domains/collection/history";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { CardContent } from "@/shared/components/ui/card";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
+import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
 import {
   Table,
   TableBody,
@@ -18,17 +16,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
-import {
-  formatCurrencyWithCode,
-  formatTransactionTimestamp,
-} from "@/shared/lib/formatters";
-import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
-import { WalletHistoryHeader } from "@/app/(dashboard)/wallets/_components/wallet-history-header";
-import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
-import type {
-  CollectionHistoryResult,
-  CollectionHistoryRow,
-} from "@/domains/collection/history";
+import { formatCurrencyWithCode } from "@/shared/lib/formatters";
+import { useFormatDateTime } from "@/shared/lib/timezone";
 
 type CollectionHistoryTableProps = {
   activeFilterCount: number;
@@ -60,6 +49,7 @@ type CollectionHistoryColumn = {
       page: number;
       limit: number;
       walletCurrency: string | null;
+      fmtDateTime: (date: Date | string) => string;
     },
   ) => React.ReactNode;
 };
@@ -90,11 +80,7 @@ function resolveText(value: string | null | undefined) {
   return trimmed ? trimmed : "—";
 }
 
-function CopyableOptionalValue({
-  value,
-}: {
-  value: string | null | undefined;
-}) {
+function CopyableOptionalValue({ value }: { value: string | null | undefined }) {
   const resolved = resolveText(value);
 
   if (resolved === "—") {
@@ -128,9 +114,7 @@ function StatusBadge({
   value: string;
 }) {
   if (category === "success") {
-    return (
-      <Badge className="bg-emerald-500/15 text-emerald-700">{value}</Badge>
-    );
+    return <Badge className="bg-emerald-500/15 text-emerald-700">{value}</Badge>;
   }
 
   if (category === "pending") {
@@ -152,7 +136,7 @@ const collectionHistoryColumns: CollectionHistoryColumn[] = [
     className: "text-[#6D759D]!",
     key: "createdAt",
     label: "System Date".toUpperCase(),
-    render: (row) => formatTransactionTimestamp(row.createdAt),
+    render: (row, { fmtDateTime }) => fmtDateTime(row.createdAt),
   },
   {
     headerClassName: "w-40",
@@ -164,9 +148,7 @@ const collectionHistoryColumns: CollectionHistoryColumn[] = [
     headerClassName: "min-w-40",
     key: "status",
     label: "Status".toUpperCase(),
-    render: (row) => (
-      <StatusBadge category={row.statusCategory} value={row.status} />
-    ),
+    render: (row) => <StatusBadge category={row.statusCategory} value={row.status} />,
   },
   {
     headerClassName: "min-w-44 max-w-52",
@@ -204,9 +186,7 @@ const collectionHistoryColumns: CollectionHistoryColumn[] = [
     headerClassName: "min-w-56 max-w-72 mx-4",
     key: "narration",
     label: "Narration".toUpperCase(),
-    render: (row) => (
-      <TruncatedValue className="max-w-72" value={row.narration} />
-    ),
+    render: (row) => <TruncatedValue className="max-w-72" value={row.narration} />,
   },
 ];
 
@@ -227,21 +207,17 @@ export function CollectionHistoryTable({
   view,
   walletCurrency,
 }: CollectionHistoryTableProps) {
-  const pageStart = history.matchingCount
-    ? (history.page - 1) * history.limit + 1
-    : 0;
+  const fmtDateTime = useFormatDateTime();
+
+  const pageStart = history.matchingCount ? (history.page - 1) * history.limit + 1 : 0;
 
   const pageEnd = history.matchingCount
     ? Math.min(history.page * history.limit, history.matchingCount)
     : 0;
 
-  const visiblePageNumbers = getVisiblePageNumbers(
-    history.page,
-    history.totalPages,
-  );
+  const visiblePageNumbers = getVisiblePageNumbers(history.page, history.totalPages);
   const isInitialLoading = isFetchingHistory && !history.rows.length;
-  const shouldShowState =
-    isInitialLoading || Boolean(historyError) || !history.rows.length;
+  const shouldShowState = isInitialLoading || Boolean(historyError) || !history.rows.length;
 
   return (
     <>
@@ -284,9 +260,7 @@ export function CollectionHistoryTable({
                     Couldn&apos;t load transactions.
                   </p>
                   {historyError.message ? (
-                    <p className="max-w-md text-xs text-muted-foreground">
-                      {historyError.message}
-                    </p>
+                    <p className="max-w-md text-xs text-muted-foreground">{historyError.message}</p>
                   ) : null}
                   <Button onClick={onRetry} size="sm" variant="outline">
                     Retry
@@ -307,11 +281,7 @@ export function CollectionHistoryTable({
                   </div>
 
                   {activeFilterCount > 0 ? (
-                    <Button
-                      onClick={onClearFilters}
-                      size="sm"
-                      variant="outline"
-                    >
+                    <Button onClick={onClearFilters} size="sm" variant="outline">
                       Clear filters
                     </Button>
                   ) : null}
@@ -324,10 +294,7 @@ export function CollectionHistoryTable({
                 <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)]">
                   <TableRow className="hover:bg-transparent">
                     {collectionHistoryColumns.map((column) => (
-                      <TableHead
-                        className={column.headerClassName}
-                        key={column.key}
-                      >
+                      <TableHead className={column.headerClassName} key={column.key}>
                         {column.label}
                       </TableHead>
                     ))}
@@ -344,15 +311,13 @@ export function CollectionHistoryTable({
                       }}
                     >
                       {collectionHistoryColumns.map((column) => (
-                        <TableCell
-                          className={column.className}
-                          key={column.key}
-                        >
+                        <TableCell className={column.className} key={column.key}>
                           {column.render(transaction, {
                             index,
                             limit: history.limit,
                             page: history.page,
                             walletCurrency,
+                            fmtDateTime,
                           })}
                         </TableCell>
                       ))}

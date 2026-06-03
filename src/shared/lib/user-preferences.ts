@@ -97,10 +97,7 @@ export const UserPreferences = {
     return readWalletStatementRanges()[accountNo] ?? null;
   },
 
-  setWalletStatementRange(
-    accountNo: string,
-    range: WalletStatementRange,
-  ): void {
+  setWalletStatementRange(accountNo: string, range: WalletStatementRange): void {
     const map = readWalletStatementRanges();
     map[accountNo] = range;
     write(KEYS.walletStatementRanges, JSON.stringify(map));

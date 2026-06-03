@@ -1,18 +1,11 @@
 "use client";
 
-import * as React from "react";
 import { Loader2 } from "lucide-react";
-
-import {
-  Dialog,
-  DialogContent,
-} from "@/shared/components/ui/dialog";
-import {
-  Sheet,
-  SheetContent,
-} from "@/shared/components/ui/sheet";
+import * as React from "react";
 import { useFlow } from "@/flows/_lib/flow-context";
 import { flowRegistry } from "@/flows/_lib/flow-registry";
+import { Dialog, DialogContent } from "@/shared/components/ui/dialog";
+import { Sheet, SheetContent } from "@/shared/components/ui/sheet";
 
 function FlowSuspenseFallback() {
   return (

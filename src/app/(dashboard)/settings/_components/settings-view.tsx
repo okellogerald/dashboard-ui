@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/shared/components/ui/card";
 import { useTimezone } from "@/shared/lib/timezone";
 import { cn } from "@/shared/lib/utils";
 
+import { ThemePicker } from "./theme-picker";
 import { TimezonePicker } from "./timezone-picker";
 
 export function SettingsView() {
@@ -32,6 +33,9 @@ export function SettingsView() {
             helper="Applied to dates and times across the dashboard and reports"
           >
             <TimezonePicker className="w-full sm:w-80" value={timezone} onChange={setTimezone} />
+          </SettingsRow>
+          <SettingsRow label="Theme">
+            <ThemePicker />
           </SettingsRow>
         </CardContent>
       </Card>

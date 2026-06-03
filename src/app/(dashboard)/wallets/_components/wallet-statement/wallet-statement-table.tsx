@@ -237,7 +237,7 @@ export function WalletStatementTable({
               <Table className="min-w-350 table-auto">
                 <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)]">
                   <TableRow className="hover:bg-transparent">
-                    <TableHead className="w-14">#</TableHead>
+                    <TableHead className="w-18 text-center">#</TableHead>
                     <TableHead className="min-w-44">{"Date".toUpperCase()}</TableHead>
                     <TableHead className="min-w-24">{"Type".toUpperCase()}</TableHead>
                     <TableHead className="w-44">{"Transaction Ref".toUpperCase()}</TableHead>
@@ -259,7 +259,9 @@ export function WalletStatementTable({
                         className="even:bg-muted/30"
                         key={`${entry.tranRefNo ?? "row"}-${index}`}
                       >
-                        <TableCell>{(page - 1) * limit + index + 1}</TableCell>
+                        <TableCell className="text-center tabular-nums text-muted-foreground">
+                          {(page - 1) * limit + index + 1}
+                        </TableCell>
                         <TableCell className="text-[#6D759D]! dark:text-slate-400!">
                           {formatDate(entry.valueDate)}
                         </TableCell>

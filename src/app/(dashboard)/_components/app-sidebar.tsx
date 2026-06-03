@@ -104,22 +104,20 @@ export function AppSidebar({
           >
             <Image
               alt="TemboPlus"
-              className={cn("dark:brightness-0 dark:invert", collapsed && "lg:hidden")}
+              className={cn("brightness-0 dark:invert", collapsed && "lg:hidden")}
               height={10}
               priority
               src="/logo-horiz.png"
               width={130}
-              style={{ filter: "brightness(0)" }}
             />
             <Image
               alt=""
               aria-hidden="true"
-              className={cn("hidden size-8 dark:brightness-0 dark:invert", collapsed && "lg:block")}
+              className={cn("hidden size-8 brightness-0 dark:invert", collapsed && "lg:block")}
               height={32}
               priority
               src="/tembo-logo.svg"
               width={32}
-              style={{ filter: "brightness(0)" }}
             />
           </Link>
         </div>

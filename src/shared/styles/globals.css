@@ -111,6 +111,7 @@
   --warning: #d68a19;
   --danger: #da5c62;
   --surface-shadow: 0 18px 40px -34px rgba(15, 23, 42, 0.18);
+  --card-glow: 0 0 40px 8px rgba(15, 23, 42, 0.07);
 }
 
 .dark {
@@ -123,8 +124,8 @@
   --card-foreground: #e5e5e5;
   --popover: #141414;
   --popover-foreground: #e5e5e5;
-  --primary: #6d48e5;
-  --primary-foreground: #FFFFFF;
+  --primary: #9d83f0;
+  --primary-foreground: #0a0a0a;
   --secondary: #1c1c1c;
   --secondary-foreground: #e5e5e5;
   --muted: #1a1a1a;
@@ -156,6 +157,7 @@
   --warning: #f59e0b;
   --danger: #f87171;
   --surface-shadow: 0 18px 40px -30px rgba(0, 0, 0, 0.46);
+  --card-glow: 0 0 40px 8px rgba(255, 255, 255, 0.04);
 }
 
 @layer base {

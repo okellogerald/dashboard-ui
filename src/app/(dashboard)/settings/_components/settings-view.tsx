@@ -18,7 +18,7 @@ export function SettingsView() {
     <section className="flex min-h-0 flex-1 flex-col gap-6 p-4 sm:p-6">
       <h1 className="text-xl font-medium text-foreground">Settings</h1>
 
-      <Card className="py-0 shadow-[0_0_40px_8px_rgba(15,23,42,0.07)]">
+      <Card className="py-0 shadow-[var(--card-glow)]">
         <CardContent className="divide-y divide-border px-5 py-0">
           <SettingsRow label="Password">
             <Link

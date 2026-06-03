@@ -7,12 +7,11 @@ export default function LoginPage() {
       <header className="flex h-16 items-center justify-center bg-card px-4">
         <Image
           alt="TemboPlus"
-          className="dark:brightness-0 dark:invert"
+          className="brightness-0 dark:invert"
           height={30}
           priority
           src="/logo-horiz.png"
           width={150}
-          style={{ filter: "brightness(0)" }}
         />
       </header>
 

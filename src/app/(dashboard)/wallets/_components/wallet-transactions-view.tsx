@@ -84,7 +84,7 @@ export function WalletTransactionsView() {
     <>
       <AppTopbar />
       <div className="overflow-visible p-4 h-full">
-        <Card className="flex h-full min-h-0 flex-1 flex-col shadow-[0_0_40px_8px_rgba(15,23,42,0.07)]">
+        <Card className="flex h-full min-h-0 flex-1 flex-col shadow-[var(--card-glow)]">
           {selectedWallet ? (
             view === WalletHistoryView.WalletStatement ? (
               <WalletStatementView

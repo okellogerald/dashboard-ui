@@ -183,7 +183,7 @@ export function SignInForm() {
           <div className="w-full space-y-2">
             <h3 className="text-sm font-medium text-on-surface-container">Support Email</h3>
             <div className="flex w-full items-center gap-2">
-              <div className="min-w-0 flex-1 rounded-lg bg-white px-3 py-2 text-sm text-on-surface">
+              <div className="min-w-0 flex-1 rounded-lg bg-card px-3 py-2 text-sm text-on-surface">
                 <span className="block truncate">{SUPPORT_EMAIL}</span>
               </div>
               <Button
@@ -196,7 +196,7 @@ export function SignInForm() {
                 variant="ghost"
               >
                 {supportEmailCopied ? (
-                  <Check className="size-4 text-emerald-600" />
+                  <Check className="size-4 text-emerald-600 dark:text-emerald-400" />
                 ) : (
                   <Copy className="size-4" />
                 )}

@@ -37,7 +37,7 @@ export function AppTopbar() {
   }
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 pt-5 backdrop-blur supports-backdrop-filter:backdrop-blur">
+    <header className="sticky top-0 z-30 bg-card/95 pt-5 backdrop-blur supports-backdrop-filter:backdrop-blur">
       <div className="flex h-14 items-center gap-4 px-4 sm:px-6">
         <div className="flex flex-col gap-1.5">
           <div className="flex min-w-0 items-center gap-2">

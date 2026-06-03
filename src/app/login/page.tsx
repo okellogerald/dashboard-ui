@@ -4,7 +4,7 @@ import { SignInForm } from "@/app/login/_components/sign-in-form";
 export default function LoginPage() {
   return (
     <main className="min-h-screen bg-background">
-      <header className="flex h-16 items-center justify-center bg-white px-4">
+      <header className="flex h-16 items-center justify-center bg-card px-4">
         <Image
           alt="TemboPlus"
           className="dark:brightness-0 dark:invert"

@@ -114,6 +114,9 @@
 }
 
 .dark {
+  --surface: #111111;
+  --on-surface: #e5e5e5;
+  --on-surface-container: #f5f5f5;
   --background: #0a0a0a;
   --foreground: #e5e5e5;
   --card: #141414;

@@ -40,7 +40,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = React.useState(makeQueryClient);
 
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" disableTransitionOnChange enableSystem>
+    <ThemeProvider attribute="class" defaultTheme="light" disableTransitionOnChange enableSystem={false}>
       <ThemeFaviconSync />
       <QueryClientProvider client={queryClient}>
         <FlowProvider>

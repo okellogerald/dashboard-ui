@@ -96,14 +96,26 @@ function StatusBadge({
   value: string;
 }) {
   if (category === "success") {
-    return <Badge className="bg-emerald-500/15 text-emerald-700">{value}</Badge>;
+    return (
+      <Badge className="bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+        {value}
+      </Badge>
+    );
   }
 
   if (category === "pending") {
-    return <Badge className="bg-gray-500/15 text-gray-700">{value}</Badge>;
+    return (
+      <Badge className="bg-gray-500/15 text-gray-700 dark:bg-gray-500/20 dark:text-gray-300">
+        {value}
+      </Badge>
+    );
   }
 
-  return <Badge className="bg-rose-500/15 text-rose-700">{value}</Badge>;
+  return (
+    <Badge className="bg-rose-500/15 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
+      {value}
+    </Badge>
+  );
 }
 
 export function DisbursementHistoryTable({
@@ -144,7 +156,10 @@ export function DisbursementHistoryTable({
         header: "System Date".toUpperCase(),
         id: "createdAt",
         maxSize: 240,
-        meta: { cellClassName: "text-[#6D759D]!", label: "System Date" },
+        meta: {
+          cellClassName: "text-[#6D759D]! dark:text-slate-400!",
+          label: "System Date",
+        },
         minSize: 176,
         size: 176,
       },

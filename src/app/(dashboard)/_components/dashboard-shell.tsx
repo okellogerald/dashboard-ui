@@ -20,7 +20,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }, [isSidebarCollapsed]);
 
   return (
-    <div className="min-h-screen bg-white shadow-lg">
+    <div className="min-h-screen bg-card shadow-lg">
       <div
         className={cn(
           "mx-auto flex min-h-screen max-w-[1680px] flex-col lg:grid",

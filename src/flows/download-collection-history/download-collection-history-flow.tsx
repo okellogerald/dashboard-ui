@@ -167,7 +167,7 @@ export default function DownloadCollectionHistoryFlow({ filters, wallet }: Props
             }
           />
           {validationMessage ? (
-            <p className="text-sm font-medium text-rose-600">{validationMessage}</p>
+            <p className="text-sm font-medium text-rose-600 dark:text-rose-400">{validationMessage}</p>
           ) : null}
         </PanelSection>
       </SheetBody>

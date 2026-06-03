@@ -49,14 +49,26 @@ function StatusBadge({
   value: string;
 }) {
   if (category === "success") {
-    return <Badge className="bg-emerald-500/15 text-emerald-700">{value}</Badge>;
+    return (
+      <Badge className="bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+        {value}
+      </Badge>
+    );
   }
 
   if (category === "pending") {
-    return <Badge className="bg-amber-500/15 text-amber-700">{value}</Badge>;
+    return (
+      <Badge className="bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+        {value}
+      </Badge>
+    );
   }
 
-  return <Badge className="bg-rose-500/15 text-rose-700">{value}</Badge>;
+  return (
+    <Badge className="bg-rose-500/15 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
+      {value}
+    </Badge>
+  );
 }
 
 function DetailGrid({ items }: { items: DetailItem[] }) {

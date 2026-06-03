@@ -92,7 +92,7 @@ export function CopyableValue({
         {displayValue}
       </span>
       {copied ? (
-        <Check className="size-3 text-emerald-600" />
+        <Check className="size-3 text-emerald-600 dark:text-emerald-400" />
       ) : (
         <Copy className="size-3 text-muted-foreground" />
       )}

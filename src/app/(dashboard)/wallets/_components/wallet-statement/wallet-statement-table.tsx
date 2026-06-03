@@ -98,10 +98,18 @@ function TruncatedValue({
 
 function FlowBadge({ value }: { value: "CR" | "DR" }) {
   if (value === "CR") {
-    return <Badge className="bg-emerald-500/15 text-emerald-700">Credit</Badge>;
+    return (
+      <Badge className="bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+        Credit
+      </Badge>
+    );
   }
 
-  return <Badge className="bg-rose-500/15 text-rose-700">Debit</Badge>;
+  return (
+    <Badge className="bg-rose-500/15 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
+      Debit
+    </Badge>
+  );
 }
 
 export function WalletStatementTable({
@@ -181,8 +189,8 @@ export function WalletStatementTable({
             <div className="flex h-full min-h-72 items-center justify-center px-4 py-10 text-center">
               {rangeError ? (
                 <div className="flex flex-col items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-amber-500/15">
-                    <AlertTriangle className="size-5 text-amber-700" />
+                  <div className="flex size-10 items-center justify-center rounded-full bg-amber-500/15 dark:bg-amber-500/25">
+                    <AlertTriangle className="size-5 text-amber-700 dark:text-amber-300" />
                   </div>
                   <div className="space-y-1">
                     <p className="text-sm font-medium text-foreground">{rangeError}</p>
@@ -252,7 +260,7 @@ export function WalletStatementTable({
                         key={`${entry.tranRefNo ?? "row"}-${index}`}
                       >
                         <TableCell>{(page - 1) * limit + index + 1}</TableCell>
-                        <TableCell className="text-[#6D759D]!">
+                        <TableCell className="text-[#6D759D]! dark:text-slate-400!">
                           {formatDate(entry.valueDate)}
                         </TableCell>
                         <TableCell>
@@ -264,10 +272,10 @@ export function WalletStatementTable({
                         <TableCell>
                           <TruncatedValue className="max-w-72" value={entry.narration} />
                         </TableCell>
-                        <TableCell className="text-right font-medium text-emerald-700">
+                        <TableCell className="text-right font-medium text-emerald-700 dark:text-emerald-400">
                           {credit !== null ? formatCurrencyWithCode(credit, currency) : "—"}
                         </TableCell>
-                        <TableCell className="text-right font-medium text-rose-700">
+                        <TableCell className="text-right font-medium text-rose-700 dark:text-rose-400">
                           {debit !== null ? formatCurrencyWithCode(debit, currency) : "—"}
                         </TableCell>
                         <TableCell className="text-right font-medium">

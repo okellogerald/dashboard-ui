@@ -12,9 +12,9 @@
         "@tanstack/react-query": "^5.91.2",
         "@tanstack/react-table": "^8.21.3",
         "@temboplus/frontend-core": "^1.0.4",
-        "@temboplus/frontend-react-core": "^0.1.3",
+        "@temboplus/frontend-react-core": "^0.1.4",
         "@temboplus/reports-client": "^1.0.2",
-        "@temboplus/tembo-dashboard": "^0.2.2",
+        "@temboplus/tembo-dashboard": "^0.2.4",
         "@ts-rest/core": "^3.53.0-rc.1",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
@@ -311,7 +311,7 @@
 
     "@temboplus/frontend-core": ["@temboplus/frontend-core@1.0.4", "", { "dependencies": { "@date-fns/tz": "^1.4.1", "date-fns": "^4.2.1", "libphonenumber-js": "^1.12.6", "tslib": "^2.8.1", "zod": "^4.4.3" } }, "sha512-RTP1d/S3AoToG/TyQ9OFSZFMGsbBZ27o9Sw3LD+lr1G9JySE/QrufCDAuGEJWn9yYKRqEHMxLVnLxl0v3wOxrw=="],
 
-    "@temboplus/frontend-react-core": ["@temboplus/frontend-react-core@0.1.3", "", { "dependencies": { "@temboplus/frontend-core": "^1.0.3", "tslib": "^2.8.1" }, "peerDependencies": { "react": "^19.2.3" } }, "sha512-YSVH0tJGc5HSjw3NVYIrWxbWJmMJPJo4q3VlJhq2I3FCCHEPgyJqLsmfueM5OX0fQmRxVvwkxOu5LzEVBp5H3Q=="],
+    "@temboplus/frontend-react-core": ["@temboplus/frontend-react-core@0.1.4", "", { "dependencies": { "@temboplus/frontend-core": "^1.0.4", "tslib": "^2.8.1" }, "peerDependencies": { "react": "^19.2.3" } }, "sha512-8XpAt/rj+wrsRkiBJOshejPXpOGneY9RgQf27cci7OiGyTa0a4AJpTsKlDlJy8Evv9svRQk7ppvi2KB3OGTRgw=="],
 
     "@temboplus/reports-client": ["@temboplus/reports-client@1.0.2", "", { "dependencies": { "zod": "^4.4.3" } }, "sha512-8YIxmUt5jcM3C8YRPsxYDe/oB+l1VbkdJIU+AotiTBH1QRKWdQRGt0HvrcaXHLdFKUqrjollcftmzCkI8mJA6g=="],
 

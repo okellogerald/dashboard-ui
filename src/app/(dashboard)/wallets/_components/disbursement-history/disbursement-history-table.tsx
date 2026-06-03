@@ -1,5 +1,6 @@
+import type { ColumnDef } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight, Filter, Loader2 } from "lucide-react";
-import type * as React from "react";
+import * as React from "react";
 import { WalletHistoryHeader } from "@/app/(dashboard)/wallets/_components/wallet-history-header";
 import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
 import type {
@@ -10,15 +11,8 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { CardContent } from "@/shared/components/ui/card";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
+import { DataTable } from "@/shared/components/ui/data-table";
 import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/shared/components/ui/table";
 import { formatCurrencyWithCode } from "@/shared/lib/formatters";
 import { useFormatDateTime } from "@/shared/lib/timezone";
 
@@ -40,22 +34,8 @@ type DisbursementHistoryTableProps = {
   walletCurrency: string | null;
 };
 
-type DisbursementHistoryColumn = {
-  className?: string;
-  headerClassName?: string;
-  key: string;
-  label: string;
-  render: (
-    row: DisbursementHistoryRow,
-    context: {
-      index: number;
-      page: number;
-      limit: number;
-      walletCurrency: string | null;
-      fmtDateTime: (date: Date | string) => string;
-    },
-  ) => React.ReactNode;
-};
+const DISBURSEMENT_HISTORY_COLUMN_CONTROLS_ID =
+  "disbursement-history-column-controls";
 
 function getVisiblePageNumbers(currentPage: number, totalPages: number) {
   if (totalPages <= 0) {
@@ -83,7 +63,11 @@ function resolveText(value: string | null | undefined) {
   return trimmed ? trimmed : "—";
 }
 
-function CopyableOptionalValue({ value }: { value: string | null | undefined }) {
+function CopyableOptionalValue({
+  value,
+}: {
+  value: string | null | undefined;
+}) {
   const resolved = resolveText(value);
 
   if (resolved === "—") {
@@ -117,7 +101,9 @@ function StatusBadge({
   value: string;
 }) {
   if (category === "success") {
-    return <Badge className="bg-emerald-500/15 text-emerald-700">{value}</Badge>;
+    return (
+      <Badge className="bg-emerald-500/15 text-emerald-700">{value}</Badge>
+    );
   }
 
   if (category === "pending") {
@@ -126,78 +112,6 @@ function StatusBadge({
 
   return <Badge className="bg-rose-500/15 text-rose-700">{value}</Badge>;
 }
-
-const disbursementHistoryColumns: DisbursementHistoryColumn[] = [
-  {
-    headerClassName: "w-14",
-    key: "rowNumber",
-    label: "#",
-    render: (_row, { index, limit, page }) => (page - 1) * limit + index + 1,
-  },
-  {
-    className: "text-[#6D759D]!",
-    headerClassName: "min-w-44",
-    key: "createdAt",
-    label: "System Date".toUpperCase(),
-    render: (row, { fmtDateTime }) => fmtDateTime(row.createdAt),
-  },
-  {
-    headerClassName: "w-40",
-    key: "id",
-    label: "ID",
-    render: (row) => <CopyableValue compact value={row.id} />,
-  },
-  {
-    headerClassName: "min-w-44",
-    key: "statusCodeText",
-    label: "Status".toUpperCase(),
-    render: (row) => <StatusBadge category={row.statusCategory} value={row.statusCodeText} />,
-  },
-  {
-    headerClassName: "min-w-44 max-w-52",
-    key: "serviceCode",
-    label: "Channel".toUpperCase(),
-    render: (row) => <TruncatedValue value={row.serviceCode} />,
-  },
-  {
-    headerClassName: "min-w-40",
-    key: "msisdn",
-    label: "Account Number".toUpperCase(),
-    render: (row) => <CopyableValue compact value={row.msisdn} />,
-  },
-  {
-    headerClassName: "min-w-44 max-w-52",
-    key: "recipientNames",
-    label: "Payee Name".toUpperCase(),
-    render: (row) => <TruncatedValue className="max-w-52" value={row.recipientNames} />,
-  },
-  {
-    headerClassName: "w-44",
-    key: "transactionRef",
-    label: "Partner Reference".toUpperCase(),
-    render: (row) => <CopyableValue compact value={row.transactionRef} />,
-  },
-  {
-    headerClassName: "w-44",
-    key: "beepTransactionId",
-    label: "Channel Reference".toUpperCase(),
-    render: (row) => <CopyableOptionalValue value={row.beepTransactionId} />,
-  },
-  {
-    className: "text-right font-bold",
-    headerClassName: "min-w-32 text-right",
-    key: "amount",
-    label: "Amount".toUpperCase(),
-    render: (row, { walletCurrency }) =>
-      formatCurrencyWithCode(row.amount, walletCurrency ?? row.currencyCode),
-  },
-  {
-    headerClassName: "min-w-56 max-w-72 mx-4",
-    key: "narration",
-    label: "Narration".toUpperCase(),
-    render: (row) => <TruncatedValue className="max-w-72" value={row.narration} />,
-  },
-];
 
 export function DisbursementHistoryTable({
   activeFilterCount,
@@ -217,33 +131,198 @@ export function DisbursementHistoryTable({
   walletCurrency,
 }: DisbursementHistoryTableProps) {
   const fmtDateTime = useFormatDateTime();
+  const disbursementHistoryColumns = React.useMemo<
+    ColumnDef<DisbursementHistoryRow, unknown>[]
+  >(
+    () => [
+      {
+        cell: ({ row }) => (history.page - 1) * history.limit + row.index + 1,
+        header: "#",
+        id: "rowNumber",
+        maxSize: 88,
+        meta: {
+          align: "center",
+          cellClassName: "tabular-nums text-muted-foreground",
+          label: "#",
+        },
+        minSize: 72,
+        size: 72,
+      },
+      {
+        cell: ({ row }) => fmtDateTime(row.original.createdAt),
+        header: "System Date".toUpperCase(),
+        id: "createdAt",
+        maxSize: 240,
+        meta: { cellClassName: "text-[#6D759D]!", label: "System Date" },
+        minSize: 176,
+        size: 176,
+      },
+      {
+        cell: ({ row }) => <CopyableValue compact value={row.original.id} />,
+        header: "ID",
+        id: "id",
+        maxSize: 240,
+        meta: { label: "ID" },
+        minSize: 144,
+        size: 160,
+      },
+      {
+        cell: ({ row }) => (
+          <StatusBadge
+            category={row.original.statusCategory}
+            value={row.original.statusCodeText}
+          />
+        ),
+        header: "Status".toUpperCase(),
+        id: "statusCodeText",
+        maxSize: 240,
+        meta: { label: "Status" },
+        minSize: 176,
+        size: 176,
+      },
+      {
+        cell: ({ row }) => <TruncatedValue value={row.original.serviceCode} />,
+        header: "Channel".toUpperCase(),
+        id: "serviceCode",
+        maxSize: 208,
+        meta: { label: "Channel" },
+        minSize: 176,
+        size: 176,
+      },
+      {
+        cell: ({ row }) => (
+          <CopyableValue compact value={row.original.msisdn} />
+        ),
+        header: "Account Number".toUpperCase(),
+        id: "msisdn",
+        maxSize: 240,
+        meta: { label: "Account Number" },
+        minSize: 160,
+        size: 160,
+      },
+      {
+        cell: ({ row }) => (
+          <TruncatedValue
+            className="max-w-52"
+            value={row.original.recipientNames}
+          />
+        ),
+        header: "Payee Name".toUpperCase(),
+        id: "recipientNames",
+        maxSize: 208,
+        meta: { label: "Payee Name" },
+        minSize: 176,
+        size: 192,
+      },
+      {
+        cell: ({ row }) => (
+          <CopyableValue compact value={row.original.transactionRef} />
+        ),
+        header: "Partner Reference".toUpperCase(),
+        id: "transactionRef",
+        maxSize: 260,
+        meta: { label: "Partner Reference" },
+        minSize: 176,
+        size: 176,
+      },
+      {
+        cell: ({ row }) => (
+          <CopyableOptionalValue value={row.original.beepTransactionId} />
+        ),
+        header: "Channel Reference".toUpperCase(),
+        id: "beepTransactionId",
+        maxSize: 260,
+        meta: { label: "Channel Reference" },
+        minSize: 176,
+        size: 176,
+      },
+      {
+        cell: ({ row }) =>
+          formatCurrencyWithCode(
+            row.original.amount,
+            walletCurrency ?? row.original.currencyCode,
+          ),
+        header: "Amount".toUpperCase(),
+        id: "amount",
+        maxSize: 220,
+        meta: {
+          align: "right",
+          cellClassName: "font-bold",
+          label: "Amount",
+        },
+        minSize: 128,
+        size: 128,
+      },
+      {
+        cell: ({ row }) =>
+          formatCurrencyWithCode(
+            row.original.serviceFee ?? 0,
+            walletCurrency ?? row.original.currencyCode,
+          ),
+        header: "Service Fee".toUpperCase(),
+        id: "serviceFee",
+        maxSize: 220,
+        meta: {
+          align: "right",
+          cellClassName: "font-medium",
+          label: "Service Fee",
+        },
+        minSize: 128,
+        size: 128,
+      },
+      {
+        cell: ({ row }) => (
+          <TruncatedValue className="max-w-72" value={row.original.narration} />
+        ),
+        header: "Narration".toUpperCase(),
+        id: "narration",
+        maxSize: 288,
+        meta: { label: "Narration" },
+        minSize: 224,
+        size: 288,
+      },
+    ],
+    [fmtDateTime, history.limit, history.page, walletCurrency],
+  );
 
-  const pageStart = history.matchingCount ? (history.page - 1) * history.limit + 1 : 0;
+  const pageStart = history.matchingCount
+    ? (history.page - 1) * history.limit + 1
+    : 0;
 
   const pageEnd = history.matchingCount
     ? Math.min(history.page * history.limit, history.matchingCount)
     : 0;
 
-  const visiblePageNumbers = getVisiblePageNumbers(history.page, history.totalPages);
+  const visiblePageNumbers = getVisiblePageNumbers(
+    history.page,
+    history.totalPages,
+  );
   const isInitialLoading = isFetchingHistory && !history.rows.length;
-  const shouldShowState = isInitialLoading || Boolean(historyError) || !history.rows.length;
+  const shouldShowState =
+    isInitialLoading || Boolean(historyError) || !history.rows.length;
 
   return (
     <>
       <WalletHistoryHeader
         contextualControls={
-          <Button onClick={onOpenFilters} size="sm" variant="outline">
-            <Filter className="size-4" />
-            Filters
-            {activeFilterCount ? (
-              <Badge
-                className="ml-1 border-primary/20 bg-primary/10 text-primary"
-                variant="outline"
-              >
-                {activeFilterCount}
-              </Badge>
-            ) : null}
-          </Button>
+          <>
+            <span
+              className="contents"
+              id={DISBURSEMENT_HISTORY_COLUMN_CONTROLS_ID}
+            />
+            <Button onClick={onOpenFilters} size="sm" variant="outline">
+              <Filter className="size-4" />
+              Filters
+              {activeFilterCount ? (
+                <Badge
+                  className="ml-1 border-primary/20 bg-primary/10 text-primary"
+                  variant="outline"
+                >
+                  {activeFilterCount}
+                </Badge>
+              ) : null}
+            </Button>
+          </>
         }
         downloadLabel="Download"
         isRefreshing={isFetchingHistory}
@@ -269,7 +348,9 @@ export function DisbursementHistoryTable({
                     Couldn&apos;t load transactions.
                   </p>
                   {historyError.message ? (
-                    <p className="max-w-md text-xs text-muted-foreground">{historyError.message}</p>
+                    <p className="max-w-md text-xs text-muted-foreground">
+                      {historyError.message}
+                    </p>
                   ) : null}
                   <Button onClick={onRetry} size="sm" variant="outline">
                     Retry
@@ -290,7 +371,11 @@ export function DisbursementHistoryTable({
                   </div>
 
                   {activeFilterCount > 0 ? (
-                    <Button onClick={onClearFilters} size="sm" variant="outline">
+                    <Button
+                      onClick={onClearFilters}
+                      size="sm"
+                      variant="outline"
+                    >
                       Clear filters
                     </Button>
                   ) : null}
@@ -298,51 +383,27 @@ export function DisbursementHistoryTable({
               )}
             </div>
           ) : (
-            <div className="h-full overflow-auto">
-              <Table className="min-w-[1760px] table-auto">
-                <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)]">
-                  <TableRow className="hover:bg-transparent">
-                    {disbursementHistoryColumns.map((column) => (
-                      <TableHead className={column.headerClassName} key={column.key}>
-                        {column.label}
-                      </TableHead>
-                    ))}
-                  </TableRow>
-                </TableHeader>
-
-                <TableBody>
-                  {history.rows.map((transaction, index) => (
-                    <TableRow
-                      className="cursor-pointer even:bg-muted/30"
-                      key={transaction.id}
-                      onClick={() => {
-                        onOpenTransaction(transaction);
-                      }}
-                    >
-                      {disbursementHistoryColumns.map((column) => (
-                        <TableCell className={column.className} key={column.key}>
-                          {column.render(transaction, {
-                            index,
-                            limit: history.limit,
-                            page: history.page,
-                            walletCurrency,
-                            fmtDateTime,
-                          })}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+            <DataTable
+              columnControlsId={DISBURSEMENT_HISTORY_COLUMN_CONTROLS_ID}
+              columns={disbursementHistoryColumns}
+              data={history.rows}
+              getRowId={(transaction) => transaction.id}
+              layoutVersion={2}
+              onRowClick={onOpenTransaction}
+              tableId="disbursement-history"
+            />
           )}
         </div>
 
         <div className="flex shrink-0 flex-col gap-3 border-t pt-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3">
-            <PageSizeSelect onValueChange={onLimitChange} value={history.limit} />
+            <PageSizeSelect
+              onValueChange={onLimitChange}
+              value={history.limit}
+            />
             <p className="text-sm text-muted-foreground">
-              Showing {pageStart} to {pageEnd} of {history.matchingCount} entries
+              Showing {pageStart} to {pageEnd} of {history.matchingCount}{" "}
+              entries
             </p>
           </div>
 

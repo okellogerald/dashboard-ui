@@ -22,7 +22,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@tanstack/react-query": "^5.91.2",
     "@tanstack/react-table": "^8.21.3",
-    "@temboplus/frontend-core": "^1.0.3",
+    "@temboplus/frontend-core": "^1.0.4",
     "@temboplus/frontend-react-core": "^0.1.3",
     "@temboplus/reports-client": "^1.0.2",
     "@temboplus/tembo-dashboard": "^0.2.2",

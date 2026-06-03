@@ -8,7 +8,7 @@ import {
   type PaginationDTO,
 } from "@temboplus/tembo-dashboard";
 
-import { parseDateInput } from "@/shared/lib/date";
+import { combineDateTimeInTimezone, parseDateInput } from "@/shared/lib/date";
 
 export const COLLECTION_HISTORY_DOWNLOAD_LIMIT = 10_000;
 
@@ -23,9 +23,13 @@ export type CollectionHistoryFilters = {
   channel: COLLECTION_CHANNEL | null;
   dateFilterMode: CollectionHistoryDateFilterMode;
   endDate: string | null;
+  /** "HH:MM" wall-clock end time when `includeTime` is on; otherwise ignored. */
+  endTime: string | null;
   id: string;
   /** Multi-value chip-style filter for the SDK's `id:in` filter. */
   idIn: string[];
+  /** When true, `startTime`/`endTime` narrow the date bounds to specific wall-clock minutes. */
+  includeTime: boolean;
   limit: number;
   maxAmount: string;
   minAmount: string;
@@ -39,6 +43,8 @@ export type CollectionHistoryFilters = {
   sortBy: string;
   sortOrder: "asc" | "desc";
   startDate: string | null;
+  /** "HH:MM" wall-clock start time when `includeTime` is on; otherwise ignored. */
+  startTime: string | null;
   status: COLLECTION_STATUS | null;
 };
 
@@ -80,15 +86,20 @@ export type CollectionHistoryResult = {
 
 export type CollectionHistoryDateRange = {
   endDate: string | null;
+  endTime?: string | null;
+  includeTime?: boolean;
   startDate: string | null;
+  startTime?: string | null;
 };
 
 export const INITIAL_COLLECTION_HISTORY_FILTERS: CollectionHistoryFilters = {
   channel: null,
   dateFilterMode: CollectionHistoryDateFilterMode.Between,
   endDate: null,
+  endTime: null,
   id: "",
   idIn: [],
+  includeTime: false,
   limit: 10,
   maxAmount: "",
   minAmount: "",
@@ -101,6 +112,7 @@ export const INITIAL_COLLECTION_HISTORY_FILTERS: CollectionHistoryFilters = {
   sortBy: "createdAt",
   sortOrder: "desc",
   startDate: null,
+  startTime: null,
   status: null,
 };
 
@@ -120,14 +132,32 @@ function parseAmountFilter(value: string) {
   return Number.isFinite(amount) && amount >= 0 ? amount : undefined;
 }
 
-function toQueryStart(value: string | null, timezone: string) {
+function toQueryStart(
+  value: string | null,
+  time: string | null | undefined,
+  includeTime: boolean,
+  timezone: string,
+) {
   const parsed = parseDateInput(value);
-  return parsed ? startOfDayInTimezone(parsed, timezone).toISOString() : undefined;
+  if (!parsed) return undefined;
+  if (includeTime && time) {
+    return combineDateTimeInTimezone(parsed, time, timezone).toISOString();
+  }
+  return startOfDayInTimezone(parsed, timezone).toISOString();
 }
 
-function toQueryEnd(value: string | null, timezone: string) {
+function toQueryEnd(
+  value: string | null,
+  time: string | null | undefined,
+  includeTime: boolean,
+  timezone: string,
+) {
   const parsed = parseDateInput(value);
-  return parsed ? endOfDayInTimezone(parsed, timezone).toISOString() : undefined;
+  if (!parsed) return undefined;
+  if (includeTime && time) {
+    return combineDateTimeInTimezone(parsed, time, timezone).toISOString();
+  }
+  return endOfDayInTimezone(parsed, timezone).toISOString();
 }
 
 function arrayToUndefined(values: string[] | undefined): string[] | undefined {
@@ -143,10 +173,15 @@ function toCollectionFilters(
 ): CollectionFilters {
   const idIn = arrayToUndefined(filters.idIn);
   const referenceIn = arrayToUndefined(filters.referenceIn);
+  // "On" pins a single day; time-of-day is meaningless, so we skip it.
+  const isOnMode = filters.dateFilterMode === CollectionHistoryDateFilterMode.On;
+  const includeTime = !isOnMode && (dateRange.includeTime ?? filters.includeTime);
+  const startTime = dateRange.startTime ?? filters.startTime;
+  const endTime = dateRange.endTime ?? filters.endTime;
 
   return {
     channel: filters.channel ?? undefined,
-    endDate: toQueryEnd(dateRange.endDate, timezone),
+    endDate: toQueryEnd(dateRange.endDate, endTime, includeTime, timezone),
     // When chips are present, the SDK's `*In` form wins and the scalar is
     // dropped to keep the wire query unambiguous.
     id: idIn ? undefined : trimToUndefined(filters.id),
@@ -162,7 +197,7 @@ function toCollectionFilters(
     search: trimToUndefined(filters.search),
     sortBy: filters.sortBy,
     sortOrder: filters.sortOrder,
-    startDate: toQueryStart(dateRange.startDate, timezone),
+    startDate: toQueryStart(dateRange.startDate, startTime, includeTime, timezone),
     status: filters.status ?? undefined,
     walletId,
   };

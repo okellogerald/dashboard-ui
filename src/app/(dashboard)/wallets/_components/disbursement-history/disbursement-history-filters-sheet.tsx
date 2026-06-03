@@ -30,7 +30,10 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/shared/components/ui/sheet";
+import { Switch } from "@/shared/components/ui/switch";
 import { TextChipInput } from "@/shared/components/ui/text-chip-input";
+import { TimeInput } from "@/shared/components/ui/time-input";
+import { useTimezone } from "@/shared/lib/timezone";
 
 function parseFilterDate(value: string | null | undefined) {
   return value ? parseISO(value) : undefined;
@@ -62,6 +65,8 @@ export function DisbursementHistoryFiltersSheet({
   open,
   setDraftFilters,
 }: DisbursementHistoryFiltersSheetProps) {
+  const [timezone] = useTimezone();
+
   function updateDraftFilters(updates: Partial<DisbursementHistoryFilters>) {
     setDraftFilters((current) => ({
       ...current,
@@ -69,6 +74,32 @@ export function DisbursementHistoryFiltersSheet({
       page: 1,
     }));
   }
+
+  function toggleIncludeTime(next: boolean) {
+    updateDraftFilters(
+      next
+        ? {
+            endTime: draftFilters.endTime ?? "23:59",
+            includeTime: true,
+            startTime: draftFilters.startTime ?? "00:00",
+          }
+        : { endTime: null, includeTime: false, startTime: null },
+    );
+  }
+
+  // "On" pins to a single day; time-of-day isn't meaningful there.
+  const timeFeatureAvailable = draftFilters.dateFilterMode !== DisbursementHistoryDateFilterMode.On;
+  const showStartTime =
+    draftFilters.dateFilterMode === DisbursementHistoryDateFilterMode.Between ||
+    draftFilters.dateFilterMode === DisbursementHistoryDateFilterMode.After;
+  const showEndTime =
+    draftFilters.dateFilterMode === DisbursementHistoryDateFilterMode.Between ||
+    draftFilters.dateFilterMode === DisbursementHistoryDateFilterMode.Before;
+  // Time only meaningful once the corresponding date is set; the switch
+  // itself is gated until at least one applicable date exists.
+  const canEnableTime =
+    (showStartTime && Boolean(draftFilters.startDate)) ||
+    (showEndTime && Boolean(draftFilters.endDate));
 
   return (
     <Sheet
@@ -301,6 +332,70 @@ export function DisbursementHistoryFiltersSheet({
                 </div>
               )}
             </div>
+
+            {timeFeatureAvailable && (
+              <div className="mt-4 space-y-3 border-t border-border pt-4">
+                <label
+                  className="flex items-center justify-between gap-3"
+                  htmlFor="disbursement-include-time"
+                >
+                  <span className="space-y-0.5">
+                    <span className="block text-sm font-medium text-foreground">Include time</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {canEnableTime
+                        ? "Filter by specific start and end times instead of full days."
+                        : "Pick a date first to narrow by time."}
+                    </span>
+                  </span>
+                  <Switch
+                    checked={draftFilters.includeTime}
+                    // Allow turning off even when no dates are set, so the
+                    // user can always escape the time-filter state.
+                    disabled={!canEnableTime && !draftFilters.includeTime}
+                    id="disbursement-include-time"
+                    onCheckedChange={toggleIncludeTime}
+                  />
+                </label>
+
+                {draftFilters.includeTime && (
+                  <div className="flex flex-wrap items-end gap-3">
+                    {showStartTime && (
+                      <div className="space-y-2">
+                        <p className="text-xs font-medium text-muted-foreground">
+                          {draftFilters.dateFilterMode === DisbursementHistoryDateFilterMode.After
+                            ? "Start Time"
+                            : "From"}
+                        </p>
+                        <TimeInput
+                          disabled={!draftFilters.startDate}
+                          onChange={(next) => {
+                            updateDraftFilters({ startTime: next });
+                          }}
+                          value={draftFilters.startTime ?? ""}
+                        />
+                      </div>
+                    )}
+                    {showEndTime && (
+                      <div className="space-y-2">
+                        <p className="text-xs font-medium text-muted-foreground">
+                          {draftFilters.dateFilterMode === DisbursementHistoryDateFilterMode.Before
+                            ? "End Time"
+                            : "Until"}
+                        </p>
+                        <TimeInput
+                          disabled={!draftFilters.endDate}
+                          onChange={(next) => {
+                            updateDraftFilters({ endTime: next });
+                          }}
+                          value={draftFilters.endTime ?? ""}
+                        />
+                      </div>
+                    )}
+                    <p className="ml-auto text-xs text-muted-foreground">Times in {timezone}</p>
+                  </div>
+                )}
+              </div>
+            )}
           </PanelSection>
         </SheetBody>
         <SheetFooter className="justify-between">

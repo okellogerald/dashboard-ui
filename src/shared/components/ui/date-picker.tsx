@@ -15,7 +15,7 @@ type DatePickerVariant = "outline" | "ghost";
 function triggerClassName(variant: DatePickerVariant) {
   return cn(
     "h-8 w-full justify-start font-medium",
-    variant === "ghost" && "bg-background text-foreground",
+    variant === "ghost" && "bg-background text-foreground dark:bg-input/30",
   );
 }
 

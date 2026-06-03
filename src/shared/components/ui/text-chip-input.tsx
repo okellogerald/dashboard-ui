@@ -150,7 +150,7 @@ export function TextChipInput({
       // sheets: `bg-background` body, focus shifts the border to `primary`,
       // no ring/shadow.
       className={cn(
-        "flex min-h-8 w-full min-w-0 flex-wrap items-center gap-1.5 rounded-[min(var(--radius-md),10px)] border border-transparent bg-background px-2 py-1 text-sm transition-colors focus-within:border-primary",
+        "flex min-h-8 w-full min-w-0 flex-wrap items-center gap-1.5 rounded-[min(var(--radius-md),10px)] border border-transparent bg-background px-2 py-1 text-sm transition-colors focus-within:border-primary dark:bg-input/30",
         disabled && "pointer-events-none cursor-not-allowed opacity-50",
         className,
       )}

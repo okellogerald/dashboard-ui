@@ -1,3 +1,4 @@
+import { startOfDayInTimezone } from "@temboplus/frontend-core";
 import {
   differenceInCalendarDays,
   endOfMonth,
@@ -8,6 +9,8 @@ import {
   subDays,
   subMonths,
 } from "date-fns";
+
+const HH_MM_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 export type ResolvedDateRange = {
   start: Date;
@@ -103,4 +106,25 @@ export function resolveHistoryDateRange(
 
 export function rangeLabel(range: ResolvedDateRange) {
   return `${formatDateLabel(range.start)} - ${formatDateLabel(range.end)}`;
+}
+
+/**
+ * Combine a calendar day with a wall-clock `HH:MM` in the given timezone
+ * and return the absolute UTC instant. Falls back to start-of-day in
+ * timezone for malformed time input — the consumer should validate
+ * first if they want different behavior.
+ *
+ * Implemented by anchoring at `startOfDayInTimezone(date, tz)` and
+ * adding the wall-clock offset in milliseconds. This is DST-safe within
+ * a single day because the anchor instant already absorbs the offset.
+ */
+export function combineDateTimeInTimezone(date: Date, time: string, timezone: string): Date {
+  const start = startOfDayInTimezone(date, timezone);
+  const match = HH_MM_PATTERN.exec(time);
+  if (!match) {
+    return start;
+  }
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  return new Date(start.getTime() + (hours * 60 + minutes) * 60_000);
 }

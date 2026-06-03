@@ -112,7 +112,7 @@ export default function DownloadCollectionHistoryFlow({ filters, wallet }: Props
             {filters.idIn.length || filters.id.trim() ? (
               <div className="space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">ID</p>
-                <div className="text-sm text-foreground">
+                <div className="text-sm font-medium text-foreground">
                   {filters.idIn.length
                     ? `${filters.idIn.length} ID${filters.idIn.length === 1 ? "" : "s"}`
                     : filters.id.trim()}
@@ -122,13 +122,13 @@ export default function DownloadCollectionHistoryFlow({ filters, wallet }: Props
             {filters.msisdn.trim() ? (
               <div className="space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">Account Number</p>
-                <div className="text-sm text-foreground">{filters.msisdn.trim()}</div>
+                <div className="text-sm font-medium text-foreground">{filters.msisdn.trim()}</div>
               </div>
             ) : null}
             {filters.referenceIn.length || filters.reference.trim() ? (
               <div className="space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">Partner Reference</p>
-                <div className="text-sm text-foreground">
+                <div className="text-sm font-medium text-foreground">
                   {filters.referenceIn.length
                     ? `${filters.referenceIn.length} reference${filters.referenceIn.length === 1 ? "" : "s"}`
                     : filters.reference.trim()}
@@ -138,7 +138,9 @@ export default function DownloadCollectionHistoryFlow({ filters, wallet }: Props
             {filters.partnerReference.trim() ? (
               <div className="space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">Channel Reference</p>
-                <div className="text-sm text-foreground">{filters.partnerReference.trim()}</div>
+                <div className="text-sm font-medium text-foreground">
+                  {filters.partnerReference.trim()}
+                </div>
               </div>
             ) : null}
           </div>

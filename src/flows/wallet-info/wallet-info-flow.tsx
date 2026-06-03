@@ -30,12 +30,12 @@ function renderWalletInfoItems(wallet: Wallet): DetailItem[] {
     },
     {
       label: "Account Number",
-      value: <CopyableValue value={wallet.accountNo} valueClassName="text-xs" />,
+      value: <CopyableValue value={wallet.accountNo} valueClassName="font-medium text-xs" />,
     },
     { label: "Currency", value: wallet.currency },
     {
       label: "Available Balance",
-      value: wallet.balance.label,
+      value: <span className="font-medium">{wallet.balance.label}</span>,
     },
   ];
 }

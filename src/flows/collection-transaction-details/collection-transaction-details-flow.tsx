@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
+import { AmountValue } from "@/shared/components/ui/amount-value";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
@@ -12,7 +13,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/shared/components/ui/sheet";
-import { formatCurrencyWithCode } from "@/shared/lib/formatters";
 import { useFormatDateTime } from "@/shared/lib/timezone";
 
 type Props = FlowPropsMap[Flow.CollectionTransactionDetails];
@@ -35,18 +35,10 @@ function CopyableOptionalValue({ value }: { value: string | null | undefined }) 
   const resolved = resolveText(value);
 
   if (resolved === "\u2014") {
-    return <span>{resolved}</span>;
+    return <span className="font-medium">{resolved}</span>;
   }
 
-  return <CopyableValue value={resolved} valueClassName="text-xs" />;
-}
-
-function OptionalAmount({ currency, value }: { currency: string; value: number | null }) {
-  if (value === null) {
-    return <span>{"\u2014"}</span>;
-  }
-
-  return formatCurrencyWithCode(value, currency);
+  return <CopyableValue value={resolved} valueClassName="font-medium text-xs" />;
 }
 
 function StatusBadge({
@@ -88,7 +80,7 @@ export default function CollectionTransactionDetailsFlow({ transaction, walletCu
   const detailItems: DetailItem[] = [
     {
       label: "ID",
-      value: <CopyableValue value={transaction.id} valueClassName="text-xs" />,
+      value: <CopyableValue value={transaction.id} valueClassName="font-medium text-xs" />,
     },
     {
       label: "Created At",
@@ -100,16 +92,16 @@ export default function CollectionTransactionDetailsFlow({ transaction, walletCu
     },
     {
       label: "Account Number",
-      value: <CopyableValue value={transaction.msisdn} />,
+      value: <CopyableValue value={transaction.msisdn} valueClassName="font-medium" />,
     },
     { label: "Channel", value: transaction.channel },
     {
       label: "Amount",
-      value: formatCurrencyWithCode(transaction.amount, amountCurrency),
+      value: <AmountValue amount={transaction.amount} currency={amountCurrency} />,
     },
     {
       label: "Service Fee",
-      value: <OptionalAmount currency={amountCurrency} value={transaction.serviceFee} />,
+      value: <AmountValue amount={transaction.serviceFee} currency={amountCurrency} />,
     },
     {
       label: "Status",

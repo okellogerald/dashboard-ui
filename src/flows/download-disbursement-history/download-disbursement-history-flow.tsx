@@ -112,7 +112,7 @@ export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Pro
             {filters.idIn.length || filters.id.trim() ? (
               <div className="space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">ID</p>
-                <div className="text-sm text-foreground">
+                <div className="text-sm font-medium text-foreground">
                   {filters.idIn.length
                     ? `${filters.idIn.length} ID${filters.idIn.length === 1 ? "" : "s"}`
                     : filters.id.trim()}
@@ -122,13 +122,13 @@ export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Pro
             {filters.msisdn.trim() ? (
               <div className="space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">Account Number</p>
-                <div className="text-sm text-foreground">{filters.msisdn.trim()}</div>
+                <div className="text-sm font-medium text-foreground">{filters.msisdn.trim()}</div>
               </div>
             ) : null}
             {filters.refIn.length || filters.ref.trim() ? (
               <div className="space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">Partner Reference</p>
-                <div className="text-sm text-foreground">
+                <div className="text-sm font-medium text-foreground">
                   {filters.refIn.length
                     ? `${filters.refIn.length} reference${filters.refIn.length === 1 ? "" : "s"}`
                     : filters.ref.trim()}

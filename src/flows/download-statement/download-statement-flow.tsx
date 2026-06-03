@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { WalletClient } from "@/domains/wallet/client";
 import type { WalletStatementRange } from "@/domains/wallet/types";
 import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
+import { AmountValue } from "@/shared/components/ui/amount-value";
 import { Button } from "@/shared/components/ui/button";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { DateRangePicker } from "@/shared/components/ui/date-picker";
@@ -16,7 +17,6 @@ import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
 import { UnauthorizedError } from "@/shared/lib/api";
 import { parseDateInput, statementDefaultRange, toDateInputValue } from "@/shared/lib/date";
-import { formatCurrency } from "@/shared/lib/formatters";
 import { useTimezone } from "@/shared/lib/timezone";
 import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 
@@ -101,13 +101,13 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground">Available Balance</p>
               <div className="text-sm text-foreground">
-                {formatCurrency(wallet.balance.numericValue, wallet.currency)}
+                <AmountValue amount={wallet.balance.numericValue} currency={wallet.currency} />
               </div>
             </div>
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground">Account Number</p>
               <div className="text-sm text-foreground">
-                <CopyableValue value={wallet.accountNo} valueClassName="text-xs" />
+                <CopyableValue value={wallet.accountNo} valueClassName="font-medium text-xs" />
               </div>
             </div>
           </div>

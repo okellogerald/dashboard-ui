@@ -2,9 +2,9 @@
 
 import { Check } from "lucide-react";
 import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
+import { AmountValue } from "@/shared/components/ui/amount-value";
 import { SheetBody, SheetDescription, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
-import { formatCurrency } from "@/shared/lib/formatters";
 import { cn } from "@/shared/lib/utils";
 import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 
@@ -57,13 +57,14 @@ export default function ChangeWalletFlow({ onSelectWallet, selectedWalletId, wal
                   </div>
                   <p
                     className="mt-0.5 truncate text-xs text-muted-foreground"
-                    title={`${vm.country} · Available: ${wallet.currency} ${formatCurrency(
-                      wallet.balance.numericValue,
-                      wallet.currency,
-                    )}`}
+                    title={`${vm.country} · Available: ${wallet.balance.label}`}
                   >
-                    {vm.country} · Available: {wallet.currency}{" "}
-                    {formatCurrency(wallet.balance.numericValue, wallet.currency)}
+                    {vm.country} · Available:{" "}
+                    <AmountValue
+                      amount={wallet.balance.numericValue}
+                      className="text-xs text-muted-foreground"
+                      currency={wallet.currency}
+                    />
                   </p>
                 </div>
               </button>

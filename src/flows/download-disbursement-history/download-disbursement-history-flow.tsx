@@ -6,12 +6,13 @@ import * as React from "react";
 import { toast } from "sonner";
 import { DisbursementClient } from "@/domains/disbursement/client";
 import { buildDisbursementHistoryDownloadQuery } from "@/domains/disbursement/history";
-import type { WalletStatementRange } from "@/domains/wallet/types";
 import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
 import { Button } from "@/shared/components/ui/button";
 import { DateRangePicker } from "@/shared/components/ui/date-picker";
 import { PanelSection } from "@/shared/components/ui/panel-section";
 import { SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
+import { Switch } from "@/shared/components/ui/switch";
+import { TimeInput } from "@/shared/components/ui/time-input";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { UnauthorizedError } from "@/shared/lib/api";
 import {
@@ -24,15 +25,26 @@ import { useTimezone } from "@/shared/lib/timezone";
 
 type Props = FlowPropsMap[Flow.DownloadDisbursementHistory];
 
-function getDefaultRange(filters: Props["filters"]): WalletStatementRange {
+type DownloadRange = {
+  endDate: string;
+  endTime: string;
+  includeTime: boolean;
+  startDate: string;
+  startTime: string;
+};
+
+function getDefaultRange(filters: Props["filters"]): DownloadRange {
   const resolved = resolveHistoryDateRange(filters.startDate, filters.endDate);
   return {
     endDate: toDateInputValue(resolved.end),
+    endTime: filters.endTime ?? "23:59",
+    includeTime: filters.includeTime,
     startDate: toDateInputValue(resolved.start),
+    startTime: filters.startTime ?? "00:00",
   };
 }
 
-function getValidationMessage(range: WalletStatementRange) {
+function getValidationMessage(range: DownloadRange) {
   const startDate = parseDateInput(range.startDate);
   const endDate = parseDateInput(range.endDate);
 
@@ -54,10 +66,18 @@ function getValidationMessage(range: WalletStatementRange) {
 export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Props) {
   const { closeFlow } = useFlow();
   const [timezone] = useTimezone();
-  const [range, setRange] = React.useState<WalletStatementRange>(() => getDefaultRange(filters));
+  const [range, setRange] = React.useState<DownloadRange>(() => getDefaultRange(filters));
   const [isPending, setIsPending] = React.useState(false);
 
   const validationMessage = getValidationMessage(range);
+
+  const canEnableTime = Boolean(range.startDate) || Boolean(range.endDate);
+
+  function toggleIncludeTime(next: boolean) {
+    setRange((current) =>
+      next ? { ...current, includeTime: true } : { ...current, includeTime: false },
+    );
+  }
 
   async function handleDownload() {
     if (validationMessage) {
@@ -142,10 +162,11 @@ export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Pro
           <DateRangePicker
             helperText="A maximum of 7 days can be exported."
             onValueChange={(next) => {
-              setRange({
+              setRange((current) => ({
+                ...current,
                 endDate: next?.to ? format(next.to, "yyyy-MM-dd") : "",
                 startDate: next?.from ? format(next.from, "yyyy-MM-dd") : "",
-              });
+              }));
             }}
             value={
               range.startDate || range.endDate
@@ -158,8 +179,59 @@ export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Pro
                 : undefined
             }
           />
+
+          <div className="mt-4 space-y-3 border-t border-border pt-4">
+            <label
+              className="flex items-center justify-between gap-3"
+              htmlFor="download-disbursement-include-time"
+            >
+              <span className="space-y-0.5">
+                <span className="block text-sm font-medium text-foreground">Include time</span>
+                <span className="block text-xs text-muted-foreground">
+                  {canEnableTime
+                    ? "Narrow the export window by specific start and end times."
+                    : "Pick a date range first to narrow by time."}
+                </span>
+              </span>
+              <Switch
+                checked={range.includeTime}
+                disabled={!canEnableTime && !range.includeTime}
+                id="download-disbursement-include-time"
+                onCheckedChange={toggleIncludeTime}
+              />
+            </label>
+
+            {range.includeTime && (
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-muted-foreground">Start time</p>
+                  <TimeInput
+                    disabled={!range.startDate}
+                    onChange={(next) => {
+                      setRange((current) => ({ ...current, startTime: next }));
+                    }}
+                    value={range.startTime}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-muted-foreground">End time</p>
+                  <TimeInput
+                    disabled={!range.endDate}
+                    onChange={(next) => {
+                      setRange((current) => ({ ...current, endTime: next }));
+                    }}
+                    value={range.endTime}
+                  />
+                </div>
+                <p className="ml-auto text-xs text-muted-foreground">Times in {timezone}</p>
+              </div>
+            )}
+          </div>
+
           {validationMessage ? (
-            <p className="text-sm font-medium text-rose-600 dark:text-rose-400">{validationMessage}</p>
+            <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
+              {validationMessage}
+            </p>
           ) : null}
         </PanelSection>
       </SheetBody>

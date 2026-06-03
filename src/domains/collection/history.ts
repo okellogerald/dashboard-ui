@@ -173,9 +173,7 @@ function toCollectionFilters(
 ): CollectionFilters {
   const idIn = arrayToUndefined(filters.idIn);
   const referenceIn = arrayToUndefined(filters.referenceIn);
-  // "On" pins a single day; time-of-day is meaningless, so we skip it.
-  const isOnMode = filters.dateFilterMode === CollectionHistoryDateFilterMode.On;
-  const includeTime = !isOnMode && (dateRange.includeTime ?? filters.includeTime);
+  const includeTime = dateRange.includeTime ?? filters.includeTime;
   const startTime = dateRange.startTime ?? filters.startTime;
   const endTime = dateRange.endTime ?? filters.endTime;
 

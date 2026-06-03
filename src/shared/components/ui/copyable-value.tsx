@@ -74,7 +74,7 @@ export function CopyableValue({
   }
 
   if (resolved === "—") {
-    return <span className={cn("text-foreground", valueClassName)}>—</span>;
+    return <span className={cn("text-muted-foreground font-medium", valueClassName)}>—</span>;
   }
 
   return (
@@ -88,7 +88,7 @@ export function CopyableValue({
       title="Copy value"
       type="button"
     >
-      <span className={cn("min-w-0", valueClassName)} title={resolved}>
+      <span className={cn("min-w-0 text-muted-foreground font-medium", valueClassName)} title={resolved}>
         {displayValue}
       </span>
       {copied ? (

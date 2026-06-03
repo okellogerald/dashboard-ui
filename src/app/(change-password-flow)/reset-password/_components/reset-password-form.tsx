@@ -106,7 +106,6 @@ export function ResetPasswordForm() {
               autoComplete="current-password"
               id="currentPassword"
               onChange={(event) => updateValue("currentPassword", event.target.value)}
-              placeholder="Enter your current password"
               type="password"
               value={values.currentPassword}
             />
@@ -122,7 +121,6 @@ export function ResetPasswordForm() {
               autoComplete="new-password"
               id="newPassword"
               onChange={(event) => updateValue("newPassword", event.target.value)}
-              placeholder="Enter a new password"
               type="password"
               value={values.newPassword}
             />
@@ -138,7 +136,6 @@ export function ResetPasswordForm() {
               autoComplete="new-password"
               id="confirmPassword"
               onChange={(event) => updateValue("confirmPassword", event.target.value)}
-              placeholder="Re-enter the new password"
               type="password"
               value={values.confirmPassword}
             />

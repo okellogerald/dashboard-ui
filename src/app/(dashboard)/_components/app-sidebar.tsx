@@ -2,14 +2,13 @@
 
 import {
   ArrowLeftRight,
-  ChevronDown,
-  KeyRound,
   Landmark,
   LoaderCircle,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
+  User,
   Users,
   WalletCards,
 } from "lucide-react";
@@ -19,32 +18,44 @@ import { usePathname, useRouter } from "next/navigation";
 
 import { AuthQueries } from "@/domains/auth/queries";
 import { Flow, useFlow } from "@/flows";
-import { Avatar, AvatarFallback } from "@/shared/components/ui/avatar";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { buttonVariants } from "@/shared/components/ui/button-variants";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
 import { Separator } from "@/shared/components/ui/separator";
-import { formatCompactName, getInitials } from "@/shared/lib/formatters";
+import { formatCompactName } from "@/shared/lib/formatters";
 import { cn } from "@/shared/lib/utils";
+import pkg from "../../../../package.json";
 
 const sectionTitleClasses = "text-xs font-medium text-muted-foreground/70 tracking-wide";
 const navItemClasses = cn(
-  buttonVariants({ size: "lg", variant: "secondary" }),
-  "w-full justify-start gap-2.5 rounded-[var(--radius)] shadow-none",
+  buttonVariants({ size: "lg", variant: "ghost" }),
+  "w-full justify-start gap-2.5 rounded-[var(--radius)] px-3 shadow-none",
 );
+const activeNavClasses =
+  "bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
+const inactiveNavClasses =
+  "text-sidebar-foreground/70 hover:bg-muted/60 hover:text-sidebar-foreground";
 const disabledNavClasses = cn(
   navItemClasses,
   "cursor-not-allowed bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-muted-foreground",
 );
+
+const MAIN_NAV = [
+  {
+    href: "/wallets",
+    icon: WalletCards,
+    label: "Wallets",
+    match: (pathname: string) => pathname.startsWith("/wallets"),
+  },
+] as const;
+
+const BOTTOM_NAV = [
+  {
+    href: "/settings",
+    icon: Settings,
+    label: "Settings",
+  },
+] as const;
 
 export function AppSidebar({
   collapsed,
@@ -62,9 +73,6 @@ export function AppSidebar({
   const user = sessionQuery.data;
   const displayName = user?.getDisplayName() ?? "User";
   const compactName = formatCompactName(displayName) || displayName;
-  const initials = getInitials(displayName) || "U";
-
-  const isWalletSection = pathname.startsWith("/wallets");
 
   async function handleSignOut() {
     try {
@@ -78,24 +86,39 @@ export function AppSidebar({
     <aside
       className={cn(
         "border-b border-sidebar-border bg-sidebar transition-[width] lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r",
-        collapsed ? "lg:w-[5.5rem]" : "lg:w-[14.5rem]",
+        collapsed ? "lg:w-[5.5rem]" : "lg:w-[15.5rem]",
       )}
     >
       <div className="flex h-full flex-col">
         <div
           className={cn(
             "flex h-20 items-center justify-start",
-            collapsed ? "px-4 justify-center" : "px-4 sm:px-6",
+            collapsed ? "px-4 lg:justify-center" : "px-4 sm:px-6",
           )}
         >
-          <Link href="/wallets" title="TemboPlus">
+          <Link
+            aria-label="TemboPlus"
+            className={cn("flex items-center", collapsed && "lg:justify-center")}
+            href="/wallets"
+            title="TemboPlus"
+          >
             <Image
               alt="TemboPlus"
-              className="dark:brightness-0 dark:invert"
+              className={cn("dark:brightness-0 dark:invert", collapsed && "lg:hidden")}
               height={10}
               priority
               src="/logo-horiz.png"
               width={130}
+              style={{ filter: "brightness(0)" }}
+            />
+            <Image
+              alt=""
+              aria-hidden="true"
+              className={cn("hidden size-8 dark:brightness-0 dark:invert", collapsed && "lg:block")}
+              height={32}
+              priority
+              src="/tembo-logo.svg"
+              width={32}
               style={{ filter: "brightness(0)" }}
             />
           </Link>
@@ -106,24 +129,13 @@ export function AppSidebar({
             <div className="space-y-1.5">
               <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>Accounts</p>
               <div className="space-y-0">
-                <Link
-                  className={cn(
-                    navItemClasses,
-                    isWalletSection
-                      ? "bg-[#f4f1fe] text-primary font-bold hover:!bg-primary/95 hover:text-primary-foreground"
-                      : "!bg-transparent text-muted-foreground hover:bg-muted/60",
-                    collapsed && "justify-center px-0",
-                  )}
-                  href="/wallets"
-                  title="Wallets"
-                >
-                  <WalletCards className="size-4" />
-                  <span className={cn("flex-1 text-left", collapsed && "lg:hidden")}>Wallets</span>
-                </Link>
+                {MAIN_NAV.map((item) => (
+                  <NavLink collapsed={collapsed} item={item} key={item.href} pathname={pathname} />
+                ))}
                 <button
                   className={cn(
-                    buttonVariants({ size: "lg", variant: "ghost" }),
-                    "w-full justify-start gap-2.5 rounded-lg shadow-none text-muted-foreground",
+                    navItemClasses,
+                    inactiveNavClasses,
                     collapsed && "justify-center px-0",
                   )}
                   onClick={() => {
@@ -169,63 +181,55 @@ export function AppSidebar({
         </div>
 
         <div className={cn("pb-4", collapsed ? "px-3" : "px-4 sm:px-6")}>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label="Account menu"
-              className={cn(
-                buttonVariants({ variant: "ghost", size: "lg" }),
-                "h-auto w-full justify-start gap-3 rounded-[var(--radius)] px-2 py-2 shadow-none",
-                collapsed && "justify-center px-0",
-              )}
-              disabled={logoutAction.isPending}
-            >
-              <Avatar size="sm">
-                <AvatarFallback>{initials}</AvatarFallback>
-              </Avatar>
-              <span className={cn("min-w-0 flex-1 truncate text-left", collapsed && "lg:hidden")}>
-                {compactName}
-              </span>
-              <ChevronDown
-                className={cn("size-3.5 text-muted-foreground", collapsed && "lg:hidden")}
-              />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64" side="right" sideOffset={8}>
-              <DropdownMenuGroup>
-                <DropdownMenuLabel className="space-y-0.5 px-2 py-1.5">
-                  <p className="truncate text-sm font-medium text-foreground">{displayName}</p>
-                  {user?.email ? (
-                    <p className="truncate text-xs font-normal text-muted-foreground">
-                      {user.email}
-                    </p>
-                  ) : null}
-                </DropdownMenuLabel>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => router.push("/settings")}>
-                <Settings className="size-4" />
-                Settings
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push("/reset-password")}>
-                <KeyRound className="size-4" />
-                Change Password
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={logoutAction.isPending}
-                onClick={() => {
-                  void handleSignOut();
-                }}
-              >
-                {logoutAction.isPending ? (
-                  <LoaderCircle className="size-4 animate-spin" />
-                ) : (
-                  <LogOut className="size-4" />
-                )}
-                Sign Out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <nav className="flex flex-col gap-1">
+            {BOTTOM_NAV.map((item) => (
+              <NavLink collapsed={collapsed} item={item} key={item.href} pathname={pathname} />
+            ))}
+          </nav>
 
-          <Separator className="my-3" />
+          <Separator className="my-3 bg-sidebar-border" />
+
+          <IdentityRow
+            collapsed={collapsed}
+            compactName={compactName}
+            displayName={displayName}
+            email={user?.email}
+          />
+
+          <Button
+            className={cn(
+              "mt-1 w-full justify-start gap-2.5 rounded-[var(--radius)]",
+              collapsed && "justify-center px-0",
+            )}
+            disabled={logoutAction.isPending}
+            onClick={() => {
+              void handleSignOut();
+            }}
+            size="lg"
+            title="Sign out"
+            variant="destructive"
+          >
+            {logoutAction.isPending ? (
+              <LoaderCircle className="size-4 animate-spin" />
+            ) : (
+              <LogOut className="size-4" />
+            )}
+            <span className={cn(collapsed && "lg:hidden")}>
+              {logoutAction.isPending ? "Signing out…" : "Sign out"}
+            </span>
+          </Button>
+
+          <div
+            className={cn(
+              "mt-3 flex flex-col gap-0.5 px-3 text-[10px] leading-tight text-muted-foreground/70",
+              collapsed && "lg:hidden",
+            )}
+          >
+            <span>TemboPlus Dashboard</span>
+            <span>v{pkg.version}</span>
+          </div>
+
+          <Separator className="my-3 bg-sidebar-border" />
 
           <Button
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -250,5 +254,67 @@ export function AppSidebar({
         </div>
       </div>
     </aside>
+  );
+}
+
+type NavItem = (typeof MAIN_NAV)[number] | (typeof BOTTOM_NAV)[number];
+
+function NavLink({
+  collapsed,
+  item,
+  pathname,
+}: {
+  collapsed: boolean;
+  item: NavItem;
+  pathname: string;
+}) {
+  const active =
+    "match" in item
+      ? item.match(pathname)
+      : pathname === item.href || pathname.startsWith(`${item.href}/`);
+  const Icon = item.icon;
+
+  return (
+    <Link
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        navItemClasses,
+        active ? activeNavClasses : inactiveNavClasses,
+        collapsed && "justify-center px-0",
+      )}
+      href={item.href}
+      title={item.label}
+    >
+      <Icon className="size-4" />
+      <span className={cn("flex-1 text-left", collapsed && "lg:hidden")}>{item.label}</span>
+    </Link>
+  );
+}
+
+function IdentityRow({
+  collapsed,
+  compactName,
+  displayName,
+  email,
+}: {
+  collapsed: boolean;
+  compactName: string;
+  displayName: string;
+  email?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex w-full items-center gap-2.5 rounded-[var(--radius)] px-3 py-2",
+        collapsed && "justify-center px-0",
+      )}
+      title={email ? `${displayName} (${email})` : displayName}
+    >
+      <User className="size-4 shrink-0 text-sidebar-foreground/70" />
+      <div className={cn("flex min-w-0 flex-1 flex-col leading-tight", collapsed && "lg:hidden")}>
+        <span className="truncate text-sm font-medium text-sidebar-foreground">{compactName}</span>
+        {email ? <span className="truncate text-xs text-muted-foreground">{email}</span> : null}
+      </div>
+    </div>
   );
 }

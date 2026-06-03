@@ -146,7 +146,7 @@ export function WalletBalancesView() {
 
                 <CardContent className="mt-auto space-y-1.5">
                   <p className="text-sm text-muted-foreground">Available balance</p>
-                  <p className="text-[1.5rem] font-semibold tracking-tight text-foreground">
+                  <p className="text-[1.5rem] font-medium tracking-tight text-foreground">
                     {wallet.balance.toWholeNumber(true)}
                   </p>
                 </CardContent>

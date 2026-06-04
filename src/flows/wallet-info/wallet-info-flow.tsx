@@ -16,6 +16,19 @@ type DetailItem = {
   value: React.ReactNode;
 };
 
+function DetailList({ items }: { items: DetailItem[] }) {
+  return (
+    <dl className="divide-y divide-border">
+      {items.map((item) => (
+        <div className="flex items-start gap-4 py-2.5" key={item.label}>
+          <dt className="w-36 shrink-0 text-xs font-medium text-muted-foreground">{item.label}</dt>
+          <dd className="min-w-0 flex-1 text-sm text-foreground">{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function renderWalletInfoItems(wallet: Wallet): DetailItem[] {
   const viewModel = toWalletViewModel(wallet);
   const country = Country.fromCode(wallet.countryCode);
@@ -50,14 +63,7 @@ export default function WalletInfoFlow({ wallet }: Props) {
       </SheetHeader>
       <SheetBody className="space-y-5">
         <section>
-          <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-            {renderWalletInfoItems(wallet).map((item) => (
-              <div className="space-y-1" key={item.label}>
-                <p className="text-xs font-medium text-muted-foreground">{item.label}</p>
-                <div className="text-sm text-foreground">{item.value}</div>
-              </div>
-            ))}
-          </div>
+          <DetailList items={renderWalletInfoItems(wallet)} />
         </section>
       </SheetBody>
       <SheetFooter>

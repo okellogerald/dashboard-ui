@@ -13,7 +13,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/shared/components/ui/sheet";
-import { useFormatDateTime } from "@/shared/lib/timezone";
+import { useFormatDateTimeWithSeconds } from "@/shared/lib/timezone";
 
 type Props = FlowPropsMap[Flow.DisbursementTransactionDetails];
 
@@ -96,7 +96,7 @@ function DetailGrid({ items }: { items: DetailItem[] }) {
 
 export default function DisbursementTransactionDetailsFlow({ transaction, walletCurrency }: Props) {
   const { closeFlow } = useFlow();
-  const fmtDateTime = useFormatDateTime();
+  const fmtDateTime = useFormatDateTimeWithSeconds();
   const amountCurrency = walletCurrency ?? transaction.currencyCode;
 
   const detailItems: DetailItem[] = [

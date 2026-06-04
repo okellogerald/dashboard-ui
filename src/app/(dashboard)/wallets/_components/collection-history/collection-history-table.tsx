@@ -14,7 +14,7 @@ import { CardContent } from "@/shared/components/ui/card";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { DataTable } from "@/shared/components/ui/data-table";
 import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
-import { useFormatDateTime } from "@/shared/lib/timezone";
+import { useFormatDateTimeWithSeconds } from "@/shared/lib/timezone";
 
 type CollectionHistoryTableProps = {
   activeFilterCount: number;
@@ -147,7 +147,7 @@ export function CollectionHistoryTable({
   view,
   walletCurrency,
 }: CollectionHistoryTableProps) {
-  const fmtDateTime = useFormatDateTime();
+  const fmtDateTime = useFormatDateTimeWithSeconds();
   const collectionHistoryColumns = React.useMemo<
     ColumnDef<CollectionHistoryRow, unknown>[]
   >(

@@ -49,22 +49,29 @@ function liftToDateLike(format: (date: Date) => string) {
   return (value: DateLike) => format(typeof value === "string" ? new Date(value) : value);
 }
 
-/** Reactive `(date) => "25 MAY 2026"` formatter. */
+/** Reactive `(date) => "25 May 2026"` formatter. */
 export function useFormatDate() {
   return liftToDateLike(useFormatDateBase({ storageKey: STORAGE_KEY }));
 }
 
-/** Reactive `(date) => "25 MAY 2026, 02:30 PM"` formatter. */
+/**
+ * Reactive `(date) => "25 May 2026, 14:30"` formatter. Prefer
+ * `useFormatDateTimeWithSeconds` for transaction rows — seconds
+ * disambiguate same-minute events and match the report-side rendering.
+ */
 export function useFormatDateTime() {
   return liftToDateLike(useFormatDateTimeBase({ storageKey: STORAGE_KEY }));
 }
 
-/** Reactive `(date) => "25 MAY 2026, 02:30:45 PM"` — for audit rows. */
+/**
+ * Reactive `(date) => "25 May 2026, 14:30:45"` formatter. Default for
+ * transaction-y rows and details views.
+ */
 export function useFormatDateTimeWithSeconds() {
   return liftToDateLike(useFormatDateTimeWithSecondsBase({ storageKey: STORAGE_KEY }));
 }
 
-/** Reactive `(date) => "02:30 PM"`. */
+/** Reactive `(date) => "14:30"`. */
 export function useFormatTime() {
   return liftToDateLike(useFormatTimeBase({ storageKey: STORAGE_KEY }));
 }

@@ -20,7 +20,7 @@ import {
   TableRow,
 } from "@/shared/components/ui/table";
 import { formatCurrencyWithCode } from "@/shared/lib/formatters";
-import { useFormatDateTime } from "@/shared/lib/timezone";
+import { useFormatDateTimeWithSeconds } from "@/shared/lib/timezone";
 
 type WalletStatementTableProps = {
   entries: StatementEntry[];
@@ -133,7 +133,7 @@ export function WalletStatementTable({
   view,
   walletCurrency,
 }: WalletStatementTableProps) {
-  const fmtDateTime = useFormatDateTime();
+  const fmtDateTime = useFormatDateTimeWithSeconds();
   const formatDate = (value: Date | null | undefined) => (value ? fmtDateTime(value) : "—");
 
   const isInitialLoading = isFetchingStatement && entries.length === 0;
@@ -235,7 +235,7 @@ export function WalletStatementTable({
           ) : (
             <div className="h-full overflow-auto">
               <Table className="min-w-350 table-auto">
-                <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+                <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)] dark:bg-secondary dark:shadow-[0_1px_0_rgba(255,255,255,0.05)]">
                   <TableRow className="hover:bg-transparent">
                     <TableHead className="w-18 text-center">#</TableHead>
                     <TableHead className="min-w-44">{"Date".toUpperCase()}</TableHead>
@@ -256,7 +256,7 @@ export function WalletStatementTable({
 
                     return (
                       <TableRow
-                        className="even:bg-muted/30"
+                        className="even:bg-muted/30 dark:even:bg-white/[0.03]"
                         key={`${entry.tranRefNo ?? "row"}-${index}`}
                       >
                         <TableCell className="text-center tabular-nums text-muted-foreground">

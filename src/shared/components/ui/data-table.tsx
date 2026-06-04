@@ -324,7 +324,7 @@ function DraggableTableHead<TData>({ header }: { header: Header<TData, unknown> 
   return (
     <TableHead
       className={cn(
-        "group/header select-none bg-surface",
+        "group/header select-none bg-surface dark:bg-secondary",
         header.column.columnDef.meta?.headerClassName,
         isDragging && "opacity-80",
       )}
@@ -584,7 +584,7 @@ export function DataTable<TData>({
                 width: table.getTotalSize(),
               }}
             >
-              <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+              <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)] dark:bg-secondary dark:shadow-[0_1px_0_rgba(255,255,255,0.05)]">
                 {table.getHeaderGroups().map((headerGroup) => (
                   <TableRow className="hover:bg-transparent" key={headerGroup.id}>
                     {headerGroup.headers.map((header) => (

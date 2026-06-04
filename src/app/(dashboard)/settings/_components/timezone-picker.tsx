@@ -73,7 +73,11 @@ export function TimezonePicker({
       itemToStringLabel={(item) => (item as TimezoneOption | null)?.value ?? ""}
     >
       <div className={className}>
-        <ComboboxInput aria-label="Timezone" placeholder="Search timezones..." />
+        <ComboboxInput
+          aria-label="Timezone"
+          className="bg-background"
+          placeholder="Search timezones..."
+        />
       </div>
       <ComboboxContent>
         <ComboboxList>

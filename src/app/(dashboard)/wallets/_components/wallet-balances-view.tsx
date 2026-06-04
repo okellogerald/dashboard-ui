@@ -91,7 +91,8 @@ export function WalletBalancesView() {
         <div>
           <CardTitle className="text-base">Wallet Balances</CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
-            {wallets.length} linked {wallets.length === 1 ? "account" : "accounts"}
+            {wallets.length} linked {wallets.length === 1 ? "account" : "accounts"} · Click any
+            wallet to view its transactions and statement
           </p>
         </div>
 
@@ -116,7 +117,7 @@ export function WalletBalancesView() {
             return (
               <Card
                 aria-label={`Open transactions for ${wallet.accountName}`}
-                className="min-h-50 cursor-pointer gap-1 border border-border/70 bg-surface py-4 shadow-none transition-[border-color,box-shadow] hover:border-border hover:shadow-[var(--surface-shadow)]"
+                className="min-h-50 cursor-pointer gap-1 border border-border/70 bg-surface py-4 shadow-none transition-[border-color,box-shadow] hover:border-border hover:shadow-[var(--surface-shadow)] dark:border-white/10 dark:bg-secondary dark:hover:border-white/15 dark:hover:shadow-[0_0_24px_0_rgba(255,255,255,0.04)]"
                 key={wallet.id}
                 onClick={() => {
                   openWalletTransactions(wallet);
@@ -144,8 +145,8 @@ export function WalletBalancesView() {
                   </div>
                 </CardHeader>
 
-                <CardContent className="mt-auto space-y-1.5">
-                  <p className="text-sm text-muted-foreground">Available balance</p>
+                <CardContent className="mt-auto space-y-1">
+                  <p className="text-xs font-medium text-muted-foreground">Available balance</p>
                   <p className="text-[1.5rem] font-medium tracking-tight text-foreground">
                     {wallet.balance.toWholeNumber(true)}
                   </p>

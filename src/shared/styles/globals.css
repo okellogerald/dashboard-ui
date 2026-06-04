@@ -157,7 +157,7 @@
   --warning: #f59e0b;
   --danger: #f87171;
   --surface-shadow: 0 18px 40px -30px rgba(0, 0, 0, 0.46);
-  --card-glow: 0 0 40px 8px rgba(255, 255, 255, 0.04);
+  --card-glow: 0 0 40px 8px rgba(255, 255, 255, 0.08);
 }
 
 @layer base {

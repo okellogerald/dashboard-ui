@@ -11,10 +11,10 @@
         "@dnd-kit/utilities": "^3.2.2",
         "@tanstack/react-query": "^5.91.2",
         "@tanstack/react-table": "^8.21.3",
-        "@temboplus/frontend-core": "^1.0.4",
-        "@temboplus/frontend-react-core": "^0.1.4",
+        "@temboplus/frontend-core": "^1.1.0",
+        "@temboplus/frontend-react-core": "^0.1.5",
         "@temboplus/reports-client": "^1.0.2",
-        "@temboplus/tembo-dashboard": "^0.2.5",
+        "@temboplus/tembo-dashboard": "^0.2.6",
         "@ts-rest/core": "^3.53.0-rc.1",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
@@ -309,13 +309,13 @@
 
     "@tanstack/table-core": ["@tanstack/table-core@8.21.3", "", {}, "sha512-ldZXEhOBb8Is7xLs01fR3YEc3DERiz5silj8tnGkFZytt1abEvl/GhUmCE0PMLaMPTa3Jk4HbKmRlHmu+gCftg=="],
 
-    "@temboplus/frontend-core": ["@temboplus/frontend-core@1.0.4", "", { "dependencies": { "@date-fns/tz": "^1.4.1", "date-fns": "^4.2.1", "libphonenumber-js": "^1.12.6", "tslib": "^2.8.1", "zod": "^4.4.3" } }, "sha512-RTP1d/S3AoToG/TyQ9OFSZFMGsbBZ27o9Sw3LD+lr1G9JySE/QrufCDAuGEJWn9yYKRqEHMxLVnLxl0v3wOxrw=="],
+    "@temboplus/frontend-core": ["@temboplus/frontend-core@1.1.0", "", { "dependencies": { "@date-fns/tz": "^1.4.1", "date-fns": "^4.2.1", "libphonenumber-js": "^1.12.6", "tslib": "^2.8.1", "zod": "^4.4.3" } }, "sha512-hN79ooIFQGjipQJ8Wc+TvcMKsogasCCV/iScd9GIEGIPoDZnkDrl/3kG03Oqrn3j5XnlLxPbErw4er89eD811A=="],
 
-    "@temboplus/frontend-react-core": ["@temboplus/frontend-react-core@0.1.4", "", { "dependencies": { "@temboplus/frontend-core": "^1.0.4", "tslib": "^2.8.1" }, "peerDependencies": { "react": "^19.2.3" } }, "sha512-8XpAt/rj+wrsRkiBJOshejPXpOGneY9RgQf27cci7OiGyTa0a4AJpTsKlDlJy8Evv9svRQk7ppvi2KB3OGTRgw=="],
+    "@temboplus/frontend-react-core": ["@temboplus/frontend-react-core@0.1.5", "", { "dependencies": { "@temboplus/frontend-core": "^1.1.0", "tslib": "^2.8.1" }, "peerDependencies": { "react": "^19.2.3" } }, "sha512-Dh/h6rcLquoSAqoyTBSWYYPtQ+1p1T2CROmzTgLIyRkFoe4Jus2zyHVpRPY25LjNCWlOGe/Zowf8ulWVJ93HxQ=="],
 
     "@temboplus/reports-client": ["@temboplus/reports-client@1.0.2", "", { "dependencies": { "zod": "^4.4.3" } }, "sha512-8YIxmUt5jcM3C8YRPsxYDe/oB+l1VbkdJIU+AotiTBH1QRKWdQRGt0HvrcaXHLdFKUqrjollcftmzCkI8mJA6g=="],
 
-    "@temboplus/tembo-dashboard": ["@temboplus/tembo-dashboard@0.2.5", "", { "dependencies": { "@temboplus/frontend-core": "^1.0.4" }, "peerDependencies": { "@ts-rest/core": "^3.53.0-rc.1", "tslib": "^2.8.1", "uuid": "^14.0.0", "zod": "^4.4.3" } }, "sha512-mTSsophHQvtor/w4I3jrdxe6zqC0Y7VDNUGuawmjWZZeIvblw/SUxBwAE/GgRBGZTemMW9tm4sGdNk2TpehI2g=="],
+    "@temboplus/tembo-dashboard": ["@temboplus/tembo-dashboard@0.2.6", "", { "dependencies": { "@temboplus/frontend-core": "^1.1.0" }, "peerDependencies": { "@ts-rest/core": "^3.53.0-rc.1", "tslib": "^2.8.1", "uuid": "^14.0.0", "zod": "^4.4.3" } }, "sha512-79gzSsngmid+ISzxOE17Ep8j3Hrr0xdSbyj9dSM8hGv0YZIaSRYgwC6fqRtJwXQ27LWLP7tUXcexKmD0XFeg9w=="],
 
     "@ts-morph/common": ["@ts-morph/common@0.27.0", "", { "dependencies": { "fast-glob": "^3.3.3", "minimatch": "^10.0.1", "path-browserify": "^1.0.1" } }, "sha512-Wf29UqxWDpc+i61k3oIOzcUfQt79PIT9y/MWfAGlrkjg6lBC1hwDECLXPVJAhWjiGbfBCxZd65F/LIZF3+jeJQ=="],
 

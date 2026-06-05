@@ -112,50 +112,59 @@ export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Pro
       </SheetHeader>
       <SheetBody className="space-y-5">
         <PanelSection title="Scope">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-muted-foreground">Wallet</p>
-            <div className="text-sm text-foreground">{wallet.accountName}</div>
-          </div>
-          <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Type</p>
-              <WalletTypeBadge wallet={wallet} />
+          <dl>
+            <div className="flex items-center gap-4 py-1.5">
+              <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">Wallet</dt>
+              <dd className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-foreground">
+                <span className="truncate">{wallet.accountName}</span>
+                <WalletTypeBadge wallet={wallet} />
+              </dd>
             </div>
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Channel</p>
-              <div className="text-sm text-foreground">{filters.channel ?? "Any Service"}</div>
+            <div className="flex items-center gap-4 py-1.5">
+              <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">Channel</dt>
+              <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
+                {filters.channel ?? "Any Service"}
+              </dd>
             </div>
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Status</p>
-              <div className="text-sm text-foreground">{filters.status ?? "Any Status"}</div>
+            <div className="flex items-center gap-4 py-1.5">
+              <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">Status</dt>
+              <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
+                {filters.status ?? "Any Status"}
+              </dd>
             </div>
             {filters.idIn.length || filters.id.trim() ? (
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">ID</p>
-                <div className="text-sm font-medium text-foreground">
+              <div className="flex items-center gap-4 py-1.5">
+                <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">ID</dt>
+                <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
                   {filters.idIn.length
                     ? `${filters.idIn.length} ID${filters.idIn.length === 1 ? "" : "s"}`
                     : filters.id.trim()}
-                </div>
+                </dd>
               </div>
             ) : null}
             {filters.msisdn.trim() ? (
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">Account Number</p>
-                <div className="text-sm font-medium text-foreground">{filters.msisdn.trim()}</div>
+              <div className="flex items-center gap-4 py-1.5">
+                <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">
+                  Account Number
+                </dt>
+                <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
+                  {filters.msisdn.trim()}
+                </dd>
               </div>
             ) : null}
             {filters.refIn.length || filters.ref.trim() ? (
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">Partner Reference</p>
-                <div className="text-sm font-medium text-foreground">
+              <div className="flex items-center gap-4 py-1.5">
+                <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">
+                  Partner Reference
+                </dt>
+                <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
                   {filters.refIn.length
                     ? `${filters.refIn.length} reference${filters.refIn.length === 1 ? "" : "s"}`
                     : filters.ref.trim()}
-                </div>
+                </dd>
               </div>
             ) : null}
-          </div>
+          </dl>
         </PanelSection>
 
         <PanelSection description="Up to 7 days per export." title="Export Range">

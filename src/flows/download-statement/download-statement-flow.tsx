@@ -9,16 +9,15 @@ import type { WalletStatementRange } from "@/domains/wallet/types";
 import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
 import { AmountValue } from "@/shared/components/ui/amount-value";
 import { Button } from "@/shared/components/ui/button";
-import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { DateRangePicker } from "@/shared/components/ui/date-picker";
 import { Field, FieldLabel } from "@/shared/components/ui/field";
 import { PanelSection } from "@/shared/components/ui/panel-section";
 import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
+import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { UnauthorizedError } from "@/shared/lib/api";
 import { parseDateInput, statementDefaultRange, toDateInputValue } from "@/shared/lib/date";
 import { useTimezone } from "@/shared/lib/timezone";
-import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 
 type Props = FlowPropsMap[Flow.DownloadStatement];
 
@@ -80,8 +79,6 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
     }
   }
 
-  const viewModel = toWalletViewModel(wallet);
-
   return (
     <div className="flex h-full flex-col">
       <SheetHeader>
@@ -89,28 +86,23 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
       </SheetHeader>
       <SheetBody className="space-y-5">
         <PanelSection title="Wallet">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-muted-foreground">Account Name</p>
-            <div className="text-sm text-foreground">{wallet.accountName}</div>
-          </div>
-          <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Type</p>
-              <div className="text-sm text-foreground">{viewModel.typeLabel}</div>
+          <dl>
+            <div className="flex items-center gap-4 py-1.5">
+              <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">Account</dt>
+              <dd className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-foreground">
+                <span className="truncate">{wallet.accountName}</span>
+                <WalletTypeBadge wallet={wallet} />
+              </dd>
             </div>
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Available Balance</p>
-              <div className="text-sm text-foreground">
+            <div className="flex items-center gap-4 py-1.5">
+              <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">
+                Available Balance
+              </dt>
+              <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
                 <AmountValue amount={wallet.balance.numericValue} currency={wallet.currency} />
-              </div>
+              </dd>
             </div>
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Account Number</p>
-              <div className="text-sm text-foreground">
-                <CopyableValue value={wallet.accountNo} valueClassName="font-medium text-xs" />
-              </div>
-            </div>
-          </div>
+          </dl>
         </PanelSection>
 
         <PanelSection

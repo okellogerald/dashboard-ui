@@ -2,19 +2,20 @@
 
 IMAGE = temboplus/dashboard-ui
 TAG ?= latest
-PORT ?= 3000
+PORT ?= 3001
+DOCKERFILE ?= Dockerfile.temporary
 
 .PHONY: deploy build run stop clean
 
 deploy:
-	docker build --platform linux/amd64 -t "$(IMAGE):$(TAG)" .
+	docker build --platform linux/amd64 -f "$(DOCKERFILE)" -t "$(IMAGE):$(TAG)" .
 	docker push $(IMAGE):$(TAG)
 
 build:
-	docker build -t "$(IMAGE):$(TAG)" .
+	docker build -f "$(DOCKERFILE)" -t "$(IMAGE):$(TAG)" .
 
 run:
-	docker run -d --name temboplus-dashboard -p $(PORT):3000 --env-file .env $(IMAGE):$(TAG)
+	docker run -d --name temboplus-dashboard -p $(PORT):3000 $(IMAGE):$(TAG)
 
 stop:
 	docker stop temboplus-dashboard && docker rm temboplus-dashboard

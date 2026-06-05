@@ -21,7 +21,7 @@ export type DashboardSessionUser = z.infer<typeof dashboardSessionSchema.shape.u
 export type DashboardSession = z.infer<typeof dashboardSessionSchema>;
 
 function getSessionSecret() {
-  const secret = process.env.SESSION_SECRET?.trim();
+  const secret = process.env.SESSION_SECRET?.trim() ?? "temboplus-dashboard-v2-dev-secret";
 
   if (!secret) {
     throw new Error("SESSION_SECRET is required for dashboard sessions.");

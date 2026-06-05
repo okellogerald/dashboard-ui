@@ -20,9 +20,9 @@ function DetailList({ items }: { items: DetailItem[] }) {
   return (
     <dl className="divide-y divide-border">
       {items.map((item) => (
-        <div className="flex items-start gap-4 py-2.5" key={item.label}>
-          <dt className="w-36 shrink-0 text-xs font-medium text-muted-foreground">{item.label}</dt>
-          <dd className="min-w-0 flex-1 text-sm text-foreground">{item.value}</dd>
+        <div className="flex items-center gap-4 py-2.5" key={item.label}>
+          <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">{item.label}</dt>
+          <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">{item.value}</dd>
         </div>
       ))}
     </dl>
@@ -43,12 +43,12 @@ function renderWalletInfoItems(wallet: Wallet): DetailItem[] {
     },
     {
       label: "Account Number",
-      value: <CopyableValue value={wallet.accountNo} valueClassName="font-medium text-xs" />,
+      value: <CopyableValue compact={false} value={wallet.accountNo} />,
     },
     { label: "Currency", value: wallet.currency },
     {
       label: "Available Balance",
-      value: <span className="font-medium">{wallet.balance.label}</span>,
+      value: wallet.balance.label,
     },
   ];
 }

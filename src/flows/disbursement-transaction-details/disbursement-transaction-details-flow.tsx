@@ -35,10 +35,10 @@ function CopyableOptionalValue({ value }: { value: string | null | undefined }) 
   const resolved = resolveText(value);
 
   if (resolved === "\u2014") {
-    return <span className="font-medium">{resolved}</span>;
+    return <span>{resolved}</span>;
   }
 
-  return <CopyableValue value={resolved} valueClassName="font-medium text-xs" />;
+  return <CopyableValue compact={false} value={resolved}/>;
 }
 
 function StatusBadge({
@@ -85,9 +85,9 @@ function DetailList({ items }: { items: DetailItem[] }) {
   return (
     <dl className="divide-y divide-border">
       {items.map((item) => (
-        <div className="flex items-start gap-4 py-2.5" key={item.label}>
-          <dt className="w-36 shrink-0 text-xs font-medium text-muted-foreground">{item.label}</dt>
-          <dd className="min-w-0 flex-1 text-sm text-foreground">{item.value}</dd>
+        <div className="flex items-center gap-4 py-2.5" key={item.label}>
+          <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">{item.label}</dt>
+          <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">{item.value}</dd>
         </div>
       ))}
     </dl>
@@ -102,7 +102,7 @@ export default function DisbursementTransactionDetailsFlow({ transaction, wallet
   const detailItems: DetailItem[] = [
     {
       label: "ID",
-      value: <CopyableValue value={transaction.id} valueClassName="font-medium text-xs" />,
+      value: <CopyableValue compact={false} value={transaction.id} />,
     },
     {
       label: "Created At",
@@ -117,7 +117,7 @@ export default function DisbursementTransactionDetailsFlow({ transaction, wallet
     { label: "Channel", value: transaction.serviceCode },
     {
       label: "Account Number",
-      value: <CopyableValue value={transaction.msisdn} valueClassName="font-medium" />,
+      value: <CopyableValue compact={false} value={transaction.msisdn} />,
     },
     {
       label: "Payee Name",
@@ -153,8 +153,8 @@ export default function DisbursementTransactionDetailsFlow({ transaction, wallet
             <span className="text-muted-foreground">Partner Reference:</span>
             <CopyableValue
               className="-ml-1"
+              compact={false}
               value={transaction.transactionRef}
-              valueClassName="font-medium text-[0.8125rem]"
             />
           </div>
         </SheetDescription>

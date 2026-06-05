@@ -37,7 +37,7 @@ const inactiveNavClasses =
   "text-sidebar-foreground/70 hover:bg-muted/60 hover:text-sidebar-foreground";
 const disabledNavClasses = cn(
   navItemClasses,
-  "cursor-not-allowed bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-muted-foreground",
+  "cursor-not-allowed bg-transparent text-sidebar-foreground/70 hover:bg-muted/60 hover:text-sidebar-foreground/70",
 );
 
 const MAIN_NAV = [

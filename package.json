@@ -25,7 +25,7 @@
     "@temboplus/frontend-core": "^1.1.0",
     "@temboplus/frontend-react-core": "^0.1.5",
     "@temboplus/reports-client": "^1.0.2",
-    "@temboplus/tembo-dashboard": "^0.2.6",
+    "@temboplus/tembo-dashboard": "^0.2.9",
     "@ts-rest/core": "^3.53.0-rc.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

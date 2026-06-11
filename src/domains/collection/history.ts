@@ -10,7 +10,7 @@ import {
 
 import { combineDateTimeInTimezone, parseDateInput } from "@/shared/lib/date";
 
-export const COLLECTION_HISTORY_DOWNLOAD_LIMIT = 10_000;
+export const COLLECTION_HISTORY_DOWNLOAD_LIMIT = 50_000;
 
 export enum CollectionHistoryDateFilterMode {
   After = "After",

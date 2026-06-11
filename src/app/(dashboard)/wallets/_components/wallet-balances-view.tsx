@@ -38,7 +38,7 @@ export function WalletBalancesView() {
 
   if (walletsQuery.isLoading) {
     return (
-      <Card className="flex min-h-[40vh] flex-col">
+      <Card className="flex min-h-full flex-col rounded-none">
         <CardContent className="flex flex-1 items-center justify-center">
           <Loader2 className="size-5 animate-spin text-muted-foreground" />
         </CardContent>
@@ -48,7 +48,7 @@ export function WalletBalancesView() {
 
   if (walletsQuery.isError) {
     return (
-      <Card>
+       <Card className="rounded-none min-h-full">
         <CardContent className="flex min-h-48 flex-col items-center justify-center gap-4 text-center">
           <WalletCards className="size-10 text-muted-foreground" />
           <div className="space-y-1">
@@ -71,7 +71,7 @@ export function WalletBalancesView() {
 
   if (wallets.length === 0) {
     return (
-      <Card>
+      <Card className="rounded-none min-h-full">
         <CardContent className="flex min-h-48 flex-col items-center justify-center gap-4 text-center">
           <WalletCards className="size-10 text-muted-foreground" />
           <div className="space-y-1">
@@ -86,7 +86,7 @@ export function WalletBalancesView() {
   }
 
   return (
-    <Card className="flex min-h-0 flex-1 flex-col gap-0 py-0">
+    <Card className="flex min-h-full flex-1 flex-col gap-0 py-0 rounded-none">
       <CardHeader className="flex shrink-0 flex-col gap-4 px-5 pt-5 pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <CardTitle className="text-base">Wallet Balances</CardTitle>

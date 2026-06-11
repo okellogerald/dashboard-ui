@@ -9,6 +9,7 @@ import { cn } from "@/shared/lib/utils";
 
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: This component groups input chrome, not a set of form controls that needs fieldset semantics.
     <div
       data-slot="input-group"
       role="group"
@@ -46,6 +47,8 @@ function InputGroupAddon({
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: This is input decoration and changing it to fieldset would alter DOM and form semantics.
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Keyboard users focus the nested input directly; this mouse handler only expands its click target.
     <div
       role="group"
       data-slot="input-group-addon"

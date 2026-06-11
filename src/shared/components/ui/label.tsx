@@ -6,6 +6,7 @@ import { cn } from "@/shared/lib/utils";
 
 function Label({ className, ...props }: React.ComponentProps<"label">) {
   return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: This reusable primitive receives its association through htmlFor or nested controls at call sites.
     <label
       data-slot="label"
       className={cn(

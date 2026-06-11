@@ -3,10 +3,7 @@ import { ChevronLeft, ChevronRight, Filter, Loader2 } from "lucide-react";
 import * as React from "react";
 import { WalletHistoryHeader } from "@/app/(dashboard)/wallets/_components/wallet-history-header";
 import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
-import type {
-  CollectionHistoryResult,
-  CollectionHistoryRow,
-} from "@/domains/collection/history";
+import type { CollectionHistoryResult, CollectionHistoryRow } from "@/domains/collection/history";
 import { AmountValue } from "@/shared/components/ui/amount-value";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -34,8 +31,7 @@ type CollectionHistoryTableProps = {
   walletCurrency: string | null;
 };
 
-const COLLECTION_HISTORY_COLUMN_CONTROLS_ID =
-  "collection-history-column-controls";
+const COLLECTION_HISTORY_COLUMN_CONTROLS_ID = "collection-history-column-controls";
 
 function getVisiblePageNumbers(currentPage: number, totalPages: number) {
   if (totalPages <= 0) {
@@ -63,25 +59,14 @@ function resolveText(value: string | null | undefined) {
   return trimmed ? trimmed : "—";
 }
 
-function CopyableOptionalValue({
-  value,
-}: {
-  value: string | null | undefined;
-}) {
+function CopyableOptionalValue({ value }: { value: string | null | undefined }) {
   const resolved = resolveText(value);
 
   if (resolved === "—") {
     return <span className="font-medium">{resolved}</span>;
   }
 
-  return (
-    <CopyableValue
-      className=""
-      compact
-      value={resolved}
-      valueClassName="font-medium"
-    />
-  );
+  return <CopyableValue className="" compact value={resolved} valueClassName="font-medium" />;
 }
 
 function TruncatedValue({
@@ -148,9 +133,7 @@ export function CollectionHistoryTable({
   walletCurrency,
 }: CollectionHistoryTableProps) {
   const fmtDateTime = useFormatDateTimeWithSeconds();
-  const collectionHistoryColumns = React.useMemo<
-    ColumnDef<CollectionHistoryRow, unknown>[]
-  >(
+  const collectionHistoryColumns = React.useMemo<ColumnDef<CollectionHistoryRow, unknown>[]>(
     () => [
       {
         cell: ({ row }) => (history.page - 1) * history.limit + row.index + 1,
@@ -188,10 +171,7 @@ export function CollectionHistoryTable({
       },
       {
         cell: ({ row }) => (
-          <StatusBadge
-            category={row.original.statusCategory}
-            value={row.original.status}
-          />
+          <StatusBadge category={row.original.statusCategory} value={row.original.status} />
         ),
         header: "Status".toUpperCase(),
         id: "status",
@@ -210,9 +190,7 @@ export function CollectionHistoryTable({
         size: 176,
       },
       {
-        cell: ({ row }) => (
-          <CopyableValue compact value={row.original.msisdn} />
-        ),
+        cell: ({ row }) => <CopyableValue compact value={row.original.msisdn} />,
         header: "Account Number".toUpperCase(),
         id: "msisdn",
         maxSize: 220,
@@ -221,9 +199,7 @@ export function CollectionHistoryTable({
         size: 144,
       },
       {
-        cell: ({ row }) => (
-          <CopyableValue compact value={row.original.reference} />
-        ),
+        cell: ({ row }) => <CopyableValue compact value={row.original.reference} />,
         header: "Payment Reference".toUpperCase(),
         id: "reference",
         maxSize: 260,
@@ -232,9 +208,7 @@ export function CollectionHistoryTable({
         size: 176,
       },
       {
-        cell: ({ row }) => (
-          <CopyableOptionalValue value={row.original.partnerReference} />
-        ),
+        cell: ({ row }) => <CopyableOptionalValue value={row.original.partnerReference} />,
         header: "Channel Reference".toUpperCase(),
         id: "partnerReference",
         maxSize: 260,
@@ -279,9 +253,7 @@ export function CollectionHistoryTable({
         size: 128,
       },
       {
-        cell: ({ row }) => (
-          <TruncatedValue className="max-w-72" value={row.original.narration} />
-        ),
+        cell: ({ row }) => <TruncatedValue className="max-w-72" value={row.original.narration} />,
         header: "Narration".toUpperCase(),
         id: "narration",
         maxSize: 288,
@@ -293,31 +265,22 @@ export function CollectionHistoryTable({
     [fmtDateTime, history.limit, history.page, walletCurrency],
   );
 
-  const pageStart = history.matchingCount
-    ? (history.page - 1) * history.limit + 1
-    : 0;
+  const pageStart = history.matchingCount ? (history.page - 1) * history.limit + 1 : 0;
 
   const pageEnd = history.matchingCount
     ? Math.min(history.page * history.limit, history.matchingCount)
     : 0;
 
-  const visiblePageNumbers = getVisiblePageNumbers(
-    history.page,
-    history.totalPages,
-  );
+  const visiblePageNumbers = getVisiblePageNumbers(history.page, history.totalPages);
   const isInitialLoading = isFetchingHistory && !history.rows.length;
-  const shouldShowState =
-    isInitialLoading || Boolean(historyError) || !history.rows.length;
+  const shouldShowState = isInitialLoading || Boolean(historyError) || !history.rows.length;
 
   return (
     <>
       <WalletHistoryHeader
         contextualControls={
           <>
-            <span
-              className="contents"
-              id={COLLECTION_HISTORY_COLUMN_CONTROLS_ID}
-            />
+            <span className="contents" id={COLLECTION_HISTORY_COLUMN_CONTROLS_ID} />
             <Button onClick={onOpenFilters} size="sm" variant="outline">
               <Filter className="size-4" />
               Filters
@@ -356,9 +319,7 @@ export function CollectionHistoryTable({
                     Couldn&apos;t load transactions.
                   </p>
                   {historyError.message ? (
-                    <p className="max-w-md text-xs text-muted-foreground">
-                      {historyError.message}
-                    </p>
+                    <p className="max-w-md text-xs text-muted-foreground">{historyError.message}</p>
                   ) : null}
                   <Button onClick={onRetry} size="sm" variant="outline">
                     Retry
@@ -379,11 +340,7 @@ export function CollectionHistoryTable({
                   </div>
 
                   {activeFilterCount > 0 ? (
-                    <Button
-                      onClick={onClearFilters}
-                      size="sm"
-                      variant="outline"
-                    >
+                    <Button onClick={onClearFilters} size="sm" variant="outline">
                       Clear filters
                     </Button>
                   ) : null}
@@ -405,13 +362,9 @@ export function CollectionHistoryTable({
 
         <div className="flex shrink-0 flex-col gap-3 border-t pt-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3">
-            <PageSizeSelect
-              onValueChange={onLimitChange}
-              value={history.limit}
-            />
+            <PageSizeSelect onValueChange={onLimitChange} value={history.limit} />
             <p className="text-sm text-muted-foreground">
-              Showing {pageStart} to {pageEnd} of {history.matchingCount}{" "}
-              entries
+              Showing {pageStart} to {pageEnd} of {history.matchingCount} entries
             </p>
           </div>
 

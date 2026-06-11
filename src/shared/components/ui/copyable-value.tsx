@@ -88,7 +88,10 @@ export function CopyableValue({
       title="Copy value"
       type="button"
     >
-      <span className={cn("min-w-0 text-muted-foreground font-medium text-sm", valueClassName)} title={resolved}>
+      <span
+        className={cn("min-w-0 text-muted-foreground font-medium text-sm", valueClassName)}
+        title={resolved}
+      >
         {displayValue}
       </span>
       {copied ? (

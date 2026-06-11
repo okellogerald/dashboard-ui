@@ -164,9 +164,7 @@ export function DisbursementHistoryTable({
         size: 176,
       },
       {
-        cell: ({ row }) => (
-          <CopyableValue compact value={row.original.id} />
-        ),
+        cell: ({ row }) => <CopyableValue compact value={row.original.id} />,
         header: "ID",
         id: "id",
         maxSize: 240,
@@ -195,9 +193,7 @@ export function DisbursementHistoryTable({
         size: 176,
       },
       {
-        cell: ({ row }) => (
-          <CopyableValue compact value={row.original.msisdn} />
-        ),
+        cell: ({ row }) => <CopyableValue compact value={row.original.msisdn} />,
         header: "Account Number".toUpperCase(),
         id: "msisdn",
         maxSize: 240,
@@ -217,9 +213,7 @@ export function DisbursementHistoryTable({
         size: 192,
       },
       {
-        cell: ({ row }) => (
-          <CopyableValue compact value={row.original.transactionRef} />
-        ),
+        cell: ({ row }) => <CopyableValue compact value={row.original.transactionRef} />,
         header: "Partner Reference".toUpperCase(),
         id: "transactionRef",
         maxSize: 260,

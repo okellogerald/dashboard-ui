@@ -145,6 +145,7 @@ export function TextChipInput({
   const overflowList = overflow > 0 ? value.slice(visibleLimit).join(", ") : undefined;
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: The container only forwards bare-area mouse focus to its nested input and is not itself a control.
     <div
       // Mirror the standard `Input` at `size="sm"` as used in the filter
       // sheets: `bg-background` body, focus shifts the border to `primary`,

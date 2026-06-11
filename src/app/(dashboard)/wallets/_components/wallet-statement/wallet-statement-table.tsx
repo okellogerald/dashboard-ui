@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: Statement entries do not include a unique row ID, so the existing composite key is intentional.
 import type { StatementEntry } from "@temboplus/tembo-dashboard";
 import { format, parseISO } from "date-fns";
 import { AlertTriangle, ChevronLeft, ChevronRight, FileSpreadsheet, Loader2 } from "lucide-react";

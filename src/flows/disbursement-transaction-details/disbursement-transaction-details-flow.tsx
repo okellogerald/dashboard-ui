@@ -38,7 +38,7 @@ function CopyableOptionalValue({ value }: { value: string | null | undefined }) 
     return <span>{resolved}</span>;
   }
 
-  return <CopyableValue compact={false} value={resolved}/>;
+  return <CopyableValue compact={false} value={resolved} />;
 }
 
 function StatusBadge({
@@ -151,11 +151,7 @@ export default function DisbursementTransactionDetailsFlow({ transaction, wallet
         <SheetDescription className="text-sm text-foreground">
           <div className="flex flex-wrap items-center gap-1">
             <span className="text-muted-foreground">Partner Reference:</span>
-            <CopyableValue
-              className="-ml-1"
-              compact={false}
-              value={transaction.transactionRef}
-            />
+            <CopyableValue className="-ml-1" compact={false} value={transaction.transactionRef} />
           </div>
         </SheetDescription>
       </SheetHeader>

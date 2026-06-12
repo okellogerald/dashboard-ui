@@ -5,7 +5,7 @@ import { parseISO } from "date-fns";
 import * as React from "react";
 import { WalletQueries } from "@/domains/wallet/queries";
 import type { WalletStatementRange } from "@/domains/wallet/types";
-import { inclusiveDayCount, statementDefaultRange, toDateInputValue } from "@/shared/lib/date";
+import { inclusiveDayCount, statementDefaultRange, toDateInputValue } from "@/shared/lib/date/date";
 import { UserPreferences } from "@/shared/lib/user-preferences";
 
 const DEFAULT_PAGE_SIZE = 10;

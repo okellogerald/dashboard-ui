@@ -21,7 +21,7 @@ import {
   TableRow,
 } from "@/shared/components/ui/table";
 import { formatCurrencyWithCode } from "@/shared/lib/formatters";
-import { useFormatDateTimeWithSeconds } from "@/shared/lib/timezone";
+import { useFormatDateTimeWithSeconds } from "@/shared/lib/date/timezone";
 
 type WalletStatementTableProps = {
   entries: StatementEntry[];
@@ -148,9 +148,9 @@ export function WalletStatementTable({
   const selectedDateRange: DateRange | undefined =
     range.startDate || range.endDate
       ? {
-          from: range.startDate ? parseISO(range.startDate) : undefined,
-          to: range.endDate ? parseISO(range.endDate) : undefined,
-        }
+        from: range.startDate ? parseISO(range.startDate) : undefined,
+        to: range.endDate ? parseISO(range.endDate) : undefined,
+      }
       : undefined;
 
   const handleDateRangeChange = (date: DateRange | undefined) => {

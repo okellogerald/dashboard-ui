@@ -8,7 +8,7 @@ import {
   PayoutQuery,
 } from "@temboplus/tembo-dashboard";
 
-import { combineDateTimeInTimezone, parseDateInput } from "@/shared/lib/date";
+import { combineDateTimeInTimezone, parseDateInput } from "@/shared/lib/date/date";
 
 export const DISBURSEMENT_HISTORY_DOWNLOAD_LIMIT = 50_000;
 

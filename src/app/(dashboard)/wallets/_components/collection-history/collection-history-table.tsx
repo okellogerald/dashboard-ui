@@ -11,7 +11,7 @@ import { CardContent } from "@/shared/components/ui/card";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { DataTable } from "@/shared/components/ui/data-table";
 import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
-import { useFormatDateTimeWithSeconds } from "@/shared/lib/timezone";
+import { useFormatDateTimeWithSeconds } from "@/shared/lib/date/timezone";
 
 type CollectionHistoryTableProps = {
   activeFilterCount: number;

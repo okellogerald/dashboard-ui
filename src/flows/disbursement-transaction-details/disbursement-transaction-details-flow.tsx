@@ -13,7 +13,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/shared/components/ui/sheet";
-import { useFormatDateTimeWithSeconds } from "@/shared/lib/timezone";
+import { useFormatDateTimeWithSeconds } from "@/shared/lib/date/timezone";
 
 type Props = FlowPropsMap[Flow.DisbursementTransactionDetails];
 

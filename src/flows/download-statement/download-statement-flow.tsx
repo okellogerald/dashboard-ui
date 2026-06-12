@@ -16,8 +16,8 @@ import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { UnauthorizedError } from "@/shared/lib/api";
-import { parseDateInput, statementDefaultRange, toDateInputValue } from "@/shared/lib/date";
-import { useTimezone } from "@/shared/lib/timezone";
+import { parseDateInput, statementDefaultRange, toDateInputValue } from "@/shared/lib/date/date";
+import { useTimezone } from "@/shared/lib/date/timezone";
 
 type Props = FlowPropsMap[Flow.DownloadStatement];
 
@@ -119,11 +119,11 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
             value={
               range.startDate || range.endDate
                 ? {
-                    from: range.startDate
-                      ? (parseDateInput(range.startDate) ?? undefined)
-                      : undefined,
-                    to: range.endDate ? (parseDateInput(range.endDate) ?? undefined) : undefined,
-                  }
+                  from: range.startDate
+                    ? (parseDateInput(range.startDate) ?? undefined)
+                    : undefined,
+                  to: range.endDate ? (parseDateInput(range.endDate) ?? undefined) : undefined,
+                }
                 : undefined
             }
           />

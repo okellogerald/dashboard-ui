@@ -1,5 +1,5 @@
 import { Amount } from "@temboplus/frontend-core";
-import { formatDateTimeLabel } from "@/shared/lib/date";
+import { formatDateTimeLabel } from "@/shared/lib/date/date";
 
 export function formatCurrency(amount: number, currency: string = "TZS") {
   if (!Amount.from(amount, currency as never)) {

@@ -20,8 +20,8 @@ import {
   parseDateInput,
   resolveHistoryDateRange,
   toDateInputValue,
-} from "@/shared/lib/date";
-import { useTimezone } from "@/shared/lib/timezone";
+} from "@/shared/lib/date/date";
+import { useTimezone } from "@/shared/lib/date/timezone";
 
 type Props = FlowPropsMap[Flow.DownloadDisbursementHistory];
 
@@ -180,11 +180,11 @@ export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Pro
             value={
               range.startDate || range.endDate
                 ? {
-                    from: range.startDate
-                      ? (parseDateInput(range.startDate) ?? undefined)
-                      : undefined,
-                    to: range.endDate ? (parseDateInput(range.endDate) ?? undefined) : undefined,
-                  }
+                  from: range.startDate
+                    ? (parseDateInput(range.startDate) ?? undefined)
+                    : undefined,
+                  to: range.endDate ? (parseDateInput(range.endDate) ?? undefined) : undefined,
+                }
                 : undefined
             }
           />

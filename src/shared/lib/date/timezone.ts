@@ -75,3 +75,8 @@ export function useFormatDateTimeWithSeconds() {
 export function useFormatTime() {
   return liftToDateLike(useFormatTimeBase({ storageKey: STORAGE_KEY }));
 }
+
+export type { TimezoneGroup, TimezoneOption } from "@temboplus/frontend-core";
+// Re-export library types/values consumed by the picker UI so the
+// rest of the app keeps its single-import-site pattern.
+export { TIMEZONE_OPTIONS } from "@temboplus/frontend-core";

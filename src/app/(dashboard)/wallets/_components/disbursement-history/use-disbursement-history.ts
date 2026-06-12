@@ -11,7 +11,7 @@ import {
   toDisbursementHistoryResult,
 } from "@/domains/disbursement/history";
 import { DisbursementQueries } from "@/domains/disbursement/queries";
-import { useTimezone } from "@/shared/lib/timezone";
+import { useTimezone } from "@/shared/lib/date/timezone";
 
 export function useDisbursementHistory(wallet: Wallet) {
   const [timezone] = useTimezone();

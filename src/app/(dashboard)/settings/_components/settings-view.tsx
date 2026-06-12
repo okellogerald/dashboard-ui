@@ -3,16 +3,18 @@
 import Link from "next/link";
 import type * as React from "react";
 
-import { buttonVariants } from "@/shared/components/ui/button";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
-import { useTimezone } from "@/shared/lib/timezone";
+import { useTimezone } from "@/shared/lib/date/timezone";
 import { cn } from "@/shared/lib/utils";
 
 import { ThemePicker } from "./theme-picker";
-import { TimezonePicker } from "./timezone-picker";
+import { TimezoneDialog, timezoneLabel } from "./timezone-dialog";
+import { useState } from "react";
 
 export function SettingsView() {
   const [timezone, setTimezone] = useTimezone();
+  const [tzDialogOpen, setTzDialogOpen] = useState(false);
 
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-6 p-4 sm:p-6">
@@ -28,17 +30,26 @@ export function SettingsView() {
               Change password
             </Link>
           </SettingsRow>
-          <SettingsRow
-            label="Timezone"
-            helper="Applied to dates and times across the dashboard and reports"
-          >
-            <TimezonePicker className="w-full sm:w-80" value={timezone} onChange={setTimezone} />
+          <SettingsRow label="Timezone" helper="Controls how dates and times appear across the app">
+            <div className="flex items-center gap-3">
+              <span className="text-sm font-medium text-foreground">{timezoneLabel(timezone)}</span>
+              <Button variant="outline" size="sm" onClick={() => setTzDialogOpen(true)}>
+                Change
+              </Button>
+            </div>
           </SettingsRow>
           <SettingsRow label="Theme">
             <ThemePicker />
           </SettingsRow>
         </CardContent>
       </Card>
+
+      <TimezoneDialog
+        open={tzDialogOpen}
+        onOpenChange={setTzDialogOpen}
+        value={timezone}
+        onSave={setTimezone}
+      />
     </section>
   );
 }

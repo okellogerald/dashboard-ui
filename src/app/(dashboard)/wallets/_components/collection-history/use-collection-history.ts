@@ -11,7 +11,7 @@ import {
   toCollectionHistoryResult,
 } from "@/domains/collection/history";
 import { CollectionQueries } from "@/domains/collection/queries";
-import { useTimezone } from "@/shared/lib/timezone";
+import { useTimezone } from "@/shared/lib/date/timezone";
 
 export function useCollectionHistory(wallet: Wallet) {
   const [timezone] = useTimezone();

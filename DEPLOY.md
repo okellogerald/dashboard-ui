@@ -275,6 +275,8 @@ Configured under repo **Settings → Secrets and variables → Actions**.
 |---|---|---|
 | `DOCKERHUB_USERNAME` | `release.yml` | Docker Hub login for prod push |
 | `DOCKERHUB_TOKEN` | `release.yml` | Docker Hub PAT, "Read & Write" scope |
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN_STAGING` | `rc.yml` | PostHog project token baked into the staging client bundle |
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN_PROD` | `release.yml` | PostHog project token baked into the production client bundle |
 
 `GITHUB_TOKEN` (used by GHCR push) is auto-provided to every workflow — no manual setup.
 
@@ -284,9 +286,13 @@ Configured under repo **Settings → Secrets and variables → Actions**.
 
 ### Server-side secrets
 
-Each server stores its **filled-in** `.env.staging` or `.env.production` locally. These are NOT in git, NOT in the image, NOT in CI secrets. The only required value is:
+Each server stores its **filled-in** `.env.staging` or `.env.production` locally. These are NOT in git and NOT in the image. The required value is:
 
 - `SESSION_SECRET` — 32+ bytes of entropy, `openssl rand -base64 32`. Rotating this invalidates all client sessions; users will need to log in again.
+
+Optional runtime telemetry value:
+
+- `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` — must match the environment-specific GitHub build secret. Empty disables the ingest proxy, server exception capture, and server logs.
 
 Back this up to a password manager (1Password, Bitwarden, etc.) *outside* the server.
 

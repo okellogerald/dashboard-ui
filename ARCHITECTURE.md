@@ -14,11 +14,11 @@ Browser (React)  →  /api/* (Next.js route handlers)  →  TemboPlus API
 
 ```
 src/
-├── app/                    # Next.js App Router
-│   ├── (dashboard)/        # Authenticated dashboard pages
-│   │   └── _components/    # Dashboard route/layout-owned UI
+├── app/                    # Next.js routing and API adapters only
+│   ├── (dashboard)/        # Authenticated route definitions
+│   ├── %5Ftelemetry/       # Literal /_telemetry ingest route
 │   ├── api/                # API route handlers (BFF layer)
-│   └── login/              # Public login page
+│   └── login/              # Public login route
 ├── domains/                # Business logic organized by domain
 │   ├── auth/
 │   ├── collection/
@@ -33,6 +33,14 @@ src/
 │   ├── transfer/
 │   ├── wallet-info/
 │   └── _lib/               # Flow provider, outlet, and registry
+├── processes/              # Bespoke client/server protocols
+│   └── telemetry/          # Analytics, errors, replay, and server logs
+├── views/                  # Page UI and route-level shells
+│   ├── dashboard-shell/
+│   ├── login/
+│   ├── settings/
+│   ├── wallet-balances/
+│   └── wallet-detail/
 └── shared/                 # Reusable UI, providers, global styles, helpers
     ├── components/
     ├── lib/
@@ -126,11 +134,13 @@ export const GET = withAuth(async (session, request, context) => {
 - **Idle timeout:** 15 minutes (client-side, via `useIdleTimeout` hook)
 - Token is stored in the session cookie, never exposed to the browser
 
-## Route Components vs Flows
+## Views, Flows, and Processes
 
-Route-owned UI lives beside the route in private App Router `_components` folders. These folders do not create URL segments and keep page state, hooks, and presentational logic close to the route that owns them.
+**Views** (`src/views/`) own all page UI and route-level shell UI. App Router pages and layouts are thin framework adapters that resolve route inputs and render a view. Component implementations never live under `src/app/`.
 
 **Flows** (`src/flows/`) are global UI interactions that can be triggered from anywhere in the app using `useFlow()`. They render as sheets or modals via a global provider. Each flow declares what props it needs.
+
+**Processes** (`src/processes/`) own bespoke protocols spanning client and server. Plain CRUD stays in the domain/BFF layers. Telemetry is currently the only process.
 
 ```ts
 // Trigger from anywhere:
@@ -138,3 +148,15 @@ const { startFlow } = useFlow();
 startFlow(Flow.Transfer, { fromWallet });
 startFlow(Flow.TransactionDetails, { transaction });
 ```
+
+## Telemetry
+
+The telemetry process exposes vendor-neutral client and server facades while keeping PostHog SDK imports inside provider modules. It provides:
+
+- manual App Router pageviews and authenticated-user identity;
+- client and server exception capture;
+- production-only session replay with visible text and non-password input values unmasked;
+- OpenTelemetry logs sent to PostHog's EU OTLP endpoint;
+- a first-party `/_telemetry/posthog/ingest` proxy that strips session cookies.
+
+Telemetry is disabled when `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` is empty and is always best-effort: failures never block boot or application requests. See `src/processes/telemetry/README.md`.

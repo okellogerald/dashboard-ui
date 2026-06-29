@@ -7,6 +7,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { AuthClient } from "@/domains/auth/client";
 import { FlowProvider } from "@/flows";
+import { reset as resetTelemetry, TelemetryProvider } from "@/processes/telemetry";
 import { Toaster } from "@/shared/components/ui/sonner";
 import { makeQueryClient } from "@/shared/lib/query-client";
 import { useIdleTimeout } from "@/shared/lib/use-idle-timeout";
@@ -26,6 +27,7 @@ function IdleTimeoutGuard({ children }: { children: React.ReactNode }) {
       void AuthClient.logout()
         .catch(() => {})
         .finally(() => {
+          resetTelemetry();
           queryClient.clear();
           toast.info("You have been logged out due to inactivity.");
           window.location.href = "/login";
@@ -43,9 +45,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <ThemeProvider attribute="class" defaultTheme="system" disableTransitionOnChange enableSystem>
       <ThemeFaviconSync />
       <QueryClientProvider client={queryClient}>
-        <FlowProvider>
-          <IdleTimeoutGuard>{children}</IdleTimeoutGuard>
-        </FlowProvider>
+        <TelemetryProvider>
+          <FlowProvider>
+            <IdleTimeoutGuard>{children}</IdleTimeoutGuard>
+          </FlowProvider>
+        </TelemetryProvider>
         <Toaster closeButton position="top-right" />
       </QueryClientProvider>
     </ThemeProvider>

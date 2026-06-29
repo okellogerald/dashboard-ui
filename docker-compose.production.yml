@@ -3,6 +3,10 @@ services:
     image: temboplus/dashboard:${TAG:-latest}
     pull_policy: always
     restart: unless-stopped
+    build:
+      context: .
+    env_file:
+      - .env.production
     environment:
       NODE_ENV: production
       PORT: "3000"

@@ -8,6 +8,10 @@ services:
     image: ghcr.io/temboplus-frontend/dashboard:${TAG:-rc}
     pull_policy: always
     restart: unless-stopped
+    build:
+      context: .
+    env_file:
+      - .env.staging
     environment:
       NODE_ENV: production
       PORT: "3000"

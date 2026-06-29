@@ -4,7 +4,7 @@
 version: 2
 
 updates:
-  # npm / Bun packages
+  # Bun packages use the npm registry ecosystem in Dependabot.
   - package-ecosystem: npm
     directory: /
     schedule:

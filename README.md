@@ -2,17 +2,14 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies and run the development server with Bun 1.3.14 or newer:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install --frozen-lockfile
+bun run dev
 ```
+
+Bun is the project's package manager and its development, build, and production runtime. A separate Node.js installation is not required.
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 

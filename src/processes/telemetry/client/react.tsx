@@ -10,13 +10,16 @@ import { clientAnalytics, clientReactAdapter } from "./routing";
 
 export function TelemetryProvider({ children }: { children: ReactNode }) {
   if (!clientAnalytics) return <>{children}</>;
+  const analyticsEnabled = clientAnalytics.isEnabled();
 
   const inner = (
     <>
-      <Suspense fallback={null}>
-        <PageviewCapture />
-        <IdentityCapture />
-      </Suspense>
+      {analyticsEnabled ? (
+        <Suspense fallback={null}>
+          <PageviewCapture />
+          <IdentityCapture />
+        </Suspense>
+      ) : null}
       {children}
     </>
   );

@@ -9,7 +9,12 @@ import type {
   ClientSessionReplayProvider,
   Properties,
 } from "../../../types";
-import { initPostHogClient, runPostHogClient } from "./runtime";
+import {
+  initPostHogClient,
+  isPostHogProductAnalyticsEnabled,
+  runPostHogClient,
+  runPostHogProductAnalytics,
+} from "./runtime";
 
 export { postHogReactAdapter } from "./react-adapter";
 
@@ -17,13 +22,16 @@ export const postHogAnalytics: ClientAnalyticsProvider = {
   init() {
     initPostHogClient();
   },
+  isEnabled() {
+    return isPostHogProductAnalyticsEnabled();
+  },
   track(event, properties) {
-    runPostHogClient(() => {
+    runPostHogProductAnalytics(() => {
       posthog.capture(event, properties as PostHogProperties);
     });
   },
   pageView(url, properties) {
-    runPostHogClient(() => {
+    runPostHogProductAnalytics(() => {
       posthog.capture("$pageview", {
         $current_url: url,
         ...(properties ?? {}),
@@ -31,12 +39,12 @@ export const postHogAnalytics: ClientAnalyticsProvider = {
     });
   },
   identify(distinctId, traits) {
-    runPostHogClient(() => {
+    runPostHogProductAnalytics(() => {
       posthog.identify(distinctId, traits as PostHogProperties);
     });
   },
   setGroup(type, key, properties) {
-    runPostHogClient(() => {
+    runPostHogProductAnalytics(() => {
       posthog.group(type, key, properties as PostHogProperties);
     });
   },

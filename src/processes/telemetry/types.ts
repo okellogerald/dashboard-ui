@@ -6,6 +6,7 @@ export type Properties = Record<string, unknown>;
 
 export interface ClientAnalyticsProvider {
   init(): void;
+  isEnabled(): boolean;
   track(event: string, properties?: Properties): void;
   pageView(url: string, properties?: Properties): void;
   identify(distinctId: string, traits?: Properties): void;

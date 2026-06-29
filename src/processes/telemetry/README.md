@@ -13,10 +13,11 @@ Telemetry is best-effort. Public facade calls are guarded by `safe`, `safeAsync`
 
 ## Client behavior
 
-- App Router pageviews are captured manually on pathname or query-string changes.
-- Authenticated users are identified by their TemboPlus identity/email.
+- Product analytics and performance capture run only in production.
+- Production App Router pageviews are captured manually on pathname or query-string changes.
+- Production users are identified by their TemboPlus identity/email.
 - Logout, idle timeout, and password-reset logout reset the PostHog identity.
-- Automatic exception and performance capture are enabled.
+- Automatic exception capture runs in development and production.
 - Session replay runs only in production.
 - Visible text and non-password input values are recorded without masking. Password fields and element attributes remain masked; request bodies, headers, and console logs are not recorded.
 

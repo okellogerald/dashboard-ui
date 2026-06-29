@@ -153,8 +153,8 @@ startFlow(Flow.TransactionDetails, { transaction });
 
 The telemetry process exposes vendor-neutral client and server facades while keeping PostHog SDK imports inside provider modules. It provides:
 
-- manual App Router pageviews and authenticated-user identity;
-- client and server exception capture;
+- production App Router pageviews, performance capture, and authenticated-user identity;
+- development and production client/server exception capture;
 - production-only session replay with visible text and non-password input values unmasked;
 - OpenTelemetry logs sent to PostHog's EU OTLP endpoint;
 - a first-party `/_telemetry/posthog/ingest` proxy that strips session cookies.

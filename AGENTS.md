@@ -35,10 +35,12 @@ Auth also owns `session.ts` for dashboard session cookies and the `withAuth` API
 export const GET = withAuth(async (session, request, context) => { ... });
 ```
 
-## Route Components vs Flows
+## Views, Flows, and Processes
 
-- **Route components** — Page-level UI lives in the nearest App Router `_components` folder.
-- **Flows** (`src/flows/`) — Global UI triggered from anywhere via `useFlow()`. Render as sheets/modals. See `src/flows/_lib/flow-registry.ts` for the registry.
+- **App routes** (`src/app/`) — Next.js routing, layouts, metadata, redirects, and API route adapters only. App files are thin: resolve framework inputs and render a View or view-layer shell. Do not create component implementation folders under `src/app/`.
+- **Views** (`src/views/<view>/`) — Page-level UI and route-level shells/layout UI. Each view exposes its public components from `index.tsx`; private components and hooks stay inside the view folder. See `src/views/AGENTS.md`.
+- **Flows** (`src/flows/`) — Reusable user journeys triggered from views or shell UI via `useFlow()`. They render as sheets/modals. See `src/flows/_lib/flow-registry.ts` for the registry.
+- **Processes** (`src/processes/<process>/`) — Bespoke protocols that cross the client/server boundary. Do not create a process for ordinary domain CRUD or thin API pass-throughs.
 - **Shared** (`src/shared/`) — Reusable components, providers, global styles, and utilities.
 
 ## Naming Conventions

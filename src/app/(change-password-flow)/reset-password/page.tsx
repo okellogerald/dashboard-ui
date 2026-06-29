@@ -1,5 +1,5 @@
-import { ResetPasswordForm } from "@/app/(change-password-flow)/reset-password/_components/reset-password-form";
+import { ResetPasswordView } from "@/views/reset-password";
 
 export default function ResetPasswordPage() {
-  return <ResetPasswordForm />;
+  return <ResetPasswordView />;
 }

@@ -13,11 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/shared/components/ui/input-group";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/components/ui/input-group";
 import { cn } from "@/shared/lib/cn";
 import { TIMEZONE_OPTIONS, type TimezoneOption } from "@/shared/lib/date/timezone";
 

@@ -1,23 +1,23 @@
 "use client";
 
 import type { Wallet } from "@temboplus/tembo-dashboard";
-import { CollectionHistoryFiltersSheet } from "@/app/(dashboard)/wallets/_components/collection-history/collection-history-filters-sheet";
-import { CollectionHistoryTable } from "@/app/(dashboard)/wallets/_components/collection-history/collection-history-table";
-import { useCollectionHistory } from "@/app/(dashboard)/wallets/_components/collection-history/use-collection-history";
-import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
 import { Flow, useFlow } from "@/flows";
+import { useDisbursementHistory } from "../../hooks/use-disbursement-history";
+import type { WalletHistoryView } from "../../types";
+import { DisbursementHistoryFiltersSheet } from "./disbursement-history-filters-sheet";
+import { DisbursementHistoryTable } from "./disbursement-history-table";
 
-type CollectionTransactionHistoryProps = {
+type DisbursementTransactionHistoryProps = {
   onViewChange: (view: WalletHistoryView) => void;
   view: WalletHistoryView;
   wallet: Wallet;
 };
 
-export function CollectionTransactionHistory({
+export function DisbursementTransactionHistory({
   onViewChange,
   view,
   wallet,
-}: CollectionTransactionHistoryProps) {
+}: DisbursementTransactionHistoryProps) {
   const { startFlow } = useFlow();
   const {
     activeFilterCount,
@@ -36,18 +36,18 @@ export function CollectionTransactionHistory({
     setDraftFilters,
     setLimit,
     setPage,
-  } = useCollectionHistory(wallet);
+  } = useDisbursementHistory(wallet);
 
   return (
     <>
-      <CollectionHistoryTable
+      <DisbursementHistoryTable
         activeFilterCount={activeFilterCount}
         history={history}
         historyError={historyError}
         isFetchingHistory={isFetchingHistory}
         onClearFilters={clearFilters}
         onDownloadHistory={() => {
-          startFlow(Flow.DownloadCollectionHistory, {
+          startFlow(Flow.DownloadDisbursementHistory, {
             filters,
             wallet,
           });
@@ -55,7 +55,7 @@ export function CollectionTransactionHistory({
         onOpenFilters={openFiltersPanel}
         onLimitChange={setLimit}
         onOpenTransaction={(transaction) => {
-          startFlow(Flow.CollectionTransactionDetails, {
+          startFlow(Flow.DisbursementTransactionDetails, {
             transaction,
             walletCurrency: wallet.currency,
           });
@@ -71,7 +71,7 @@ export function CollectionTransactionHistory({
         view={view}
         walletCurrency={wallet.currency}
       />
-      <CollectionHistoryFiltersSheet
+      <DisbursementHistoryFiltersSheet
         draftFilters={draftFilters}
         onApply={applyFilters}
         onClose={closeFiltersPanel}

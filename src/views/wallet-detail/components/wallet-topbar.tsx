@@ -1,20 +1,33 @@
 "use client";
 
+import type { Wallet } from "@temboplus/tembo-dashboard";
 import { ArrowLeftRight, Download, Info } from "lucide-react";
-import { useWalletSelection } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
+import { useRouter } from "next/navigation";
 import { Flow, useFlow } from "@/flows";
 import { Button } from "@/shared/components/ui/button";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 
-export function AppTopbar() {
+export function WalletTopbar({
+  selectedWallet,
+  wallets,
+}: {
+  selectedWallet: Wallet | null;
+  wallets: Wallet[];
+}) {
+  const router = useRouter();
   const { startFlow } = useFlow();
-  const { selectWallet, selectedWallet, wallets, walletsQuery } = useWalletSelection();
 
   const canChangeWallet = wallets.length > 1;
 
   function handleChangeWallet() {
     startFlow(Flow.ChangeWallet, {
-      onSelectWallet: selectWallet,
+      onSelectWallet(walletId) {
+        const wallet = wallets.find((candidate) => candidate.id === walletId);
+
+        if (wallet) {
+          router.push(`/wallets/${encodeURIComponent(wallet.accountNo)}`);
+        }
+      },
       selectedWalletId: selectedWallet?.id ?? null,
       wallets,
     });
@@ -42,8 +55,7 @@ export function AppTopbar() {
         <div className="flex flex-col gap-1.5">
           <div className="flex min-w-0 items-center gap-2">
             <h1 className="truncate text-sm font-semibold text-foreground">
-              {selectedWallet?.accountName ??
-                (walletsQuery.isLoading ? "Loading wallet" : "Wallet")}
+              {selectedWallet?.accountName ?? "Wallet"}
             </h1>
             {selectedWallet ? <WalletTypeBadge wallet={selectedWallet} /> : null}
           </div>

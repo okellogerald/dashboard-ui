@@ -1,9 +1,9 @@
 import { Download, RotateCw } from "lucide-react";
 import type * as React from "react";
-import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
-import { WalletHistoryViewSwitcher } from "@/app/(dashboard)/wallets/_components/wallet-history-view-switcher";
 import { Button } from "@/shared/components/ui/button";
 import { CardHeader } from "@/shared/components/ui/card";
+import type { WalletHistoryView } from "../types";
+import { WalletHistoryViewSwitcher } from "./wallet-history-view-switcher";
 
 type WalletHistoryHeaderProps = {
   contextualControls?: React.ReactNode;

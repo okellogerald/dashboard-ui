@@ -2,11 +2,10 @@
 
 import * as React from "react";
 
-import { AppSidebar } from "@/app/(dashboard)/_components/app-sidebar";
-import { WalletSelectionProvider } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
 import { FlowOutlet } from "@/flows";
 import { UserPreferences } from "@/shared/lib/user-preferences";
 import { cn } from "@/shared/lib/utils";
+import { AppSidebar } from "./components/app-sidebar";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
@@ -29,17 +28,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             : "lg:grid-cols-[15.5rem_minmax(0,1fr)]",
         )}
       >
-        <WalletSelectionProvider>
-          <AppSidebar
-            collapsed={isSidebarCollapsed}
-            onToggleCollapsed={() => {
-              setIsSidebarCollapsed((current) => !current);
-            }}
-          />
-          <div className="flex min-h-screen min-w-0 flex-col">
-            <main className="flex min-h-0 flex-1 flex-col">{children}</main>
-          </div>
-        </WalletSelectionProvider>
+        <AppSidebar
+          collapsed={isSidebarCollapsed}
+          onToggleCollapsed={() => {
+            setIsSidebarCollapsed((current) => !current);
+          }}
+        />
+        <div className="flex min-h-screen min-w-0 flex-col">
+          <main className="flex min-h-0 flex-1 flex-col">{children}</main>
+        </div>
       </div>
       <FlowOutlet />
     </div>

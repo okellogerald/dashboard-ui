@@ -69,10 +69,10 @@ export function CollectionHistoryFiltersSheet({
     updateDraftFilters(
       next
         ? {
-          endTime: draftFilters.endTime ?? "23:59",
-          includeTime: true,
-          startTime: draftFilters.startTime ?? "00:00",
-        }
+            endTime: draftFilters.endTime ?? "23:59",
+            includeTime: true,
+            startTime: draftFilters.startTime ?? "00:00",
+          }
         : { endTime: null, includeTime: false, startTime: null },
     );
   }
@@ -297,9 +297,9 @@ export function CollectionHistoryFiltersSheet({
                     value={
                       draftFilters.startDate || draftFilters.endDate
                         ? {
-                          from: parseFilterDate(draftFilters.startDate),
-                          to: parseFilterDate(draftFilters.endDate),
-                        }
+                            from: parseFilterDate(draftFilters.startDate),
+                            to: parseFilterDate(draftFilters.endDate),
+                          }
                         : undefined
                     }
                   />

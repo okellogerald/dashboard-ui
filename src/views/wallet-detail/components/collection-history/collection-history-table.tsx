@@ -1,8 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight, Filter, Loader2 } from "lucide-react";
 import * as React from "react";
-import { WalletHistoryHeader } from "@/app/(dashboard)/wallets/_components/wallet-history-header";
-import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
 import type { CollectionHistoryResult, CollectionHistoryRow } from "@/domains/collection/history";
 import { AmountValue } from "@/shared/components/ui/amount-value";
 import { Badge } from "@/shared/components/ui/badge";
@@ -12,6 +10,8 @@ import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { DataTable } from "@/shared/components/ui/data-table";
 import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
 import { useFormatDateTimeWithSeconds } from "@/shared/lib/date/timezone";
+import type { WalletHistoryView } from "../../types";
+import { WalletHistoryHeader } from "../wallet-history-header";
 
 type CollectionHistoryTableProps = {
   activeFilterCount: number;

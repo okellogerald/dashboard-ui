@@ -1,0 +1,23 @@
+import Image from "next/image";
+import { SignInForm } from "./components/sign-in-form";
+
+export function LoginView() {
+  return (
+    <main className="min-h-screen bg-background">
+      <header className="flex h-16 items-center justify-center bg-card px-4">
+        <Image
+          alt="TemboPlus"
+          className="brightness-0 dark:invert"
+          height={30}
+          priority
+          src="/logo-horiz.png"
+          width={150}
+        />
+      </header>
+
+      <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl items-center justify-center px-4 py-8 sm:px-6">
+        <SignInForm />
+      </div>
+    </main>
+  );
+}

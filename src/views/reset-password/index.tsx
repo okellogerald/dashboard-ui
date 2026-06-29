@@ -20,9 +20,11 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 
+export { ResetPasswordLayout } from "./components/reset-password-layout";
+
 type FieldErrors = Partial<Record<keyof ResetPasswordCredentials, string>>;
 
-export function ResetPasswordForm() {
+export function ResetPasswordView() {
   const router = useRouter();
   const resetPasswordAction = AuthQueries.useResetPassword();
 

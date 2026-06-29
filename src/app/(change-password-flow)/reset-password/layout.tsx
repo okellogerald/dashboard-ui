@@ -1,5 +1,5 @@
-import { ResetPasswordFlowLayout } from "@/app/(change-password-flow)/reset-password/_components/reset-password-flow-layout";
+import { ResetPasswordLayout as ResetPasswordViewLayout } from "@/views/reset-password";
 
 export default function ResetPasswordLayout({ children }: { children: React.ReactNode }) {
-  return <ResetPasswordFlowLayout>{children}</ResetPasswordFlowLayout>;
+  return <ResetPasswordViewLayout>{children}</ResetPasswordViewLayout>;
 }

@@ -1,23 +1,27 @@
 "use client";
 
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
+import type { Wallet } from "@temboplus/tembo-dashboard";
 import { Loader2, RefreshCw, WalletCards } from "lucide-react";
 import * as React from "react";
-import { AppTopbar } from "@/app/(dashboard)/_components/app-topbar";
-import { CollectionTransactionHistory } from "@/app/(dashboard)/wallets/_components/collection-history/collection-transaction-history";
-import { DisbursementTransactionHistory } from "@/app/(dashboard)/wallets/_components/disbursement-history/disbursement-transaction-history";
-import { useWalletSelection } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
-import { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
-import { WalletStatementView } from "@/app/(dashboard)/wallets/_components/wallet-statement/wallet-statement-view";
 import { authQueryKeys } from "@/domains/auth/queries";
-import { walletQueryKeys } from "@/domains/wallet/queries";
+import { WalletQueries, walletQueryKeys } from "@/domains/wallet/queries";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { getWalletKind } from "@/shared/lib/wallet-view/presenters";
+import { CollectionTransactionHistory } from "./components/collection-history/collection-transaction-history";
+import { DisbursementTransactionHistory } from "./components/disbursement-history/disbursement-transaction-history";
+import { WalletStatementView } from "./components/wallet-statement/wallet-statement-view";
+import { WalletTopbar } from "./components/wallet-topbar";
+import { WalletHistoryView } from "./types";
 
-export function WalletTransactionsView() {
+const EMPTY_WALLETS: Wallet[] = [];
+
+export function WalletDetailView({ accountNo }: { accountNo: string }) {
   const queryClient = useQueryClient();
-  const { selectedWallet, wallets, walletsQuery } = useWalletSelection();
+  const walletsQuery = WalletQueries.useFetchAllWallets();
+  const wallets = walletsQuery.data ?? EMPTY_WALLETS;
+  const selectedWallet = wallets.find((wallet) => wallet.accountNo === accountNo) ?? null;
   const [view, setView] = React.useState<WalletHistoryView>(WalletHistoryView.TransactionsHistory);
 
   const isRefreshing =
@@ -82,7 +86,7 @@ export function WalletTransactionsView() {
 
   return (
     <>
-      <AppTopbar />
+      <WalletTopbar selectedWallet={selectedWallet} wallets={wallets} />
       <div className="overflow-visible p-4 h-full">
         <Card className="flex h-full min-h-0 flex-1 flex-col shadow-[var(--card-glow)]">
           {selectedWallet ? (

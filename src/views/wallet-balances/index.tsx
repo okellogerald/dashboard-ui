@@ -4,19 +4,21 @@ import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import type { Wallet } from "@temboplus/tembo-dashboard";
 import { Loader2, RefreshCw, WalletCards } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useWalletSelection } from "@/app/(dashboard)/wallets/_components/use-wallet-selection";
 import { authQueryKeys } from "@/domains/auth/queries";
-import { walletQueryKeys } from "@/domains/wallet/queries";
+import { WalletQueries, walletQueryKeys } from "@/domains/wallet/queries";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Separator } from "@/shared/components/ui/separator";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 
+const EMPTY_WALLETS: Wallet[] = [];
+
 export function WalletBalancesView() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { selectWallet, wallets, walletsQuery } = useWalletSelection();
+  const walletsQuery = WalletQueries.useFetchAllWallets();
+  const wallets = walletsQuery.data ?? EMPTY_WALLETS;
 
   const isRefreshing =
     useIsFetching({
@@ -24,9 +26,8 @@ export function WalletBalancesView() {
         query.queryKey[0] === authQueryKeys.all[0] || query.queryKey[0] === walletQueryKeys.all[0],
     }) > 0;
 
-  function openWalletTransactions(wallet: Wallet) {
-    selectWallet(wallet.id);
-    router.push("/wallets/transactions");
+  function openWalletDetails(wallet: Wallet) {
+    router.push(`/wallets/${encodeURIComponent(wallet.accountNo)}`);
   }
 
   async function refreshDashboard() {
@@ -48,7 +49,7 @@ export function WalletBalancesView() {
 
   if (walletsQuery.isError) {
     return (
-       <Card className="rounded-none min-h-full">
+      <Card className="rounded-none min-h-full">
         <CardContent className="flex min-h-48 flex-col items-center justify-center gap-4 text-center">
           <WalletCards className="size-10 text-muted-foreground" />
           <div className="space-y-1">
@@ -120,12 +121,12 @@ export function WalletBalancesView() {
                 className="min-h-50 cursor-pointer gap-1 border border-border/70 bg-surface py-4 shadow-none transition-[border-color,box-shadow] hover:border-border hover:shadow-[var(--surface-shadow)] dark:border-white/10 dark:bg-secondary dark:hover:border-white/15 dark:hover:shadow-[0_0_24px_0_rgba(255,255,255,0.04)]"
                 key={wallet.id}
                 onClick={() => {
-                  openWalletTransactions(wallet);
+                  openWalletDetails(wallet);
                 }}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
-                    openWalletTransactions(wallet);
+                    openWalletDetails(wallet);
                   }
                 }}
                 role="button"

@@ -9,7 +9,7 @@ import { AuthQueries } from "@/domains/auth/queries";
 import { Button } from "@/shared/components/ui/button";
 import { formatCompactName } from "@/shared/lib/formatters";
 
-export function ResetPasswordFlowLayout({ children }: { children: React.ReactNode }) {
+export function ResetPasswordLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const sessionQuery = AuthQueries.useFetchSession();
   const displayName = sessionQuery.data?.getDisplayName() ?? "User";

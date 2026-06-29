@@ -2,15 +2,13 @@
 
 import Link from "next/link";
 import type * as React from "react";
-
+import { useState } from "react";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { useTimezone } from "@/shared/lib/date/timezone";
 import { cn } from "@/shared/lib/utils";
-
-import { ThemePicker } from "./theme-picker";
-import { TimezoneDialog, timezoneLabel } from "./timezone-dialog";
-import { useState } from "react";
+import { ThemePicker } from "./components/theme-picker";
+import { TimezoneDialog, timezoneLabel } from "./components/timezone-dialog";
 
 export function SettingsView() {
   const [timezone, setTimezone] = useTimezone();

@@ -3,8 +3,6 @@ import type { StatementEntry } from "@temboplus/tembo-dashboard";
 import { format, parseISO } from "date-fns";
 import { AlertTriangle, ChevronLeft, ChevronRight, FileSpreadsheet, Loader2 } from "lucide-react";
 import type { DateRange } from "react-day-picker";
-import { WalletHistoryHeader } from "@/app/(dashboard)/wallets/_components/wallet-history-header";
-import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
 import type { WalletStatementRange } from "@/domains/wallet/types";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -20,8 +18,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
-import { formatCurrencyWithCode } from "@/shared/lib/formatters";
 import { useFormatDateTimeWithSeconds } from "@/shared/lib/date/timezone";
+import { formatCurrencyWithCode } from "@/shared/lib/formatters";
+import type { WalletHistoryView } from "../../types";
+import { WalletHistoryHeader } from "../wallet-history-header";
 
 type WalletStatementTableProps = {
   entries: StatementEntry[];
@@ -148,9 +148,9 @@ export function WalletStatementTable({
   const selectedDateRange: DateRange | undefined =
     range.startDate || range.endDate
       ? {
-        from: range.startDate ? parseISO(range.startDate) : undefined,
-        to: range.endDate ? parseISO(range.endDate) : undefined,
-      }
+          from: range.startDate ? parseISO(range.startDate) : undefined,
+          to: range.endDate ? parseISO(range.endDate) : undefined,
+        }
       : undefined;
 
   const handleDateRangeChange = (date: DateRange | undefined) => {

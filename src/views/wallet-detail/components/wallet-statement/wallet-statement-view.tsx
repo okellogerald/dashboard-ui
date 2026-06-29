@@ -1,10 +1,10 @@
 "use client";
 
 import type { Wallet } from "@temboplus/tembo-dashboard";
-import type { WalletHistoryView } from "@/app/(dashboard)/wallets/_components/wallet-history-view";
-import { useWalletStatement } from "@/app/(dashboard)/wallets/_components/wallet-statement/use-wallet-statement";
-import { WalletStatementTable } from "@/app/(dashboard)/wallets/_components/wallet-statement/wallet-statement-table";
 import { Flow, useFlow } from "@/flows";
+import { useWalletStatement } from "../../hooks/use-wallet-statement";
+import type { WalletHistoryView } from "../../types";
+import { WalletStatementTable } from "./wallet-statement-table";
 
 type WalletStatementViewProps = {
   onViewChange: (view: WalletHistoryView) => void;

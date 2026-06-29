@@ -1,5 +1,5 @@
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
-import { WalletHistoryView } from "./wallet-history-view";
+import { WalletHistoryView } from "../types";
 
 type WalletHistoryViewSwitcherProps = {
   onValueChange: (value: WalletHistoryView) => void;

@@ -1,11 +1,5 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { WalletTransactionsView } from "@/app/(dashboard)/wallets/_components/wallet-transactions-view";
-
-export const metadata: Metadata = {
-  title: "Wallets — Transactions",
-};
-
-export default function WalletTransactionsPage() {
-  return <WalletTransactionsView />;
+export default function LegacyWalletTransactionsPage() {
+  redirect("/wallets");
 }

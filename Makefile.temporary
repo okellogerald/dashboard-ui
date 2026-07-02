@@ -1,24 +1,25 @@
-# Temporary before Tesha can work with docker compose
-
-IMAGE = temboplus/dashboard-ui
-TAG ?= latest
+IMAGE := temboplus/dashboard-ui
+TAG := $(shell node -p "require('./package.json').version")
 PORT ?= 3000
 DOCKERFILE ?= Dockerfile.temporary
 
-.PHONY: deploy build run stop clean
+.PHONY: deploy build run stop clean check-version
 
-deploy:
-	docker build --platform linux/amd64 -f "$(DOCKERFILE)" -t "$(IMAGE):$(TAG)" .
-	docker push $(IMAGE):$(TAG)
+check-version:
+	@test -n "$(TAG)" || (echo "Error: package.json does not contain a version" && exit 1)
 
-build:
+deploy: check-version
+	docker build --no-cache --pull --platform linux/amd64 -f "$(DOCKERFILE)" -t "$(IMAGE):$(TAG)" .
+	docker push "$(IMAGE):$(TAG)"
+
+build: check-version
 	docker build -f "$(DOCKERFILE)" -t "$(IMAGE):$(TAG)" .
 
-run:
-	docker run -d --name temboplus-dashboard -p $(PORT):3000 $(IMAGE):$(TAG)
+run: check-version
+	docker run -d --name temboplus-dashboard -p "$(PORT):3000" "$(IMAGE):$(TAG)"
 
 stop:
 	docker stop temboplus-dashboard && docker rm temboplus-dashboard
 
-clean:
-	docker rmi $(IMAGE):$(TAG)
+clean: check-version
+	docker rmi "$(IMAGE):$(TAG)"

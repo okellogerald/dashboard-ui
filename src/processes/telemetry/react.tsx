@@ -5,8 +5,8 @@ import { type ReactNode, useEffect } from "react";
 
 import { AuthQueries } from "@/domains/auth/queries";
 
-import { identify } from "../index";
-import { clientTelemetry } from "./routing";
+import { identify } from "./index";
+import { isEnabled } from "./posthog";
 
 /**
  * Ties the PostHog session (replays, pageviews) to the signed-in user.
@@ -14,7 +14,7 @@ import { clientTelemetry } from "./routing";
  * capture here.
  */
 export function TelemetryProvider({ children }: { children: ReactNode }) {
-  if (!clientTelemetry?.isEnabled()) return <>{children}</>;
+  if (!isEnabled()) return <>{children}</>;
 
   return (
     <>

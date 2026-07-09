@@ -16,5 +16,5 @@ Ordinary CRUD remains in `domains/`, `app/api/`, and shared server helpers.
 - Client entry points use `"use client"` and never import server providers.
 - Server entry points use `import "server-only"` and never enter client bundles.
 - Shared schemas and types must be isomorphic.
-- Vendor SDKs stay inside `providers/<vendor>/`; application code imports only process facades.
+- Vendor SDKs stay behind the process facade (one `<vendor>.ts` module, or `providers/<vendor>/` once a process has more than one provider); application code imports only process facades.
 - Telemetry is best-effort and must never fail an application request or prevent boot.

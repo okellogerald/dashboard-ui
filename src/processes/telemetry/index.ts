@@ -11,30 +11,30 @@
  * and no server-side telemetry.
  */
 
-import { clientTelemetry } from "./client/routing";
+import * as postHog from "./posthog";
 import { safe } from "./safe";
-import type { Properties } from "./types";
 
-export { TelemetryProvider } from "./client/react";
-export type { Properties } from "./types";
+export { TelemetryProvider } from "./react";
+
+export type Properties = Record<string, unknown>;
 
 /** Initialise client telemetry. Call once from `instrumentation-client.ts`. */
 export function initTelemetryClient() {
   safe("initTelemetryClient", () => {
-    clientTelemetry?.init();
+    postHog.init();
   });
 }
 
 /** Ties the current PostHog session to the signed-in user. */
 export function identify(distinctId: string, traits?: Properties) {
   safe("identify", () => {
-    clientTelemetry?.identify(distinctId, traits);
+    postHog.identify(distinctId, traits);
   });
 }
 
 /** Clears the PostHog identity — call on logout and idle timeout. */
 export function reset() {
   safe("reset", () => {
-    clientTelemetry?.reset();
+    postHog.reset();
   });
 }

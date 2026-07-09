@@ -1,5 +1,12 @@
 "use client";
 
+/**
+ * The only file that imports the PostHog SDK. App code never calls this
+ * directly — it goes through the facade in `./index.ts`, which wraps every
+ * call in `safe(...)`.
+ */
+
+import type { Properties as PostHogProperties } from "posthog-js";
 import posthog from "posthog-js";
 
 import { clientEnv } from "@/shared/lib/client-env";
@@ -9,35 +16,35 @@ import { maskPasswordInput } from "./privacy";
 const POSTHOG_PROXY_PATH = "/_telemetry/posthog/ingest";
 const POSTHOG_UI_HOST = "https://eu.posthog.com";
 
-let postHogClientUnavailable = false;
+let postHogUnavailable = false;
 
 // Everything we send (session replays, default pageviews) is production-only:
 // dev sessions would drown the real ones. A missing token also disables the
 // whole client.
-export function isPostHogClientEnabled() {
+export function isEnabled() {
   return (
     clientEnv.NODE_ENV === "production" &&
     Boolean(clientEnv.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN) &&
-    !postHogClientUnavailable
+    !postHogUnavailable
   );
 }
 
-function markPostHogClientUnavailable() {
-  postHogClientUnavailable = true;
+function markUnavailable() {
+  postHogUnavailable = true;
 }
 
-export function runPostHogClient(callback: () => void) {
-  if (!isPostHogClientEnabled()) return;
+function run(callback: () => void) {
+  if (!isEnabled()) return;
 
   try {
     callback();
   } catch {
-    markPostHogClientUnavailable();
+    markUnavailable();
   }
 }
 
-export function initPostHogClient() {
-  if (typeof window === "undefined" || !isPostHogClientEnabled()) return;
+export function init() {
+  if (typeof window === "undefined" || !isEnabled()) return;
 
   const token = clientEnv.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
   if (!token || posthog.__loaded) return;
@@ -66,6 +73,18 @@ export function initPostHogClient() {
       person_profiles: "identified_only",
     });
   } catch {
-    markPostHogClientUnavailable();
+    markUnavailable();
   }
+}
+
+export function identify(distinctId: string, traits?: Record<string, unknown>) {
+  run(() => {
+    posthog.identify(distinctId, traits as PostHogProperties);
+  });
+}
+
+export function reset() {
+  run(() => {
+    posthog.reset();
+  });
 }

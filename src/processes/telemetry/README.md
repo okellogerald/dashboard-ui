@@ -5,14 +5,17 @@ Deliberately minimal, client-only telemetry. PostHog receives exactly two things
 1. **Session replays** — with console logs recorded inside the replay. This is the only "logging" we have; there is no dedicated log pipeline for client or server code.
 2. **Web Analytics** — the SDK's default `$pageview`/`$pageleave` events, captured automatically on App Router navigation. This powers the PostHog Web Analytics dashboard (referrers, top pages, visitors).
 
-There is intentionally **no** custom event tracking, no error tracking, no autocapture, and no server-side telemetry. If you need one of those, add a capability to `types.ts` and route it in `client/routing.ts` — don't call a vendor SDK from app code.
+There is intentionally **no** custom event tracking, no error tracking, no autocapture, and no server-side telemetry. If you need one of those, extend the facade in `index.ts` and implement it in `posthog.ts` — don't call the vendor SDK from app code.
 
 ## Structure
 
+Flat, one provider:
+
 - `index.ts` — the facade. App code imports only from here: `initTelemetryClient()`, `identify()`, `reset()`, and `TelemetryProvider`.
-- `client/routing.ts` — binds the capability interface to one provider. The single place vendor choice lives.
-- `client/providers/posthog/` — the only folder that imports `posthog-js`.
-- `client/react.tsx` — `TelemetryProvider`; its only job is identifying the signed-in user so replays are attributable.
+- `posthog.ts` — the only file that imports `posthog-js`; owns the init config. Swapping vendors means replacing this file and updating the facade's imports.
+- `react.tsx` — `TelemetryProvider`; its only job is identifying the signed-in user so replays are attributable.
+- `privacy.ts` — replay input masking.
+- `safe.ts` — the never-throw guard around every facade call.
 
 ## Behavior
 

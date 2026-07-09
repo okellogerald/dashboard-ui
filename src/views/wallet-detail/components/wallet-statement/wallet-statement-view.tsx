@@ -1,7 +1,7 @@
 "use client";
 
 import type { Wallet } from "@temboplus/tembo-dashboard";
-import { Flow, useFlow } from "@/flows";
+import { useDownloadStatement } from "@/flows/download-statement";
 import { useWalletStatement } from "../../hooks/use-wallet-statement";
 import type { WalletHistoryView } from "../../types";
 import { WalletStatementTable } from "./wallet-statement-table";
@@ -13,7 +13,7 @@ type WalletStatementViewProps = {
 };
 
 export function WalletStatementView({ onViewChange, view, wallet }: WalletStatementViewProps) {
-  const { startFlow } = useFlow();
+  const downloadStatement = useDownloadStatement();
   const {
     entries,
     isFetchingStatement,
@@ -38,7 +38,7 @@ export function WalletStatementView({ onViewChange, view, wallet }: WalletStatem
       isFetchingStatement={isFetchingStatement}
       limit={limit}
       onDownloadStatement={() => {
-        startFlow(Flow.DownloadStatement, {
+        void downloadStatement.start({
           defaultRange: range,
           wallet,
         });

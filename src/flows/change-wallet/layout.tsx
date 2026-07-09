@@ -1,17 +1,33 @@
 "use client";
 
+import type { Wallet } from "@temboplus/tembo-dashboard";
 import { Check } from "lucide-react";
-import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
+import * as React from "react";
 import { AmountValue } from "@/shared/components/ui/amount-value";
 import { SheetBody, SheetDescription, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { cn } from "@/shared/lib/utils";
 import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 
-type Props = FlowPropsMap[Flow.ChangeWallet];
+export type ChangeWalletResult = {
+  walletId: string;
+};
 
-export default function ChangeWalletFlow({ onSelectWallet, selectedWalletId, wallets }: Props) {
-  const { closeFlow } = useFlow();
+export interface ChangeWalletLayoutProps {
+  onComplete?: (result: ChangeWalletResult) => void;
+  selectedWalletId: string | null;
+  wallets: Wallet[];
+}
+
+export function ChangeWalletLayout({
+  onComplete,
+  selectedWalletId,
+  wallets,
+}: ChangeWalletLayoutProps) {
+  // Selection feedback shows immediately; completion is delayed briefly so the
+  // user sees the check before the sheet closes.
+  const [pendingWalletId, setPendingWalletId] = React.useState<string | null>(null);
+  const activeWalletId = pendingWalletId ?? selectedWalletId;
 
   return (
     <div className="flex h-full flex-col">
@@ -22,7 +38,7 @@ export default function ChangeWalletFlow({ onSelectWallet, selectedWalletId, wal
       <SheetBody>
         <div className="divide-y divide-border">
           {wallets.map((wallet) => {
-            const isActive = wallet.id === selectedWalletId;
+            const isActive = wallet.id === activeWalletId;
             const vm = toWalletViewModel(wallet);
 
             return (
@@ -30,9 +46,9 @@ export default function ChangeWalletFlow({ onSelectWallet, selectedWalletId, wal
                 className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/50"
                 key={wallet.id}
                 onClick={() => {
-                  onSelectWallet(wallet.id);
+                  setPendingWalletId(wallet.id);
                   window.setTimeout(() => {
-                    closeFlow();
+                    onComplete?.({ walletId: wallet.id });
                   }, 400);
                 }}
                 type="button"

@@ -1,7 +1,8 @@
 "use client";
 
 import type { Wallet } from "@temboplus/tembo-dashboard";
-import { Flow, useFlow } from "@/flows";
+import { useDownloadCollectionHistory } from "@/flows/download-collection-history";
+import { useViewCollectionDetails } from "@/flows/view-collection-details";
 import { useCollectionHistory } from "../../hooks/use-collection-history";
 import type { WalletHistoryView } from "../../types";
 import { CollectionHistoryFiltersSheet } from "./collection-history-filters-sheet";
@@ -18,7 +19,8 @@ export function CollectionTransactionHistory({
   view,
   wallet,
 }: CollectionTransactionHistoryProps) {
-  const { startFlow } = useFlow();
+  const downloadCollectionHistory = useDownloadCollectionHistory();
+  const viewCollectionDetails = useViewCollectionDetails();
   const {
     activeFilterCount,
     applyFilters,
@@ -47,7 +49,7 @@ export function CollectionTransactionHistory({
         isFetchingHistory={isFetchingHistory}
         onClearFilters={clearFilters}
         onDownloadHistory={() => {
-          startFlow(Flow.DownloadCollectionHistory, {
+          void downloadCollectionHistory.start({
             filters,
             wallet,
           });
@@ -55,7 +57,7 @@ export function CollectionTransactionHistory({
         onOpenFilters={openFiltersPanel}
         onLimitChange={setLimit}
         onOpenTransaction={(transaction) => {
-          startFlow(Flow.CollectionTransactionDetails, {
+          void viewCollectionDetails.start({
             transaction,
             walletCurrency: wallet.currency,
           });

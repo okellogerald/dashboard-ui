@@ -1,7 +1,8 @@
 "use client";
 
 import type { Wallet } from "@temboplus/tembo-dashboard";
-import { Flow, useFlow } from "@/flows";
+import { useDownloadDisbursementHistory } from "@/flows/download-disbursement-history";
+import { useViewDisbursementDetails } from "@/flows/view-disbursement-details";
 import { useDisbursementHistory } from "../../hooks/use-disbursement-history";
 import type { WalletHistoryView } from "../../types";
 import { DisbursementHistoryFiltersSheet } from "./disbursement-history-filters-sheet";
@@ -18,7 +19,8 @@ export function DisbursementTransactionHistory({
   view,
   wallet,
 }: DisbursementTransactionHistoryProps) {
-  const { startFlow } = useFlow();
+  const downloadDisbursementHistory = useDownloadDisbursementHistory();
+  const viewDisbursementDetails = useViewDisbursementDetails();
   const {
     activeFilterCount,
     applyFilters,
@@ -47,7 +49,7 @@ export function DisbursementTransactionHistory({
         isFetchingHistory={isFetchingHistory}
         onClearFilters={clearFilters}
         onDownloadHistory={() => {
-          startFlow(Flow.DownloadDisbursementHistory, {
+          void downloadDisbursementHistory.start({
             filters,
             wallet,
           });
@@ -55,7 +57,7 @@ export function DisbursementTransactionHistory({
         onOpenFilters={openFiltersPanel}
         onLimitChange={setLimit}
         onOpenTransaction={(transaction) => {
-          startFlow(Flow.DisbursementTransactionDetails, {
+          void viewDisbursementDetails.start({
             transaction,
             walletCurrency: wallet.currency,
           });

@@ -3,7 +3,9 @@
 import type { Wallet } from "@temboplus/tembo-dashboard";
 import { ArrowLeftRight, Download, Info } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Flow, useFlow } from "@/flows";
+import { useChangeWallet } from "@/flows/change-wallet";
+import { useDownloadStatement } from "@/flows/download-statement";
+import { useViewWalletInfo } from "@/flows/view-wallet-info";
 import { Button } from "@/shared/components/ui/button";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 
@@ -15,22 +17,27 @@ export function WalletTopbar({
   wallets: Wallet[];
 }) {
   const router = useRouter();
-  const { startFlow } = useFlow();
+  const changeWallet = useChangeWallet();
+  const downloadStatement = useDownloadStatement();
+  const viewWalletInfo = useViewWalletInfo();
 
   const canChangeWallet = wallets.length > 1;
 
-  function handleChangeWallet() {
-    startFlow(Flow.ChangeWallet, {
-      onSelectWallet(walletId) {
-        const wallet = wallets.find((candidate) => candidate.id === walletId);
-
-        if (wallet) {
-          router.push(`/wallets/${encodeURIComponent(wallet.accountNo)}`);
-        }
-      },
+  async function handleChangeWallet() {
+    const result = await changeWallet.start({
       selectedWalletId: selectedWallet?.id ?? null,
       wallets,
     });
+
+    if (!result) {
+      return;
+    }
+
+    const wallet = wallets.find((candidate) => candidate.id === result.walletId);
+
+    if (wallet) {
+      router.push(`/wallets/${encodeURIComponent(wallet.accountNo)}`);
+    }
   }
 
   function handleDownloadStatement() {
@@ -38,7 +45,7 @@ export function WalletTopbar({
       return;
     }
 
-    startFlow(Flow.DownloadStatement, { wallet: selectedWallet });
+    void downloadStatement.start({ wallet: selectedWallet });
   }
 
   function handleViewInfo() {
@@ -46,7 +53,7 @@ export function WalletTopbar({
       return;
     }
 
-    startFlow(Flow.WalletInfo, { wallet: selectedWallet });
+    void viewWalletInfo.start({ wallet: selectedWallet });
   }
 
   return (
@@ -71,7 +78,13 @@ export function WalletTopbar({
           {selectedWallet ? (
             <div className="flex gap-2 items-center">
               {canChangeWallet ? (
-                <Button onClick={handleChangeWallet} size="sm" variant="outline">
+                <Button
+                  onClick={() => {
+                    void handleChangeWallet();
+                  }}
+                  size="sm"
+                  variant="outline"
+                >
                   <ArrowLeftRight className="size-4" />
                   Change Wallet
                 </Button>

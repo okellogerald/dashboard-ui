@@ -1,12 +1,12 @@
 "use client";
 
+import type { Wallet } from "@temboplus/tembo-dashboard";
 import { format } from "date-fns";
 import { Download, Loader2 } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 import { WalletClient } from "@/domains/wallet/client";
 import type { WalletStatementRange } from "@/domains/wallet/types";
-import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
 import { AmountValue } from "@/shared/components/ui/amount-value";
 import { Button } from "@/shared/components/ui/button";
 import { DateRangePicker } from "@/shared/components/ui/date-picker";
@@ -19,7 +19,16 @@ import { UnauthorizedError } from "@/shared/lib/api";
 import { parseDateInput, statementDefaultRange, toDateInputValue } from "@/shared/lib/date/date";
 import { useTimezone } from "@/shared/lib/date/timezone";
 
-type Props = FlowPropsMap[Flow.DownloadStatement];
+export type DownloadStatementResult = {
+  downloaded: true;
+};
+
+export interface DownloadStatementLayoutProps {
+  defaultRange?: WalletStatementRange;
+  onCancel?: () => void;
+  onComplete?: (result: DownloadStatementResult) => void;
+  wallet: Wallet;
+}
 
 function getDefaultRange(): WalletStatementRange {
   const range = statementDefaultRange();
@@ -45,8 +54,12 @@ const exportFormatOptions = [
   },
 ] as const;
 
-export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
-  const { closeFlow } = useFlow();
+export function DownloadStatementLayout({
+  defaultRange,
+  onCancel,
+  onComplete,
+  wallet,
+}: DownloadStatementLayoutProps) {
   const [timezone] = useTimezone();
   const [range, setRange] = React.useState<WalletStatementRange>(
     () => defaultRange ?? getDefaultRange(),
@@ -67,7 +80,7 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
       setIsPending(true);
       await WalletClient.downloadWalletStatement(wallet.accountNo, range, exportFormat, timezone);
       toast.success("Wallet statement downloaded.");
-      closeFlow();
+      onComplete?.({ downloaded: true });
     } catch (error) {
       if (error instanceof UnauthorizedError) {
         return;
@@ -119,11 +132,11 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
             value={
               range.startDate || range.endDate
                 ? {
-                  from: range.startDate
-                    ? (parseDateInput(range.startDate) ?? undefined)
-                    : undefined,
-                  to: range.endDate ? (parseDateInput(range.endDate) ?? undefined) : undefined,
-                }
+                    from: range.startDate
+                      ? (parseDateInput(range.startDate) ?? undefined)
+                      : undefined,
+                    to: range.endDate ? (parseDateInput(range.endDate) ?? undefined) : undefined,
+                  }
                 : undefined
             }
           />
@@ -152,7 +165,7 @@ export default function DownloadStatementFlow({ defaultRange, wallet }: Props) {
         </PanelSection>
       </SheetBody>
       <SheetFooter>
-        <Button onClick={closeFlow} variant="ghost">
+        <Button onClick={onCancel} variant="ghost">
           Cancel
         </Button>
         <Button

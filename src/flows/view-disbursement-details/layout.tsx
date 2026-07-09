@@ -1,7 +1,7 @@
 "use client";
 
 import type * as React from "react";
-import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
+import type { DisbursementHistoryRow } from "@/domains/disbursement/history";
 import { AmountValue } from "@/shared/components/ui/amount-value";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -15,7 +15,11 @@ import {
 } from "@/shared/components/ui/sheet";
 import { useFormatDateTimeWithSeconds } from "@/shared/lib/date/timezone";
 
-type Props = FlowPropsMap[Flow.CollectionTransactionDetails];
+export interface ViewDisbursementDetailsLayoutProps {
+  onClose?: () => void;
+  transaction: DisbursementHistoryRow;
+  walletCurrency: string | null;
+}
 
 type DetailItem = {
   label: string;
@@ -45,9 +49,19 @@ function StatusBadge({
   category,
   value,
 }: {
-  category: Props["transaction"]["statusCategory"];
+  category: DisbursementHistoryRow["statusCategory"];
   value: string;
 }) {
+  const normalizedValue = value.trim().toLowerCase();
+
+  if (normalizedValue === "pending_ack") {
+    return (
+      <Badge className="bg-slate-500/12 text-slate-600 dark:bg-slate-500/20 dark:text-slate-300">
+        {value}
+      </Badge>
+    );
+  }
+
   if (category === "success") {
     return (
       <Badge className="bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
@@ -84,8 +98,11 @@ function DetailList({ items }: { items: DetailItem[] }) {
   );
 }
 
-export default function CollectionTransactionDetailsFlow({ transaction, walletCurrency }: Props) {
-  const { closeFlow } = useFlow();
+export function ViewDisbursementDetailsLayout({
+  onClose,
+  transaction,
+  walletCurrency,
+}: ViewDisbursementDetailsLayoutProps) {
   const fmtDateTime = useFormatDateTimeWithSeconds();
   const amountCurrency = walletCurrency ?? transaction.currencyCode;
 
@@ -100,13 +117,19 @@ export default function CollectionTransactionDetailsFlow({ transaction, walletCu
     },
     {
       label: "Updated At",
-      value: fmtDateTime(transaction.updatedAt),
+      value: transaction.updatedAt
+        ? fmtDateTime(transaction.updatedAt)
+        : resolveText(transaction.updatedAt),
     },
+    { label: "Channel", value: transaction.serviceCode },
     {
       label: "Account Number",
       value: <CopyableValue compact={false} value={transaction.msisdn} />,
     },
-    { label: "Channel", value: transaction.channel },
+    {
+      label: "Payee Name",
+      value: resolveText(transaction.recipientNames),
+    },
     {
       label: "Amount",
       value: <AmountValue amount={transaction.amount} currency={amountCurrency} />,
@@ -117,29 +140,25 @@ export default function CollectionTransactionDetailsFlow({ transaction, walletCu
     },
     {
       label: "Status",
-      value: <StatusBadge category={transaction.statusCategory} value={transaction.status} />,
+      value: (
+        <StatusBadge category={transaction.statusCategory} value={transaction.statusCodeText} />
+      ),
     },
     {
       label: "Channel Reference",
-      value: <CopyableOptionalValue value={transaction.partnerReference} />,
+      value: <CopyableOptionalValue value={transaction.beepTransactionId} />,
     },
-    { label: "Payer Name", value: resolveText(transaction.payerName) },
     { label: "Narration", value: resolveText(transaction.narration) },
   ];
 
   return (
     <div className="flex h-full flex-col">
       <SheetHeader>
-        <SheetTitle>Collection Details</SheetTitle>
+        <SheetTitle>Disbursement Details</SheetTitle>
         <SheetDescription className="text-sm text-foreground">
           <div className="flex flex-wrap items-center gap-1">
             <span className="text-muted-foreground">Partner Reference:</span>
-            <CopyableValue
-              className="-ml-1"
-              compact={false}
-              value={transaction.reference}
-              valueClassName="font-medium"
-            />
+            <CopyableValue className="-ml-1" compact={false} value={transaction.transactionRef} />
           </div>
         </SheetDescription>
       </SheetHeader>
@@ -149,7 +168,7 @@ export default function CollectionTransactionDetailsFlow({ transaction, walletCu
         </section>
       </SheetBody>
       <SheetFooter>
-        <Button onClick={closeFlow} variant="outline">
+        <Button onClick={onClose} variant="outline">
           Close
         </Button>
       </SheetFooter>

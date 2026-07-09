@@ -3,13 +3,15 @@
 import { Country } from "@temboplus/frontend-core";
 import type { Wallet } from "@temboplus/tembo-dashboard";
 import type * as React from "react";
-import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
 import { Button } from "@/shared/components/ui/button";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
 import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 
-type Props = FlowPropsMap[Flow.WalletInfo];
+export interface ViewWalletInfoLayoutProps {
+  onClose?: () => void;
+  wallet: Wallet;
+}
 
 type DetailItem = {
   label: string;
@@ -53,9 +55,7 @@ function renderWalletInfoItems(wallet: Wallet): DetailItem[] {
   ];
 }
 
-export default function WalletInfoFlow({ wallet }: Props) {
-  const { closeFlow } = useFlow();
-
+export function ViewWalletInfoLayout({ onClose, wallet }: ViewWalletInfoLayoutProps) {
   return (
     <div className="flex h-full flex-col">
       <SheetHeader>
@@ -67,7 +67,7 @@ export default function WalletInfoFlow({ wallet }: Props) {
         </section>
       </SheetBody>
       <SheetFooter>
-        <Button onClick={closeFlow} variant="outline">
+        <Button onClick={onClose} variant="outline">
           Close
         </Button>
       </SheetFooter>

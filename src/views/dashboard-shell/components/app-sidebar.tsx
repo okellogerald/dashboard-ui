@@ -17,7 +17,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import { AuthQueries } from "@/domains/auth/queries";
-import { Flow, useFlow } from "@/flows";
+import { useTransferFunds } from "@/flows/transfer-funds";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { buttonVariants } from "@/shared/components/ui/button-variants";
@@ -66,7 +66,7 @@ export function AppSidebar({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { startFlow } = useFlow();
+  const transferFunds = useTransferFunds();
   const sessionQuery = AuthQueries.useFetchSession();
   const logoutAction = AuthQueries.useLogout();
 
@@ -137,7 +137,7 @@ export function AppSidebar({
                     collapsed && "justify-center px-0",
                   )}
                   onClick={() => {
-                    startFlow(Flow.Transfer, {});
+                    void transferFunds.start();
                   }}
                   title="Transfers"
                   type="button"

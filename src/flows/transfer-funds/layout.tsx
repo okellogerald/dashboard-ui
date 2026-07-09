@@ -6,7 +6,6 @@ import * as React from "react";
 import { toast } from "sonner";
 import { TransferMutations } from "@/domains/transfer/queries";
 import { WalletQueries } from "@/domains/wallet/queries";
-import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { PanelSection } from "@/shared/components/ui/panel-section";
@@ -27,7 +26,16 @@ import {
 import { Textarea } from "@/shared/components/ui/textarea";
 import { resolveWalletKind } from "@/shared/lib/wallet-view/presenters";
 
-type Props = FlowPropsMap[Flow.Transfer];
+export type TransferFundsResult = {
+  transactionRef: string;
+};
+
+export interface TransferFundsLayoutProps {
+  fromAccountNo?: string;
+  onCancel?: () => void;
+  onComplete?: (result: TransferFundsResult) => void;
+}
+
 const EMPTY_WALLETS: Wallet[] = [];
 
 /**
@@ -60,8 +68,11 @@ function getTransferableWallets(wallets: Wallet[]) {
   return validWallets;
 }
 
-export default function TransferFlow({ fromAccountNo }: Props) {
-  const { closeFlow } = useFlow();
+export function TransferFundsLayout({
+  fromAccountNo,
+  onCancel,
+  onComplete,
+}: TransferFundsLayoutProps) {
   const walletsQuery = WalletQueries.useFetchAllWallets();
   const transferMutation = TransferMutations.useTransfer();
 
@@ -126,7 +137,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
       });
 
       toast.success(`Transfer successful. Ref: ${result.transactionRef}`);
-      closeFlow();
+      onComplete?.({ transactionRef: result.transactionRef });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Transfer failed.");
     }
@@ -167,7 +178,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
           </div>
         </SheetBody>
         <SheetFooter>
-          <Button onClick={closeFlow} variant="outline">
+          <Button onClick={onCancel} variant="outline">
             Close
           </Button>
         </SheetFooter>
@@ -264,7 +275,7 @@ export default function TransferFlow({ fromAccountNo }: Props) {
         </PanelSection>
       </SheetBody>
       <SheetFooter>
-        <Button onClick={closeFlow} variant="ghost">
+        <Button onClick={onCancel} variant="ghost">
           Cancel
         </Button>
         <Button

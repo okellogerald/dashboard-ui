@@ -6,7 +6,6 @@ import { ThemeProvider } from "next-themes";
 import * as React from "react";
 import { toast } from "sonner";
 import { AuthClient } from "@/domains/auth/client";
-import { FlowProvider } from "@/flows";
 import { reset as resetTelemetry, TelemetryProvider } from "@/processes/telemetry";
 import { Toaster } from "@/shared/components/ui/sonner";
 import { makeQueryClient } from "@/shared/lib/query-client";
@@ -46,9 +45,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ThemeFaviconSync />
       <QueryClientProvider client={queryClient}>
         <TelemetryProvider>
-          <FlowProvider>
-            <IdleTimeoutGuard>{children}</IdleTimeoutGuard>
-          </FlowProvider>
+          <IdleTimeoutGuard>{children}</IdleTimeoutGuard>
         </TelemetryProvider>
         <Toaster closeButton position="top-right" />
       </QueryClientProvider>

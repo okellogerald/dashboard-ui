@@ -1,12 +1,15 @@
 "use client";
 
+import type { Wallet } from "@temboplus/tembo-dashboard";
 import { format } from "date-fns";
 import { Download, Loader2 } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
-import { DisbursementClient } from "@/domains/disbursement/client";
-import { buildDisbursementHistoryDownloadQuery } from "@/domains/disbursement/history";
-import { type Flow, type FlowPropsMap, useFlow } from "@/flows";
+import { CollectionClient } from "@/domains/collection/client";
+import {
+  buildCollectionHistoryDownloadQuery,
+  type CollectionHistoryFilters,
+} from "@/domains/collection/history";
 import { Button } from "@/shared/components/ui/button";
 import { DateRangePicker } from "@/shared/components/ui/date-picker";
 import { PanelSection } from "@/shared/components/ui/panel-section";
@@ -23,7 +26,16 @@ import {
 } from "@/shared/lib/date/date";
 import { useTimezone } from "@/shared/lib/date/timezone";
 
-type Props = FlowPropsMap[Flow.DownloadDisbursementHistory];
+export type DownloadCollectionHistoryResult = {
+  downloaded: true;
+};
+
+export interface DownloadCollectionHistoryLayoutProps {
+  filters: CollectionHistoryFilters;
+  onCancel?: () => void;
+  onComplete?: (result: DownloadCollectionHistoryResult) => void;
+  wallet: Wallet;
+}
 
 type DownloadRange = {
   endDate: string;
@@ -33,7 +45,7 @@ type DownloadRange = {
   startTime: string;
 };
 
-function getDefaultRange(filters: Props["filters"]): DownloadRange {
+function getDefaultRange(filters: CollectionHistoryFilters): DownloadRange {
   const resolved = resolveHistoryDateRange(filters.startDate, filters.endDate);
   return {
     endDate: toDateInputValue(resolved.end),
@@ -63,8 +75,12 @@ function getValidationMessage(range: DownloadRange) {
   return null;
 }
 
-export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Props) {
-  const { closeFlow } = useFlow();
+export function DownloadCollectionHistoryLayout({
+  filters,
+  onCancel,
+  onComplete,
+  wallet,
+}: DownloadCollectionHistoryLayoutProps) {
   const [timezone] = useTimezone();
   const [range, setRange] = React.useState<DownloadRange>(() => getDefaultRange(filters));
   const [isPending, setIsPending] = React.useState(false);
@@ -87,19 +103,19 @@ export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Pro
 
     try {
       setIsPending(true);
-      await DisbursementClient.downloadDisbursementHistory(
-        buildDisbursementHistoryDownloadQuery(wallet.id, filters, range, timezone),
+      await CollectionClient.downloadCollectionHistory(
+        buildCollectionHistoryDownloadQuery(wallet.id, filters, range, timezone),
         timezone,
       );
 
-      toast.success("Disbursement history downloaded.");
-      closeFlow();
+      toast.success("Collection history downloaded.");
+      onComplete?.({ downloaded: true });
     } catch (error) {
       if (error instanceof UnauthorizedError) {
         return;
       }
 
-      toast.error(error instanceof Error ? error.message : "Disbursement history download failed.");
+      toast.error(error instanceof Error ? error.message : "Collection history download failed.");
     } finally {
       setIsPending(false);
     }
@@ -108,7 +124,7 @@ export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Pro
   return (
     <div className="flex h-full flex-col">
       <SheetHeader>
-        <SheetTitle>Download Disbursement History</SheetTitle>
+        <SheetTitle>Download Collection History</SheetTitle>
       </SheetHeader>
       <SheetBody className="space-y-5">
         <PanelSection title="Scope">
@@ -123,7 +139,7 @@ export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Pro
             <div className="flex items-center gap-4 py-1.5">
               <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">Channel</dt>
               <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
-                {filters.channel ?? "Any Service"}
+                {filters.channel ?? "Any Channel"}
               </dd>
             </div>
             <div className="flex items-center gap-4 py-1.5">
@@ -152,15 +168,25 @@ export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Pro
                 </dd>
               </div>
             ) : null}
-            {filters.refIn.length || filters.ref.trim() ? (
+            {filters.referenceIn.length || filters.reference.trim() ? (
               <div className="flex items-center gap-4 py-1.5">
                 <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">
                   Partner Reference
                 </dt>
                 <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
-                  {filters.refIn.length
-                    ? `${filters.refIn.length} reference${filters.refIn.length === 1 ? "" : "s"}`
-                    : filters.ref.trim()}
+                  {filters.referenceIn.length
+                    ? `${filters.referenceIn.length} reference${filters.referenceIn.length === 1 ? "" : "s"}`
+                    : filters.reference.trim()}
+                </dd>
+              </div>
+            ) : null}
+            {filters.partnerReference.trim() ? (
+              <div className="flex items-center gap-4 py-1.5">
+                <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">
+                  Channel Reference
+                </dt>
+                <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
+                  {filters.partnerReference.trim()}
                 </dd>
               </div>
             ) : null}
@@ -180,11 +206,11 @@ export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Pro
             value={
               range.startDate || range.endDate
                 ? {
-                  from: range.startDate
-                    ? (parseDateInput(range.startDate) ?? undefined)
-                    : undefined,
-                  to: range.endDate ? (parseDateInput(range.endDate) ?? undefined) : undefined,
-                }
+                    from: range.startDate
+                      ? (parseDateInput(range.startDate) ?? undefined)
+                      : undefined,
+                    to: range.endDate ? (parseDateInput(range.endDate) ?? undefined) : undefined,
+                  }
                 : undefined
             }
           />
@@ -192,7 +218,7 @@ export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Pro
           <div className="mt-4 space-y-3 border-t border-border pt-4">
             <label
               className="flex items-center justify-between gap-3"
-              htmlFor="download-disbursement-include-time"
+              htmlFor="download-collection-include-time"
             >
               <span className="space-y-0.5">
                 <span className="block text-sm font-medium text-foreground">Include time</span>
@@ -205,7 +231,7 @@ export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Pro
               <Switch
                 checked={range.includeTime}
                 disabled={!canEnableTime && !range.includeTime}
-                id="download-disbursement-include-time"
+                id="download-collection-include-time"
                 onCheckedChange={toggleIncludeTime}
               />
             </label>
@@ -245,7 +271,7 @@ export default function DownloadDisbursementHistoryFlow({ filters, wallet }: Pro
         </PanelSection>
       </SheetBody>
       <SheetFooter>
-        <Button onClick={closeFlow} variant="ghost">
+        <Button onClick={onCancel} variant="ghost">
           Cancel
         </Button>
         <Button

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { FlowOutlet } from "@/flows";
+import { FlowsHost } from "@/flows";
 import { UserPreferences } from "@/shared/lib/user-preferences";
 import { cn } from "@/shared/lib/utils";
 import { AppSidebar } from "./components/app-sidebar";
@@ -38,7 +38,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <main className="flex min-h-0 flex-1 flex-col">{children}</main>
         </div>
       </div>
-      <FlowOutlet />
+      <FlowsHost />
     </div>
   );
 }

@@ -1,47 +1,27 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
-import { type ReactNode, Suspense, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { type ReactNode, useEffect } from "react";
 
 import { AuthQueries } from "@/domains/auth/queries";
 
-import { identify, pageView } from "../index";
-import { clientAnalytics, clientReactAdapter } from "./routing";
+import { identify } from "../index";
+import { clientTelemetry } from "./routing";
 
+/**
+ * Ties the PostHog session (replays, pageviews) to the signed-in user.
+ * Pageviews themselves are captured automatically by the SDK — no manual
+ * capture here.
+ */
 export function TelemetryProvider({ children }: { children: ReactNode }) {
-  if (!clientAnalytics) return <>{children}</>;
-  const analyticsEnabled = clientAnalytics.isEnabled();
+  if (!clientTelemetry?.isEnabled()) return <>{children}</>;
 
-  const inner = (
+  return (
     <>
-      {analyticsEnabled ? (
-        <Suspense fallback={null}>
-          <PageviewCapture />
-          <IdentityCapture />
-        </Suspense>
-      ) : null}
+      <IdentityCapture />
       {children}
     </>
   );
-
-  if (clientReactAdapter) {
-    const Adapter = clientReactAdapter.Provider;
-    return <Adapter>{inner}</Adapter>;
-  }
-
-  return inner;
-}
-
-function PageviewCapture() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const search = searchParams.toString();
-
-  useEffect(() => {
-    pageView(window.location.href, { pathname, search });
-  }, [pathname, search]);
-
-  return null;
 }
 
 function IdentityCapture() {

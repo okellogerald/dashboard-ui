@@ -1,44 +1,26 @@
 # Telemetry
 
-This process owns product analytics, error tracking, session replay, and server logs. Application code uses vendor-neutral facades:
+Deliberately minimal, client-only telemetry. PostHog receives exactly two things, both only in production:
 
-- `index.ts` for client analytics and errors.
-- `server.ts` for server errors and logs.
+1. **Session replays** — with console logs recorded inside the replay. This is the only "logging" we have; there is no dedicated log pipeline for client or server code.
+2. **Web Analytics** — the SDK's default `$pageview`/`$pageleave` events, captured automatically on App Router navigation. This powers the PostHog Web Analytics dashboard (referrers, top pages, visitors).
 
-Only `providers/posthog/` imports PostHog SDKs. Capability routing in `client/routing.ts` and `server/routing.ts` is the single place that selects a provider.
+There is intentionally **no** custom event tracking, no error tracking, no autocapture, and no server-side telemetry. If you need one of those, add a capability to `types.ts` and route it in `client/routing.ts` — don't call a vendor SDK from app code.
 
-## Safety
+## Structure
 
-Telemetry is best-effort. Public facade calls are guarded by `safe`, `safeAsync`, or `safeReturn`; provider failures are silent in production and warnings in development. A missing `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` disables telemetry.
+- `index.ts` — the facade. App code imports only from here: `initTelemetryClient()`, `identify()`, `reset()`, and `TelemetryProvider`.
+- `client/routing.ts` — binds the capability interface to one provider. The single place vendor choice lives.
+- `client/providers/posthog/` — the only folder that imports `posthog-js`.
+- `client/react.tsx` — `TelemetryProvider`; its only job is identifying the signed-in user so replays are attributable.
 
-## Client behavior
+## Behavior
 
-- Product analytics and performance capture run only in production.
-- Production App Router pageviews are captured manually on pathname or query-string changes.
-- Production users are identified by their TemboPlus identity/email.
-- Logout, idle timeout, and password-reset logout reset the PostHog identity.
-- Automatic exception capture runs in development and production.
-- Session replay runs only in production.
-- Visible text and non-password input values are recorded without masking. Password fields and element attributes remain masked; request bodies, headers, and console logs are not recorded.
+- Runs **only in production** with a non-empty `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`. Dev and test send nothing.
+- Users are identified by their TemboPlus identity/email (except on `/login`). Logout and idle timeout call `reset()`.
+- Replay masking: password inputs and element attributes are masked; visible text is recorded; request bodies/headers are not. Add `data-posthog-block` to an element to block it from recordings.
+- Best-effort: every facade call is wrapped in `safe(...)`; provider failures are silent in production, console warnings in development.
 
 ## First-party ingest proxy
 
-The browser sends events to `/_telemetry/posthog/ingest`. The `%5Ftelemetry` App Router directory encodes the literal `_telemetry` route segment; a normal `_telemetry` directory would be private and non-routable.
-
-The proxy:
-
-- strips cookies and hop-by-hop headers;
-- validates and forwards one client IP for GeoIP;
-- injects the project token server-side;
-- returns `204` when PostHog is unavailable so telemetry never disrupts the UI.
-
-All PostHog endpoints use the EU cluster, matching the Afloat implementation.
-
-## Configuration
-
-`NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` must be available both at build time and runtime:
-
-- Build time enables the browser SDK in the compiled client bundle.
-- Runtime enables the ingest proxy, server exception capture, and OTLP logs.
-
-An empty token is supported and disables the complete process.
+The browser sends events to `/_telemetry/posthog/ingest` (the `%5Ftelemetry` App Router directory encodes the literal `_telemetry` segment). The proxy strips cookies, forwards one validated client IP for GeoIP, injects the project token server-side, and returns `204` when PostHog is unavailable. All PostHog endpoints use the EU cluster.

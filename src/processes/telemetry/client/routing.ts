@@ -1,17 +1,12 @@
-import type {
-  ClientAnalyticsProvider,
-  ClientErrorTrackingProvider,
-  ClientReactAdapter,
-  ClientSessionReplayProvider,
-} from "../types";
-import {
-  postHogAnalytics,
-  postHogErrorTracking,
-  postHogReactAdapter,
-  postHogSessionReplay,
-} from "./providers/posthog";
+/**
+ * Client-side capability routing.
+ *
+ * To swap telemetry to a different provider, change the import on this page.
+ * The rest of the app never imports provider modules directly — it goes
+ * through the facade in `../index.ts`, which reads from this binding.
+ */
 
-export const clientAnalytics: ClientAnalyticsProvider | null = postHogAnalytics;
-export const clientErrorTracking: ClientErrorTrackingProvider | null = postHogErrorTracking;
-export const clientSessionReplay: ClientSessionReplayProvider | null = postHogSessionReplay;
-export const clientReactAdapter: ClientReactAdapter | null = postHogReactAdapter;
+import type { ClientTelemetryProvider } from "../types";
+import { postHogTelemetry } from "./providers/posthog";
+
+export const clientTelemetry: ClientTelemetryProvider | null = postHogTelemetry;

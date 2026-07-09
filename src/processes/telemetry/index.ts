@@ -1,50 +1,40 @@
 "use client";
 
-import { clientAnalytics, clientErrorTracking } from "./client/routing";
+/**
+ * Client-side telemetry facade — the whole app talks to telemetry through
+ * this barrel. Every exported call is wrapped in `safe(...)`: telemetry is
+ * best-effort and must never throw into app code.
+ *
+ * Deliberately minimal. PostHog receives session replays (with console logs
+ * riding inside the recording) and the default pageview/pageleave events that
+ * power Web Analytics. There is no custom event tracking, no error tracking,
+ * and no server-side telemetry.
+ */
+
+import { clientTelemetry } from "./client/routing";
 import { safe } from "./safe";
 import type { Properties } from "./types";
 
 export { TelemetryProvider } from "./client/react";
 export type { Properties } from "./types";
 
+/** Initialise client telemetry. Call once from `instrumentation-client.ts`. */
 export function initTelemetryClient() {
   safe("initTelemetryClient", () => {
-    clientAnalytics?.init();
+    clientTelemetry?.init();
   });
 }
 
-export function track(event: string, properties?: Properties) {
-  safe("track", () => {
-    clientAnalytics?.track(event, properties);
-  });
-}
-
-export function pageView(url: string, properties?: Properties) {
-  safe("pageView", () => {
-    clientAnalytics?.pageView(url, properties);
-  });
-}
-
+/** Ties the current PostHog session to the signed-in user. */
 export function identify(distinctId: string, traits?: Properties) {
   safe("identify", () => {
-    clientAnalytics?.identify(distinctId, traits);
+    clientTelemetry?.identify(distinctId, traits);
   });
 }
 
-export function setGroup(type: string, key: string, properties?: Properties) {
-  safe("setGroup", () => {
-    clientAnalytics?.setGroup(type, key, properties);
-  });
-}
-
+/** Clears the PostHog identity — call on logout and idle timeout. */
 export function reset() {
   safe("reset", () => {
-    clientAnalytics?.reset();
-  });
-}
-
-export function captureError(error: unknown, context?: Properties) {
-  safe("captureError", () => {
-    clientErrorTracking?.captureError(error, context);
+    clientTelemetry?.reset();
   });
 }

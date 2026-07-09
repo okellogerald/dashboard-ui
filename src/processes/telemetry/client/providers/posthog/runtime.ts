@@ -6,23 +6,20 @@ import { clientEnv } from "@/shared/lib/client-env";
 
 import { maskPasswordInput } from "./privacy";
 
-const POSTHOG_CAPTURE_CONSOLE_LOGS = false;
-const POSTHOG_REPLAY_CONSOLE_LOGS = false;
-const POSTHOG_MASK_ALL_TEXT = false;
-const POSTHOG_SERVICE_NAME = "temboplus-dashboard-web";
 const POSTHOG_PROXY_PATH = "/_telemetry/posthog/ingest";
 const POSTHOG_UI_HOST = "https://eu.posthog.com";
-const POSTHOG_CAPTURE_PRODUCT_ANALYTICS = clientEnv.NODE_ENV === "production";
-const POSTHOG_RECORD_SESSION_REPLAYS = clientEnv.NODE_ENV === "production";
 
 let postHogClientUnavailable = false;
 
+// Everything we send (session replays, default pageviews) is production-only:
+// dev sessions would drown the real ones. A missing token also disables the
+// whole client.
 export function isPostHogClientEnabled() {
-  return Boolean(clientEnv.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN) && !postHogClientUnavailable;
-}
-
-export function isPostHogProductAnalyticsEnabled() {
-  return POSTHOG_CAPTURE_PRODUCT_ANALYTICS && isPostHogClientEnabled();
+  return (
+    clientEnv.NODE_ENV === "production" &&
+    Boolean(clientEnv.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN) &&
+    !postHogClientUnavailable
+  );
 }
 
 function markPostHogClientUnavailable() {
@@ -39,11 +36,6 @@ export function runPostHogClient(callback: () => void) {
   }
 }
 
-export function runPostHogProductAnalytics(callback: () => void) {
-  if (!POSTHOG_CAPTURE_PRODUCT_ANALYTICS) return;
-  runPostHogClient(callback);
-}
-
 export function initPostHogClient() {
   if (typeof window === "undefined" || !isPostHogClientEnabled()) return;
 
@@ -54,34 +46,19 @@ export function initPostHogClient() {
     posthog.init(token, {
       api_host: POSTHOG_PROXY_PATH,
       ui_host: POSTHOG_UI_HOST,
+      // SDK defaults handle $pageview/$pageleave on App Router navigation —
+      // that's all PostHog Web Analytics needs. Everything else stays off.
       defaults: "2026-01-30",
-      autocapture: POSTHOG_CAPTURE_PRODUCT_ANALYTICS,
-      capture_pageview: false,
-      capture_pageleave: POSTHOG_CAPTURE_PRODUCT_ANALYTICS,
-      capture_exceptions: {
-        capture_unhandled_errors: true,
-        capture_unhandled_rejections: true,
-        capture_console_errors: false,
-      },
-      capture_performance: POSTHOG_CAPTURE_PRODUCT_ANALYTICS
-        ? {
-            network_timing: true,
-            web_vitals: true,
-          }
-        : false,
-      disable_session_recording: !POSTHOG_RECORD_SESSION_REPLAYS,
-      enable_recording_console_log: POSTHOG_RECORD_SESSION_REPLAYS && POSTHOG_REPLAY_CONSOLE_LOGS,
-      logs: {
-        captureConsoleLogs: POSTHOG_CAPTURE_CONSOLE_LOGS,
-        serviceName: POSTHOG_SERVICE_NAME,
-        environment: clientEnv.NODE_ENV,
-      },
+      autocapture: false,
+      capture_exceptions: false,
+      // Console output is our only "logging": it rides along inside the
+      // session replay instead of a dedicated log pipeline.
+      enable_recording_console_log: true,
       mask_all_element_attributes: true,
-      mask_all_text: POSTHOG_MASK_ALL_TEXT,
+      mask_all_text: false,
       session_recording: {
         maskAllInputs: true,
         maskInputFn: maskPasswordInput,
-        maskTextSelector: POSTHOG_MASK_ALL_TEXT ? "body" : null,
         blockSelector: "[data-posthog-block]",
         recordBody: false,
         recordHeaders: false,

@@ -73,7 +73,6 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           build-args: |
-            DEPLOY_ENV=staging
             NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN=${{ secrets.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN_STAGING }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

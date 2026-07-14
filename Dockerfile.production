@@ -24,10 +24,6 @@ RUN bun run build
 FROM base AS runner
 WORKDIR /app
 
-# DEPLOY_ENV selects which deploy bundle is embedded under /deploy.
-# CI passes `staging` (rc.yml) or `production` (release.yml). Default
-# `production` so a manual `docker build` on a laptop still works.
-ARG DEPLOY_ENV=production
 ARG APP_PORT=3000
 
 ENV NODE_ENV=production
@@ -37,23 +33,6 @@ ENV HOSTNAME=0.0.0.0
 COPY --from=build /app/public ./public
 COPY --from=build --chown=bun:bun /app/.next/standalone ./
 COPY --from=build --chown=bun:bun /app/.next/static ./.next/static
-
-# Embedded deploy bundle — the operational files a server needs to run
-# this image. Files keep their env-suffixed names so the server flow
-# matches a clone-based deploy without modification:
-#
-#   docker run --rm -v $(pwd):/out --user $(id -u):$(id -g) \
-#     ghcr.io/temboplus-frontend/dashboard:rc \
-#     cp -r /deploy/. /out/
-#   cp .env.${DEPLOY_ENV}.example .env.${DEPLOY_ENV} && vi .env.${DEPLOY_ENV}
-#   make -f Makefile.${DEPLOY_ENV} start
-#
-# The bundle is env-specific: rc.yml builds with DEPLOY_ENV=staging
-# (only staging deploy files included); release.yml builds with
-# DEPLOY_ENV=production (only production deploy files included).
-COPY docker-compose.${DEPLOY_ENV}.yml  /deploy/docker-compose.${DEPLOY_ENV}.yml
-COPY Makefile.${DEPLOY_ENV}            /deploy/Makefile.${DEPLOY_ENV}
-COPY .env.${DEPLOY_ENV}.example        /deploy/.env.${DEPLOY_ENV}.example
 
 USER bun
 

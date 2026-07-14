@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env*.example
 
+# local-only files (temporary deploy configs, personal scratch files)
+*.local
+
 # vercel
 .vercel
 

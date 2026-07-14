@@ -20,7 +20,7 @@ Three pieces, one direction. The repo doesn't deploy. CI builds; the registry st
 
 |                 | **Staging**                                          | **Production**                                                         |
 | --------------- | ---------------------------------------------------- | ---------------------------------------------------------------------- |
-| Image registry  | `ghcr.io/temboplus-frontend/dashboard`               | `docker.io/temboplus/dashboard`                                        |
+| Image registry  | `ghcr.io/temboplus-frontend/dashboard`               | `docker.io/temboplus/dashboard-ui`                                     |
 | Floating tag    | `:rc` (whatever the latest RC is)                    | `:latest` (latest production release)                                  |
 | Immutable tag   | `:rc-<sha>` or `:vX.Y.Z-rc.N`                        | `:vX.Y.Z`                                                              |
 | Triggered by    | Manual button (`workflow_dispatch`) or `v*-rc.*` tag | Clean semver tag `vX.Y.Z`                                              |
@@ -112,25 +112,17 @@ echo "ghp_xxxxxxxxxxxxxxxxxxxx" | docker login ghcr.io \
 docker login    # username = Docker Hub username; password = access token
 ```
 
-### 4. Pull the image and extract the deploy bundle
+### 4. Copy the deploy configs from the GitHub repository
 
-```bash
-docker pull ghcr.io/temboplus-frontend/dashboard:rc
-
-docker run --rm \
-  -v $(pwd):/out \
-  --user $(id -u):$(id -g) \
-  ghcr.io/temboplus-frontend/dashboard:rc \
-  cp -r /deploy/. /out/
-```
-
-You should now have these files in cwd:
+The deploy configs live in the repo root — grab the three files for your environment (from the GitHub web UI, or `curl` the raw files) and place them in the working directory:
 
 ```
 docker-compose.staging.yml
 Makefile.staging
 .env.staging.example
 ```
+
+(For production: `docker-compose.production.yml`, `Makefile.production`, `.env.production.example`.)
 
 ### 5. Fill in environment secrets
 
@@ -139,7 +131,7 @@ cp .env.staging.example .env.staging
 vi .env.staging
 ```
 
-Generate `SESSION_SECRET` if you don't have one:
+Both `SESSION_SECRET` and `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` are required — compose refuses to start without them. Generate `SESSION_SECRET` if you don't have one:
 
 ```bash
 openssl rand -base64 32
@@ -151,7 +143,7 @@ openssl rand -base64 32
 make -f Makefile.staging start
 ```
 
-This pulls the image (already cached from step 4) and brings the container up.
+This pulls the image and brings the container up.
 
 ### 7. Verify
 
@@ -214,7 +206,6 @@ Every command works on both staging and production by swapping the Makefile name
 | `make ... config` | Print env-resolved compose config (debug aid) |
 | `make ... sh-web` | Open a shell inside the running web container |
 | `make ... rollback TAG=v0.3.0` | Pull + restart with a specific image tag |
-| `make ... extract` | Re-extract `/deploy/` from the current local image into cwd |
 | `make ... help` | List all targets with descriptions |
 
 There's no `backup` / `restore` here — the Dashboard has no persistent server-side state (no SQLite, no volume). Session state is in iron-session cookies on the client, so containers can be recreated freely.
@@ -245,23 +236,11 @@ Now future `make start` invocations use `:v0.3.0-rc.1` until you remove the line
 
 ---
 
-## Refreshing the deploy bundle
+## Updating the deploy configs
 
-The deploy bundle (`docker-compose.*.yml`, `Makefile.*`, `.env.*.example`) is embedded *inside* the image at `/deploy/`. When CI rebuilds with a change to any of these files, your server has the new files inside the cached image but not yet extracted to the working directory.
+The deploy configs (`docker-compose.*.yml`, `Makefile.*`, `.env.*.example`) live in the GitHub repository — they are not embedded in the image. When any of them changes, copy the updated files from the repo onto the server (same as first-time setup, step 4).
 
-Refresh:
-
-```bash
-make -f Makefile.staging extract
-```
-
-Or refresh both image and bundle in one chain:
-
-```bash
-make -f Makefile.staging pull extract
-```
-
-Your filled-in `.env.staging` is not touched — only `.env.staging.example`.
+Your filled-in `.env.staging` / `.env.production` is never part of that — it stays local to the server.
 
 ---
 
@@ -286,13 +265,10 @@ Configured under repo **Settings → Secrets and variables → Actions**.
 
 ### Server-side secrets
 
-Each server stores its **filled-in** `.env.staging` or `.env.production` locally. These are NOT in git and NOT in the image. The required value is:
+Each server stores its **filled-in** `.env.staging` or `.env.production` locally. These are NOT in git and NOT in the image. The required values are:
 
 - `SESSION_SECRET` — 32+ bytes of entropy, `openssl rand -base64 32`. Rotating this invalidates all client sessions; users will need to log in again.
-
-Optional runtime telemetry value:
-
-- `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` — must match the environment-specific GitHub build secret. Empty disables the ingest proxy, server exception capture, and server logs.
+- `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` — PostHog project token; must match the environment-specific GitHub build secret.
 
 Back this up to a password manager (1Password, Bitwarden, etc.) *outside* the server.
 
@@ -333,11 +309,7 @@ make -f Makefile.staging logs    # see what crashed
 make -f Makefile.staging config  # verify env vars resolved correctly
 ```
 
-Most common cause: `SESSION_SECRET` is missing or empty in `.env.staging`. Compose will fail with a clear `${VAR:?...}` error in that case.
-
-### "No such image" when running `make extract`
-
-You haven't pulled yet. Run `make pull` first, or just let `docker run` auto-pull (it will on first invocation).
+Most common cause: `SESSION_SECRET` or `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` is missing or empty in `.env.staging`. Compose will fail with a clear `${VAR:?...}` error in that case.
 
 ---
 
@@ -356,7 +328,7 @@ You haven't pulled yet. Run `make pull` first, or just let `docker run` auto-pul
 | `.github/workflows/rc.yml` | GitHub Actions | RC build → GHCR (manual or `v*-rc.*` tag) |
 | `.github/workflows/release.yml` | GitHub Actions | Prod build → Docker Hub (clean semver tag + approval) |
 
-The server **never** reads `Dockerfile.production` — it just pulls the pre-built image. The image **embeds** the env-specific deploy bundle under `/deploy/`, which is what `make extract` retrieves.
+The server **never** reads `Dockerfile.production` — it just pulls the pre-built image. The deploy configs (`docker-compose.*.yml`, `Makefile.*`, `.env.*.example`) come from the GitHub repository, not from the image.
 
 ---
 
@@ -372,9 +344,8 @@ sudo usermod -aG docker $USER && exit                       # re-login
 # As your deploy user
 mkdir -p /opt/dashboard && cd /opt/dashboard
 echo "ghp_xxx..." | docker login ghcr.io -u <gh-username> --password-stdin
-docker pull ghcr.io/temboplus-frontend/dashboard:rc
-docker run --rm -v $(pwd):/out --user $(id -u):$(id -g) \
-  ghcr.io/temboplus-frontend/dashboard:rc cp -r /deploy/. /out/
+# Copy docker-compose.staging.yml, Makefile.staging, and
+# .env.staging.example from the GitHub repository into this directory.
 cp .env.staging.example .env.staging && vi .env.staging
 make -f Makefile.staging start
 
@@ -382,4 +353,4 @@ make -f Makefile.staging start
 make -f Makefile.staging start
 ```
 
-For production, same shape with `temboplus/dashboard:latest`, `docker login` (no `ghcr.io`), and the `production` filenames.
+For production, same shape with `temboplus/dashboard-ui:latest`, `docker login` (no `ghcr.io`), and the `production` filenames.

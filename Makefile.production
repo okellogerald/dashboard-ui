@@ -4,15 +4,19 @@
 # .env.production.example) to pull the latest CI-published image and
 # bring the stack up via docker-compose.production.yml.
 #
-# Image source: docker.io/temboplus/dashboard — built by
+# Image source: docker.io/temboplus/dashboard-ui — built by
 # .github/workflows/release.yml. If the Docker Hub repo is private,
 # run `docker login` once on the host with a Docker Hub access token
 # before the first `make start`.
+#
+# Deploy configs (this Makefile, docker-compose.production.yml,
+# .env.production.example) live in the GitHub repository — copy them
+# from there onto the server.
 
-.PHONY: help start pull restart logs stop ps status version config sh-web rollback extract
+.PHONY: help start pull restart logs stop ps status version config sh-web rollback
 .DEFAULT_GOAL := help
 
-IMAGE   := temboplus/dashboard:latest
+IMAGE   := temboplus/dashboard-ui:latest
 COMPOSE := docker compose --env-file .env.production -f docker-compose.production.yml
 
 # --- Self-documentation -----------------------------------------------------
@@ -68,18 +72,3 @@ endif
 	TAG=$(TAG) $(COMPOSE) pull
 	TAG=$(TAG) $(COMPOSE) up -d
 	@echo "✓ Rolled to $(TAG). The change is in-memory only — set TAG=$(TAG) in .env.production to make it sticky across reboots."
-
-# --- Setup ------------------------------------------------------------------
-#
-# `extract` is for refreshing the deploy bundle (compose + Makefile +
-# .env.example) from the embedded /deploy/ inside the image. Pair with
-# `pull` when you want the fresh image too:
-#
-#   make -f Makefile.production pull extract       # both
-#   make -f Makefile.production extract            # just the bundle (uses local image)
-#
-# Your filled-in .env.production is not touched — only the .example is.
-
-extract: ## Re-extract /deploy/ from the locally cached image into the current directory
-	docker run --rm -v "$(CURDIR)":/out --user $$(id -u):$$(id -g) $(IMAGE) cp -r /deploy/. /out/
-	@echo "✓ Deploy bundle extracted from $(IMAGE). Re-run 'make -f Makefile.production start' to apply."

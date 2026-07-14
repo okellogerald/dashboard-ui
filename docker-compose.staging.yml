@@ -8,8 +8,6 @@ services:
     image: ghcr.io/temboplus-frontend/dashboard:${TAG:-rc}
     pull_policy: always
     restart: unless-stopped
-    build:
-      context: .
     env_file:
       - .env.staging
     environment:
@@ -17,6 +15,6 @@ services:
       PORT: "3000"
       HOSTNAME: 0.0.0.0
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required (32+ bytes; generate with `openssl rand -base64 32`)}
-      NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: ${NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN:-}
+      NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: ${NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN:?NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN is required (PostHog project token)}
     ports:
       - "127.0.0.1:${WEB_HOST_PORT:-8080}:3000"

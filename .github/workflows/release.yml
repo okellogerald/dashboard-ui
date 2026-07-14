@@ -1,7 +1,7 @@
 # Production release workflow for the Dashboard app.
 #
 # Triggered ONLY by clean semver tags (vX.Y.Z, no -rc / -beta / etc. suffix).
-# Pushes the production image to Docker Hub under `temboplus/dashboard`.
+# Pushes the production image to Docker Hub under `temboplus/dashboard-ui`.
 #
 # Release candidates use a different workflow (.github/workflows/rc.yml)
 # triggered by `v*-rc.*` tags or the workflow_dispatch button. Those push to
@@ -44,7 +44,7 @@ jobs:
       - name: Resolve image tags
         id: meta
         run: |
-          IMAGE="temboplus/dashboard"
+          IMAGE="temboplus/dashboard-ui"
           # Float :latest at the most recent production release + immutable :vX.Y.Z
           TAGS="${IMAGE}:latest,${IMAGE}:${GITHUB_REF_NAME}"
           echo "tags=${TAGS}" >> "$GITHUB_OUTPUT"
@@ -57,7 +57,6 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           build-args: |
-            DEPLOY_ENV=production
             NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN=${{ secrets.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN_PROD }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

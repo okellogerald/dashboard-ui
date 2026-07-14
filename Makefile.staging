@@ -8,8 +8,12 @@
 # .github/workflows/rc.yml. If the GHCR repo is private, run
 # `docker login ghcr.io` once on the host with a GitHub PAT that has
 # `read:packages` scope before the first `make start`.
+#
+# Deploy configs (this Makefile, docker-compose.staging.yml,
+# .env.staging.example) live in the GitHub repository — copy them
+# from there onto the server.
 
-.PHONY: help start pull restart logs stop ps status version config sh-web rollback extract
+.PHONY: help start pull restart logs stop ps status version config sh-web rollback
 .DEFAULT_GOAL := help
 
 IMAGE   := ghcr.io/temboplus-frontend/dashboard:rc
@@ -68,18 +72,3 @@ endif
 	TAG=$(TAG) $(COMPOSE) pull
 	TAG=$(TAG) $(COMPOSE) up -d
 	@echo "✓ Rolled to $(TAG). The change is in-memory only — set TAG=$(TAG) in .env.staging to make it sticky across reboots."
-
-# --- Setup ------------------------------------------------------------------
-#
-# `extract` is for refreshing the deploy bundle (compose + Makefile +
-# .env.example) from the embedded /deploy/ inside the image. Pair with
-# `pull` when you want the fresh image too:
-#
-#   make -f Makefile.staging pull extract       # both
-#   make -f Makefile.staging extract            # just the bundle (uses local image)
-#
-# Your filled-in .env.staging is not touched — only the .example is.
-
-extract: ## Re-extract /deploy/ from the locally cached image into the current directory
-	docker run --rm -v "$(CURDIR)":/out --user $$(id -u):$$(id -g) $(IMAGE) cp -r /deploy/. /out/
-	@echo "✓ Deploy bundle extracted from $(IMAGE). Re-run 'make -f Makefile.staging start' to apply."

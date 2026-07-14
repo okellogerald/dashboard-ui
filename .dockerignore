@@ -1,8 +1,31 @@
+# dependencies / build output
 node_modules
 .next
+out
+build
+coverage
+*.tsbuildinfo
+
+# git / CI
 .git
-.env
-.env.local
+.github
+
+# env files — never enter the build context (build-time values arrive via ARG)
+.env*
+
+# local-only files
+*.local
+.claude
+
+# docker & deploy configs — pulled from the GitHub repo by operators,
+# not part of the app build
+Dockerfile*
+docker-compose*.yml
+Makefile*
+.dockerignore
+
+# editor / docs
 *.md
 .vscode
 .idea
+.DS_Store

@@ -37,6 +37,7 @@ export async function POST(request: Request) {
       user: {
         email: user.email,
         name: user.name,
+        role: user.role,
       },
     });
 
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
         user: {
           email: user.email,
           name: user.name,
+          role: user.role,
         },
       }),
     );

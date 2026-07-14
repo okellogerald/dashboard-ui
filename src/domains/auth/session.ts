@@ -1,3 +1,4 @@
+import type { USER_ROLE } from "@temboplus/tembo-dashboard";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -7,13 +8,21 @@ const decoder = new TextDecoder();
 export const DASHBOARD_SESSION_COOKIE = "tembo_dashboard_session";
 export const DASHBOARD_SESSION_MAX_AGE = 60 * 60 * 2;
 
+// Role values mirror the SDK's USER_ROLE enum. Declared inline (with a
+// type-only cast) so this module — which the edge proxy imports — never
+// pulls the SDK's runtime code into the middleware bundle.
+const userRoleSchema = z
+  .enum(["ReadOnly", "Admin", "Initiator", "Approver"])
+  .transform((value) => value as USER_ROLE);
+
 const dashboardSessionSchema = z.object({
   expiresAt: z.string(),
   issuedAt: z.string(),
   token: z.string().min(1),
   user: z.object({
-    email: z.string().email().min(1),
+    email: z.email().min(1),
     name: z.string().min(1),
+    role: userRoleSchema,
   }),
 });
 

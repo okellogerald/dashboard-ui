@@ -25,7 +25,7 @@ export const resetPasswordSchema = z
 
 export type LoginCredentials = z.infer<typeof loginSchema>;
 export type ResetPasswordCredentials = z.infer<typeof resetPasswordSchema>;
-export type SessionUser = Pick<AuthUser, "email" | "name">;
+export type SessionUser = Pick<AuthUser, "email" | "name" | "role">;
 
 export type LoginResponse = {
   user: SessionUser;

@@ -15,6 +15,7 @@ function reviveSessionUser(user: SessionUser): AuthUser {
   return AuthUserModel.fromJson({
     identity: user.email,
     name: user.name,
+    role: user.role,
   });
 }
 

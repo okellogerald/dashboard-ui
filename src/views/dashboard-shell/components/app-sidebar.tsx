@@ -49,6 +49,15 @@ const MAIN_NAV = [
   },
 ] as const;
 
+const MANAGEMENT_NAV = [
+  {
+    href: "/settlements",
+    icon: Landmark,
+    label: "Settlements",
+    match: (pathname: string) => pathname.startsWith("/settlements"),
+  },
+] as const;
+
 const BOTTOM_NAV = [
   {
     href: "/settings",
@@ -151,17 +160,9 @@ export function AppSidebar({
             <div className="space-y-1.5">
               <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>Management</p>
               <div className="space-y-0">
-                <div
-                  aria-disabled="true"
-                  className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
-                  title="Settlements is coming soon"
-                >
-                  <Landmark className="size-4" />
-                  <span className={cn(collapsed && "lg:hidden")}>Settlements</span>
-                  <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="secondary">
-                    Soon
-                  </Badge>
-                </div>
+                {MANAGEMENT_NAV.map((item) => (
+                  <NavLink collapsed={collapsed} item={item} key={item.href} pathname={pathname} />
+                ))}
                 <div
                   aria-disabled="true"
                   className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
@@ -255,7 +256,10 @@ export function AppSidebar({
   );
 }
 
-type NavItem = (typeof MAIN_NAV)[number] | (typeof BOTTOM_NAV)[number];
+type NavItem =
+  | (typeof MAIN_NAV)[number]
+  | (typeof MANAGEMENT_NAV)[number]
+  | (typeof BOTTOM_NAV)[number];
 
 function NavLink({
   collapsed,

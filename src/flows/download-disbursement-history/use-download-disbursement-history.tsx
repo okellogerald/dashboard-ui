@@ -40,6 +40,7 @@ export function DownloadDisbursementHistoryHost() {
 
   return (
     <Sheet
+      dismissible={false}
       onOpenChange={(open) => {
         if (!open) downloadDisbursementHistoryDialog.dismiss();
       }}

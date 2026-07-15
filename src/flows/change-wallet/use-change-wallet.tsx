@@ -33,6 +33,7 @@ export function ChangeWalletHost() {
 
   return (
     <Sheet
+      dismissible={false}
       onOpenChange={(open) => {
         if (!open) changeWalletDialog.dismiss();
       }}

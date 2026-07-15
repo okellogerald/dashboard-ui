@@ -12,12 +12,12 @@ import { SettlementStatusBadge } from "@/shared/components/settlement-status-bad
 import { Button } from "@/shared/components/ui/button";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import {
-  SheetBody,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/shared/components/ui/sheet";
+  DrawerBody,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/shared/components/ui/drawer";
 import { useFormatDateTimeWithSeconds } from "@/shared/lib/date/timezone";
 
 export interface ViewSettlementDetailsLayoutProps {
@@ -138,16 +138,16 @@ export function ViewSettlementDetailsLayout({
 
   return (
     <div className="flex h-full flex-col">
-      <SheetHeader>
-        <SheetTitle>Settlement Details</SheetTitle>
-        <SheetDescription className="text-sm text-foreground">
+      <DrawerHeader className="gap-1 border-b border-border/80 px-5 py-4">
+        <DrawerTitle>Settlement Details</DrawerTitle>
+        <DrawerDescription className="text-sm text-foreground">
           <div className="flex flex-wrap items-center gap-1">
             <span className="text-muted-foreground">Reference:</span>
             <CopyableValue className="-ml-1" compact={false} value={settlement.id} />
           </div>
-        </SheetDescription>
-      </SheetHeader>
-      <SheetBody className="space-y-5">
+        </DrawerDescription>
+      </DrawerHeader>
+      <DrawerBody className="space-y-5">
         <section>
           <DetailList items={detailItems} />
         </section>
@@ -163,8 +163,8 @@ export function ViewSettlementDetailsLayout({
           </p>
           <DetailList items={referenceItems} />
         </section>
-      </SheetBody>
-      <SheetFooter>
+      </DrawerBody>
+      <DrawerFooter className="flex-row items-center justify-end gap-2 border-t border-border/80 bg-muted/40 px-5 py-4">
         <Button onClick={onClose} variant="outline">
           Close
         </Button>
@@ -198,7 +198,7 @@ export function ViewSettlementDetailsLayout({
             </Button>
           </>
         ) : null}
-      </SheetFooter>
+      </DrawerFooter>
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { TransferFundsHost } from "@/flows/transfer-funds";
 import { ViewCollectionDetailsHost } from "@/flows/view-collection-details";
 import { ViewDisbursementDetailsHost } from "@/flows/view-disbursement-details";
 import { ViewSettlementDetailsHost } from "@/flows/view-settlement-details";
+import { ViewSettlementInfoHost } from "@/flows/view-settlement-info";
 import { ViewWalletInfoHost } from "@/flows/view-wallet-info";
 
 /**
@@ -30,6 +31,7 @@ export function FlowsHost() {
       <ViewCollectionDetailsHost />
       <ViewDisbursementDetailsHost />
       <ViewSettlementDetailsHost />
+      <ViewSettlementInfoHost />
       <ViewWalletInfoHost />
       {/* Mounted last so the confirmation dialog stacks above the details sheet. */}
       <ActionSettlementHost />

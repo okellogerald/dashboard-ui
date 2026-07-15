@@ -40,6 +40,7 @@ export function DownloadCollectionHistoryHost() {
 
   return (
     <Sheet
+      dismissible={false}
       onOpenChange={(open) => {
         if (!open) downloadCollectionHistoryDialog.dismiss();
       }}

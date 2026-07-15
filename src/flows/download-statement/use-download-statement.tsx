@@ -42,6 +42,7 @@ export function DownloadStatementHost() {
 
   return (
     <Sheet
+      dismissible={false}
       onOpenChange={(open) => {
         if (!open) downloadStatementDialog.dismiss();
       }}

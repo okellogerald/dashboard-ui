@@ -35,6 +35,7 @@ export function TransferFundsHost() {
 
   return (
     <Sheet
+      dismissible={false}
       onOpenChange={(open) => {
         if (!open) transferFundsDialog.dismiss();
       }}

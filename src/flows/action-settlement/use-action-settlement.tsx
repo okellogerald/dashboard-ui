@@ -39,6 +39,7 @@ export function ActionSettlementHost() {
 
   return (
     <Dialog
+      dismissible={false}
       onOpenChange={(open) => {
         if (!open) actionSettlementDialog.dismiss();
       }}

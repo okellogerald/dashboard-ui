@@ -3,7 +3,7 @@
 import type { Settlement } from "@temboplus/tembo-dashboard";
 import * as React from "react";
 import { FlowLoader } from "@/flows/_shared/flow-loader";
-import { Sheet, SheetContent } from "@/shared/components/ui/sheet";
+import { Drawer, DrawerContent } from "@/shared/components/ui/drawer";
 import { createImperativeDialog } from "@/shared/lib/imperative-dialog";
 
 const ViewSettlementDetailsLayout = React.lazy(() =>
@@ -27,18 +27,23 @@ const controller: ViewSettlementDetailsController = {
   },
 };
 
-/** Mounts the settlement-details sheet once for the global imperative controller. */
+/**
+ * Mounts the settlement-details drawer once for the global imperative
+ * controller. Informational surface — unlike task-flow sheets it dismisses
+ * on outside click or Esc as well as its Close button.
+ */
 export function ViewSettlementDetailsHost() {
   const state = viewSettlementDetailsDialog.useState();
 
   return (
-    <Sheet
+    <Drawer
       onOpenChange={(open) => {
         if (!open) viewSettlementDetailsDialog.dismiss();
       }}
       open={state.open}
+      swipeDirection="right"
     >
-      <SheetContent side="right">
+      <DrawerContent>
         <React.Suspense fallback={<FlowLoader />}>
           {state.params ? (
             <ViewSettlementDetailsLayout
@@ -48,8 +53,8 @@ export function ViewSettlementDetailsHost() {
             />
           ) : null}
         </React.Suspense>
-      </SheetContent>
-    </Sheet>
+      </DrawerContent>
+    </Drawer>
   );
 }
 

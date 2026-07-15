@@ -7,6 +7,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { getCreateSettlementStatusMessage } from "@/domains/settlement/messages";
 import { SettlementMutations } from "@/domains/settlement/queries";
+import { SETTLEMENT_CURRENCIES } from "@/domains/settlement/types";
 import { VendorQueries } from "@/domains/vendor/queries";
 import { WalletQueries } from "@/domains/wallet/queries";
 import { Button } from "@/shared/components/ui/button";
@@ -58,7 +59,17 @@ export function InitiateSettlementLayout({
   const vendorQuery = VendorQueries.useFetchVendorProfile();
   const createMutation = SettlementMutations.useCreateSettlement();
 
-  const wallets = walletsQuery.data ?? EMPTY_WALLETS;
+  // The settlement bank account is a local-currency account; the source
+  // wallet must match its currency. The bank account's currency isn't
+  // exposed by the API yet, so offer every supported settlement currency
+  // and let the API reject mismatches.
+  const wallets = React.useMemo(
+    () =>
+      (walletsQuery.data ?? EMPTY_WALLETS).filter((wallet) =>
+        SETTLEMENT_CURRENCIES.includes(wallet.currency),
+      ),
+    [walletsQuery.data],
+  );
   const vendor = vendorQuery.data;
   const hasBankDetails = vendor?.hasBankDetails() ?? false;
 
@@ -75,7 +86,7 @@ export function InitiateSettlementLayout({
   const isAmountValid = rawAmount !== "" && Number.isInteger(parsedAmount) && parsedAmount > 0;
 
   const canSubmit =
-    sourceAccountNo &&
+    Boolean(sourceWallet) &&
     isAmountValid &&
     description.trim().length > 0 &&
     hasBankDetails &&
@@ -153,26 +164,39 @@ export function InitiateSettlementLayout({
           )}
         </PanelSection>
 
-        <PanelSection title="Source Wallet">
-          <div>
-            <Select
-              onValueChange={(value) => {
-                setSourceAccountNo(value ?? "");
-              }}
-              value={sourceAccountNo}
-            >
-              <SelectTrigger className="w-full bg-background" size="sm">
-                <SelectValue placeholder="Select wallet" />
-              </SelectTrigger>
-              <SelectContent>
-                {wallets.map((wallet) => (
-                  <SelectItem key={wallet.accountNo} value={wallet.accountNo}>
-                    {wallet.accountName} ({wallet.balance.label})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        <PanelSection
+          description="The source wallet must be in the same currency as your settlement bank account."
+          title="Source Wallet"
+        >
+          {wallets.length === 0 ? (
+            <div className="flex items-start gap-2 rounded-md bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              <span>
+                You have no wallets in a supported settlement currency (
+                {SETTLEMENT_CURRENCIES.join(", ")}).
+              </span>
+            </div>
+          ) : (
+            <div>
+              <Select
+                onValueChange={(value) => {
+                  setSourceAccountNo(value ?? "");
+                }}
+                value={sourceAccountNo}
+              >
+                <SelectTrigger className="w-full bg-background" size="sm">
+                  <SelectValue placeholder="Select wallet" />
+                </SelectTrigger>
+                <SelectContent>
+                  {wallets.map((wallet) => (
+                    <SelectItem key={wallet.accountNo} value={wallet.accountNo}>
+                      {wallet.accountName} ({wallet.balance.label})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
         </PanelSection>
 
         <PanelSection title="Details">

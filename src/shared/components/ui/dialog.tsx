@@ -6,8 +6,37 @@ import type * as React from "react";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+/**
+ * Close reasons that come from clicking/tabbing away rather than from an
+ * explicit close control. Blocked when `dismissible` is false.
+ */
+const IMPLICIT_CLOSE_REASONS: string[] = ["outside-press", "escape-key", "focus-out"];
+
+function Dialog({
+  dismissible = true,
+  onOpenChange,
+  ...props
+}: DialogPrimitive.Root.Props & {
+  /**
+   * When false, the dialog ignores implicit close requests (backdrop click,
+   * Esc) and only closes through explicit close/cancel controls. Use for
+   * task flows whose in-progress state must not be lost by a stray click.
+   */
+  dismissible?: boolean;
+}) {
+  return (
+    <DialogPrimitive.Root
+      data-slot="dialog"
+      onOpenChange={(open, eventDetails) => {
+        if (!dismissible && !open && IMPLICIT_CLOSE_REASONS.includes(eventDetails.reason)) {
+          return;
+        }
+
+        onOpenChange?.(open, eventDetails);
+      }}
+      {...props}
+    />
+  );
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {

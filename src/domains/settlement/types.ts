@@ -30,6 +30,16 @@ export type ActionSettlementResult = {
   settlement?: Settlement;
 };
 
+/**
+ * Currencies eligible for settlement. Settlement bank accounts are
+ * local-currency accounts (e.g. TZS in Tanzania, KES in Kenya) and the
+ * source wallet must match the bank account's currency. The API does not
+ * yet expose the bank account currency on `vendor/me`, so the UI offers
+ * wallets in any supported settlement currency and relies on the API to
+ * reject mismatches.
+ */
+export const SETTLEMENT_CURRENCIES: readonly string[] = ["TZS", "KES"];
+
 /** UI filter for the settlements list. */
 export type SettlementStatusFilter = SETTLEMENT_STATUS | "ALL";
 

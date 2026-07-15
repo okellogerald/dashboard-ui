@@ -90,7 +90,7 @@ export function SettlementsView() {
         }}
       />
       <div className="h-full overflow-visible p-4">
-        <Card className="flex h-full gap-0 min-h-0 flex-1 flex-col shadow-[var(--card-glow)]">
+        <Card className="flex h-full gap-2 min-h-0 flex-1 flex-col shadow-[var(--card-glow)]">
           <CardHeader className="flex shrink-0 flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <Tabs

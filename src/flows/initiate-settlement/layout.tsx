@@ -1,7 +1,7 @@
 "use client";
 
-import type { Settlement, Wallet } from "@temboplus/tembo-dashboard";
-import { CREATE_SETTLEMENT_STATUS } from "@temboplus/tembo-dashboard";
+import { Settlement, Wallet } from "@temboplus/tembo-dashboard";
+import { CREATE_SETTLEMENT_STATUS, WALLET_TYPE, WalletDTOSchemas } from "@temboplus/tembo-dashboard";
 import { AlertTriangle, Landmark, Loader2, Send } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
@@ -28,6 +28,7 @@ import {
   SheetTitle,
 } from "@/shared/components/ui/sheet";
 import { Textarea } from "@/shared/components/ui/textarea";
+import { BankFactory } from "@temboplus/frontend-core";
 
 export type InitiateSettlementResult = {
   settlement: Settlement;
@@ -41,12 +42,26 @@ export interface InitiateSettlementLayoutProps {
 
 const EMPTY_WALLETS: Wallet[] = [];
 
-function BankDetailRow({ label, value }: { label: string; value: string | null | undefined }) {
+function getsettlementBankCountryCode(bankCode?: string): string | undefined {
+  if (!bankCode) {
+    return undefined;
+  }
+
+  try {
+    return BankFactory.getInstance().create(bankCode)?.countryCode;
+  } catch {
+    return undefined;
+  }
+}
+
+function isEligibleSettlementWallet(
+  wallet: Wallet,
+  settlementBankCountryCode: string,
+): boolean {
   return (
-    <div className="flex items-center gap-4 py-1">
-      <span className="w-36 shrink-0 text-xs font-normal text-muted-foreground">{label}</span>
-      <span className="min-w-0 flex-1 text-sm font-medium text-foreground">{value || "—"}</span>
-    </div>
+    wallet.type === WALLET_TYPE.DISBURSEMENT &&
+    wallet.countryCode === settlementBankCountryCode &&
+    SETTLEMENT_CURRENCIES.includes(wallet.currency)
   );
 }
 
@@ -59,31 +74,46 @@ export function InitiateSettlementLayout({
   const vendorQuery = VendorQueries.useFetchVendorProfile();
   const createMutation = SettlementMutations.useCreateSettlement();
 
-  // The settlement bank account is a local-currency account; the source
-  // wallet must match its currency. The bank account's currency isn't
-  // exposed by the API yet, so offer every supported settlement currency
-  // and let the API reject mismatches.
-  const wallets = React.useMemo(
-    () =>
-      (walletsQuery.data ?? EMPTY_WALLETS).filter((wallet) =>
-        SETTLEMENT_CURRENCIES.includes(wallet.currency),
-      ),
-    [walletsQuery.data],
-  );
   const vendor = vendorQuery.data;
   const hasBankDetails = vendor?.hasBankDetails() ?? false;
 
-  const [sourceAccountNo, setSourceAccountNo] = React.useState(fromAccountNo ?? "");
-  const [rawAmount, setRawAmount] = React.useState(""); // digits only
+  const settlementBankCountryCode = React.useMemo(
+    () => getsettlementBankCountryCode(vendor?.bankCode ?? ""),
+    [vendor?.bankCode],
+  );
+
+  const eligibleSourceWallets = React.useMemo(() => {
+    if (!settlementBankCountryCode) {
+      return EMPTY_WALLETS;
+    }
+
+    return (walletsQuery.data ?? EMPTY_WALLETS).reduce<Wallet[]>(
+      (eligibleWallets, candidate) => {
+        if (isEligibleSettlementWallet(candidate, settlementBankCountryCode)) {
+          eligibleWallets.push(candidate);
+        }
+
+        return eligibleWallets;
+      },
+      [],
+    );
+  }, [walletsQuery.data, settlementBankCountryCode]);
+
+  const [sourceAccountNo, setSourceAccountNo] = React.useState(
+    fromAccountNo ?? "",
+  );
+
+  const [rawAmount, setRawAmount] = React.useState("");
   const [description, setDescription] = React.useState("");
 
-  // Display amount with thousand separators (e.g., "1,234,567")
-  const formattedAmount = rawAmount ? Number(rawAmount).toLocaleString("en-US") : "";
-
-  const sourceWallet = wallets.find((wallet) => wallet.accountNo === sourceAccountNo);
+  const sourceWallet = eligibleSourceWallets.find(
+    (wallet) => wallet.accountNo === sourceAccountNo,
+  );
 
   const parsedAmount = Number(rawAmount);
   const isAmountValid = rawAmount !== "" && Number.isInteger(parsedAmount) && parsedAmount > 0;
+  // Display amount with thousand separators (e.g., "1,234,567") 
+  const formattedAmount = rawAmount ? Number(rawAmount).toLocaleString("en-US") : "";
 
   const canSubmit =
     Boolean(sourceWallet) &&
@@ -139,26 +169,47 @@ export function InitiateSettlementLayout({
       </SheetHeader>
       <SheetBody className="space-y-5">
         <PanelSection
-          description="The settlement will be paid out to this account."
           title="Settlement Bank Account"
+          description="Settlement funds will be paid to this account"
         >
           {vendorQuery.isError ? (
             <div className="flex items-start gap-2 rounded-md bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-              <span>Unable to load your bank details. {vendorQuery.error.message}</span>
+
+              <span>
+                Unable to load your bank details. {vendorQuery.error.message}
+              </span>
             </div>
           ) : hasBankDetails ? (
-            <div className="rounded-md bg-muted/50 px-3 py-2">
-              <BankDetailRow label="Account Name" value={vendor?.bankAccountName} />
-              <BankDetailRow label="Account Number" value={vendor?.bankAccountNo} />
-              <BankDetailRow label="Bank" value={vendor?.bankCode} />
+            <div className="rounded-lg border bg-muted/30 p-4">
+              <div className="flex items-start gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                  <Landmark className="size-4 text-primary" />
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground">
+                    {vendor?.bankAccountName || "Account name unavailable"}
+                  </p>
+
+                  <p className="mt-1 text-sm text-foreground">
+                    {vendor?.bankAccountNo || "Account number unavailable"}
+                  </p>
+
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {vendor?.bankCode || "Bank unavailable"}
+                  </p>
+                </div>
+              </div>
+
             </div>
           ) : (
             <div className="flex items-start gap-2 rounded-md bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300">
               <Landmark className="mt-0.5 size-4 shrink-0" />
+
               <span>
-                Your account has no settlement bank account configured. Contact support to set one
-                up before initiating a settlement.
+                Your account has no settlement bank account configured. Contact
+                support to set one up before initiating a settlement
               </span>
             </div>
           )}
@@ -168,7 +219,7 @@ export function InitiateSettlementLayout({
           description="The source wallet must be in the same currency as your settlement bank account."
           title="Source Wallet"
         >
-          {wallets.length === 0 ? (
+          {eligibleSourceWallets.length === 0 ? (
             <div className="flex items-start gap-2 rounded-md bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
               <span>
@@ -188,7 +239,7 @@ export function InitiateSettlementLayout({
                   <SelectValue placeholder="Select wallet" />
                 </SelectTrigger>
                 <SelectContent>
-                  {wallets.map((wallet) => (
+                  {eligibleSourceWallets.map((wallet) => (
                     <SelectItem key={wallet.accountNo} value={wallet.accountNo}>
                       {wallet.accountName} ({wallet.balance.label})
                     </SelectItem>

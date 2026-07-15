@@ -12,6 +12,7 @@ import {
   DrawerTitle,
 } from "@/shared/components/ui/drawer";
 import { PanelSection } from "@/shared/components/ui/panel-section";
+import { Bank, BankFactory, Country } from "@temboplus/frontend-core";
 
 export interface ViewSettlementInfoLayoutProps {
   onClose?: () => void;
@@ -19,7 +20,7 @@ export interface ViewSettlementInfoLayoutProps {
 
 function BankDetailRow({ label, value }: { label: string; value: string | null | undefined }) {
   return (
-    <div className="flex items-center gap-4 py-1">
+    <div className="flex flex-col items-start gap-1 py-1">
       <span className="w-36 shrink-0 text-xs font-normal text-muted-foreground">{label}</span>
       <span className="min-w-0 flex-1 text-sm font-medium text-foreground">{value || "—"}</span>
     </div>
@@ -47,6 +48,10 @@ export function ViewSettlementInfoLayout({ onClose }: ViewSettlementInfoLayoutPr
   const vendorQuery = VendorQueries.useFetchVendorProfile();
   const vendor = vendorQuery.data;
   const hasBankDetails = vendor?.hasBankDetails() ?? false;
+  const bank: Bank | undefined = BankFactory.getInstance().create(vendor?.bankCode)
+  const country = bank?.countryCode
+    ? Country.fromCode(bank.countryCode)
+    : undefined;
 
   return (
     <div className="flex h-full flex-col">
@@ -87,9 +92,34 @@ export function ViewSettlementInfoLayout({ onClose }: ViewSettlementInfoLayoutPr
             </div>
           ) : hasBankDetails ? (
             <div className="rounded-md bg-muted/50 px-3 py-2">
-              <BankDetailRow label="Account Name" value={vendor?.bankAccountName} />
-              <BankDetailRow label="Account Number" value={vendor?.bankAccountNo} />
-              <BankDetailRow label="Bank" value={vendor?.bankCode} />
+              <BankDetailRow
+                label="Account Name"
+                value={vendor?.bankAccountName}
+              />
+
+              {bank && (
+                <BankDetailRow
+                  label="Bank Name"
+                  value={bank.officialName}
+                />
+              )}
+
+              <BankDetailRow
+                label="Account Number"
+                value={vendor?.bankAccountNo}
+              />
+
+              <BankDetailRow
+                label="SWIFT/BIC Code"
+                value={vendor?.bankCode}
+              />
+
+              {country && (
+                <>
+                  <BankDetailRow label="Country" value={country.name} />
+                  <BankDetailRow label="Currency" value={country.currencyCode} />
+                </>
+              )}
             </div>
           ) : (
             <div className="flex items-start gap-2 rounded-md bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300">

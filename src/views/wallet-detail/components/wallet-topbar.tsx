@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useChangeWallet } from "@/flows/change-wallet";
 import { useDownloadStatement } from "@/flows/download-statement";
 import { useViewWalletInfo } from "@/flows/view-wallet-info";
+import { PageTopbar } from "@/shared/components/page-topbar";
 import { Button } from "@/shared/components/ui/button";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 
@@ -57,53 +58,55 @@ export function WalletTopbar({
   }
 
   return (
-    <header className="sticky top-0 z-30 bg-card/95 pt-5 backdrop-blur supports-backdrop-filter:backdrop-blur">
-      <div className="flex h-14 items-center gap-4 px-4 sm:px-6">
-        <div className="flex flex-col gap-1.5">
-          <div className="flex min-w-0 items-center gap-2">
-            <h1 className="truncate text-sm font-semibold text-foreground">
-              {selectedWallet?.accountName ?? "Wallet"}
-            </h1>
-            {selectedWallet ? <WalletTypeBadge wallet={selectedWallet} /> : null}
-          </div>
-          <div className="flex gap-1.5">
-            <p className="text-xs text-muted-foreground">Balance:</p>
-            <p className="text-xs font-medium text-foreground">
-              {selectedWallet ? selectedWallet.balance.label : "—"}
-            </p>
-          </div>
-        </div>
-
-        <div className="ml-auto flex items-center">
-          {selectedWallet ? (
-            <div className="flex gap-2 items-center">
-              {canChangeWallet ? (
-                <Button
-                  onClick={() => {
-                    void handleChangeWallet();
-                  }}
-                  size="sm"
-                  variant="outline"
-                >
-                  <ArrowLeftRight className="size-4" />
-                  Change Wallet
-                </Button>
-              ) : null}
-              <Button onClick={handleDownloadStatement} size="sm" variant="default">
-                <Download className="size-4" />
-                Download Statement
-              </Button>
+    <PageTopbar
+      actions={
+        selectedWallet ? (
+          <>
+            {canChangeWallet ? (
               <Button
-                aria-label="View wallet information"
-                onClick={handleViewInfo}
+                onClick={() => {
+                  void handleChangeWallet();
+                }}
+                size="sm"
                 variant="outline"
               >
-                <Info className="size-4" />
+                <ArrowLeftRight className="size-4" />
+                Change Wallet
               </Button>
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </header>
+            ) : null}
+            <Button onClick={handleDownloadStatement} size="sm" variant="default">
+              <Download className="size-4" />
+              Download Statement
+            </Button>
+          </>
+        ) : undefined
+      }
+      meta={
+        <>
+          <span>Balance:</span>
+          <span className="font-medium text-foreground">
+            {selectedWallet ? selectedWallet.balance.label : "—"}
+          </span>
+        </>
+      }
+      title={selectedWallet?.accountName ?? "Wallet"}
+      titleAccessory={
+        selectedWallet ? (
+          <>
+            <WalletTypeBadge wallet={selectedWallet} />
+            <Button
+              aria-label="View wallet information"
+              className="text-muted-foreground hover:text-foreground"
+              onClick={handleViewInfo}
+              size="icon-sm"
+              title="View wallet information"
+              variant="ghost"
+            >
+              <Info className="size-4" />
+            </Button>
+          </>
+        ) : undefined
+      }
+    />
   );
 }

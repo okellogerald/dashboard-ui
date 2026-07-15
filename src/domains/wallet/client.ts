@@ -62,7 +62,7 @@ export const WalletClient = {
       `/api/wallets/${accountNo}/statement?${params.toString()}`,
     );
 
-    return StatementEntryModel.createManyFromJson(response);
+    return StatementEntryModel.createManyFromJSON(response);
   },
 
   async downloadWalletStatement(

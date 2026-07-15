@@ -2,7 +2,7 @@
 
 import { Country } from "@temboplus/frontend-core";
 import type { Wallet } from "@temboplus/tembo-dashboard";
-import type * as React from "react";
+import { type DetailItem, DetailSection } from "@/flows/_shared/detail-section";
 import { Button } from "@/shared/components/ui/button";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
@@ -11,24 +11,6 @@ import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 export interface ViewWalletInfoLayoutProps {
   onClose?: () => void;
   wallet: Wallet;
-}
-
-type DetailItem = {
-  label: string;
-  value: React.ReactNode;
-};
-
-function DetailList({ items }: { items: DetailItem[] }) {
-  return (
-    <dl>
-      {items.map((item) => (
-        <div className="flex items-center gap-4 py-1.5" key={item.label}>
-          <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">{item.label}</dt>
-          <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">{item.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
 }
 
 function renderWalletInfoItems(wallet: Wallet): DetailItem[] {
@@ -61,10 +43,8 @@ export function ViewWalletInfoLayout({ onClose, wallet }: ViewWalletInfoLayoutPr
       <SheetHeader>
         <SheetTitle>Wallet Information</SheetTitle>
       </SheetHeader>
-      <SheetBody className="space-y-5">
-        <section>
-          <DetailList items={renderWalletInfoItems(wallet)} />
-        </section>
+      <SheetBody>
+        <DetailSection items={renderWalletInfoItems(wallet)} />
       </SheetBody>
       <SheetFooter>
         <Button onClick={onClose} variant="outline">

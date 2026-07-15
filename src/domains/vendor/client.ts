@@ -2,16 +2,10 @@ import type { Vendor } from "@temboplus/tembo-dashboard";
 import { Vendor as VendorModel } from "@temboplus/tembo-dashboard";
 import { api } from "@/shared/lib/api";
 
-type VendorJson = ReturnType<Vendor["toJson"]>;
+type VendorJson = ReturnType<Vendor["toJSON"]>;
 
 function reviveVendor(vendor: VendorJson) {
-  const model = VendorModel.from(vendor);
-
-  if (!model) {
-    throw new Error("Invalid vendor data received.");
-  }
-
-  return model;
+  return VendorModel.fromJSON(vendor);
 }
 
 export const VendorClient = {

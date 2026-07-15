@@ -12,7 +12,7 @@ import type {
 import { api } from "@/shared/lib/api";
 
 function reviveSessionUser(user: SessionUser): AuthUser {
-  return AuthUserModel.fromJson({
+  return AuthUserModel.fromJSON({
     identity: user.email,
     name: user.name,
     role: user.role,

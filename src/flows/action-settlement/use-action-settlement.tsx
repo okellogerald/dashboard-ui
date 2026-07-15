@@ -3,7 +3,7 @@
 import type { SETTLEMENT_ACTION, Settlement } from "@temboplus/tembo-dashboard";
 import * as React from "react";
 import { FlowLoader } from "@/flows/_shared/flow-loader";
-import { Dialog, DialogContent } from "@/shared/components/ui/dialog";
+import { AlertDialog, AlertDialogContent } from "@/shared/components/ui/alert-dialog";
 import { createImperativeDialog } from "@/shared/lib/imperative-dialog";
 import type { ActionSettlementFlowResult } from "./layout";
 
@@ -38,14 +38,13 @@ export function ActionSettlementHost() {
   const state = actionSettlementDialog.useState();
 
   return (
-    <Dialog
-      dismissible={false}
+    <AlertDialog
       onOpenChange={(open) => {
         if (!open) actionSettlementDialog.dismiss();
       }}
       open={state.open}
     >
-      <DialogContent>
+      <AlertDialogContent size="sm">
         <React.Suspense fallback={<FlowLoader />}>
           {state.params ? (
             <ActionSettlementLayout
@@ -57,8 +56,8 @@ export function ActionSettlementHost() {
             />
           ) : null}
         </React.Suspense>
-      </DialogContent>
-    </Dialog>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 

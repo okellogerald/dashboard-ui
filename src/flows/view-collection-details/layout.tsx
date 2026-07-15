@@ -1,18 +1,12 @@
 "use client";
 
-import type * as React from "react";
 import type { CollectionHistoryRow } from "@/domains/collection/history";
+import { type DetailItem, DetailSection } from "@/flows/_shared/detail-section";
 import { AmountValue } from "@/shared/components/ui/amount-value";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
-import {
-  SheetBody,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/shared/components/ui/sheet";
+import { SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
 import { useFormatDateTimeWithSeconds } from "@/shared/lib/date/timezone";
 
 export interface ViewCollectionDetailsLayoutProps {
@@ -20,11 +14,6 @@ export interface ViewCollectionDetailsLayoutProps {
   transaction: CollectionHistoryRow;
   walletCurrency: string | null;
 }
-
-type DetailItem = {
-  label: string;
-  value: React.ReactNode;
-};
 
 function resolveText(value: string | null | undefined) {
   if (!value) {
@@ -75,19 +64,6 @@ function StatusBadge({
   );
 }
 
-function DetailList({ items }: { items: DetailItem[] }) {
-  return (
-    <dl>
-      {items.map((item) => (
-        <div className="flex items-center gap-4 py-1.5" key={item.label}>
-          <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">{item.label}</dt>
-          <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">{item.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 export function ViewCollectionDetailsLayout({
   onClose,
   transaction,
@@ -100,6 +76,16 @@ export function ViewCollectionDetailsLayout({
     {
       label: "ID",
       value: <CopyableValue compact={false} value={transaction.id} />,
+    },
+    {
+      label: "Partner Reference",
+      value: (
+        <CopyableValue compact={false} value={transaction.reference} valueClassName="font-medium" />
+      ),
+    },
+    {
+      label: "Status",
+      value: <StatusBadge category={transaction.statusCategory} value={transaction.status} />,
     },
     {
       label: "Created At",
@@ -123,10 +109,6 @@ export function ViewCollectionDetailsLayout({
       value: <AmountValue amount={transaction.serviceFee} currency={amountCurrency} />,
     },
     {
-      label: "Status",
-      value: <StatusBadge category={transaction.statusCategory} value={transaction.status} />,
-    },
-    {
       label: "Channel Reference",
       value: <CopyableOptionalValue value={transaction.partnerReference} />,
     },
@@ -138,22 +120,9 @@ export function ViewCollectionDetailsLayout({
     <div className="flex h-full flex-col">
       <SheetHeader>
         <SheetTitle>Collection Details</SheetTitle>
-        <SheetDescription className="text-sm text-foreground">
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="text-muted-foreground">Partner Reference:</span>
-            <CopyableValue
-              className="-ml-1"
-              compact={false}
-              value={transaction.reference}
-              valueClassName="font-medium"
-            />
-          </div>
-        </SheetDescription>
       </SheetHeader>
-      <SheetBody className="space-y-5">
-        <section>
-          <DetailList items={detailItems} />
-        </section>
+      <SheetBody>
+        <DetailSection items={detailItems} />
       </SheetBody>
       <SheetFooter>
         <Button onClick={onClose} variant="outline">

@@ -6,7 +6,7 @@ export const GET = withAuth(async (session) => {
   try {
     const vendor = await VendorService.fetchVendorProfile(session.token);
 
-    return NextResponse.json(vendor.toJson());
+    return NextResponse.json(vendor.toJSON());
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to load vendor profile.";
 

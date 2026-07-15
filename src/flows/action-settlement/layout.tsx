@@ -1,5 +1,6 @@
 "use client";
 
+import { Bank } from "@temboplus/frontend-core";
 import type { Settlement } from "@temboplus/tembo-dashboard";
 import { ACTION_SETTLEMENT_STATUS, SETTLEMENT_ACTION } from "@temboplus/tembo-dashboard";
 import { Check, Loader2, X } from "lucide-react";
@@ -9,13 +10,17 @@ import {
   getActionSuccessMessage,
 } from "@/domains/settlement/messages";
 import { SettlementMutations } from "@/domains/settlement/queries";
-import { Button } from "@/shared/components/ui/button";
+import { useWalletByAccountNo } from "@/domains/wallet/use-wallet-lookup";
 import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+} from "@/shared/components/ui/alert-dialog";
+import { cn } from "@/shared/lib/utils";
 
 export type ActionSettlementFlowResult = {
   /** The settlement in its post-action state (when the API returned it). */
@@ -29,15 +34,29 @@ export interface ActionSettlementLayoutProps {
   settlement: Settlement;
 }
 
-function SummaryRow({ label, value }: { label: string; value: string | null | undefined }) {
-  return (
-    <div className="flex items-center gap-4 py-1">
-      <span className="w-32 shrink-0 text-xs font-normal text-muted-foreground">{label}</span>
-      <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
-        {value || "—"}
-      </span>
-    </div>
-  );
+/** Emphasized inline value inside the confirmation sentence. */
+function Value({ children }: { children: React.ReactNode }) {
+  return <span className="font-medium text-foreground">{children}</span>;
+}
+
+/** Builds a readable destination label, resolving the bank name when possible. */
+function formatDestination(settlement: Settlement): string {
+  const parts: string[] = [];
+
+  if (settlement.bankAccountName) {
+    parts.push(settlement.bankAccountName);
+  }
+
+  if (settlement.bankAccountNo) {
+    parts.push(settlement.bankAccountNo);
+  }
+
+  const bank = settlement.bankCode ? Bank.fromBIC(settlement.bankCode) : undefined;
+  if (bank) {
+    parts.push(bank.shortName);
+  }
+
+  return parts.join(" · ");
 }
 
 export function ActionSettlementLayout({
@@ -48,6 +67,11 @@ export function ActionSettlementLayout({
 }: ActionSettlementLayoutProps) {
   const actionMutation = SettlementMutations.useActionSettlement();
   const isApproval = action === SETTLEMENT_ACTION.APPROVED;
+  const destination = formatDestination(settlement);
+  const sourceWallet = useWalletByAccountNo(settlement.accountNo);
+  const sourceLabel = sourceWallet
+    ? `${sourceWallet.accountName} (${settlement.accountNo})`
+    : settlement.accountNo;
 
   async function handleConfirm() {
     if (actionMutation.isPending) {
@@ -77,39 +101,46 @@ export function ActionSettlementLayout({
 
   return (
     <>
-      <DialogHeader>
-        <DialogTitle>{isApproval ? "Approve Settlement" : "Reject Settlement"}</DialogTitle>
-        <DialogDescription>
-          {isApproval
-            ? "The settlement will be paid out to the bank account below."
-            : "The settlement will be rejected and no funds will move."}
-        </DialogDescription>
-      </DialogHeader>
+      <AlertDialogHeader>
+        <AlertDialogMedia
+          className={cn(
+            isApproval
+              ? "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
+              : "bg-rose-500/15 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
+          )}
+        >
+          {isApproval ? <Check /> : <X />}
+        </AlertDialogMedia>
+        <AlertDialogTitle>
+          {isApproval ? "Approve settlement?" : "Reject settlement?"}
+        </AlertDialogTitle>
+        <AlertDialogDescription>
+          {isApproval ? (
+            <>
+              This pays out <Value>{settlement.amount.label}</Value> from wallet{" "}
+              <Value>{sourceLabel}</Value>
+              {destination ? (
+                <>
+                  {" "}
+                  to <Value>{destination}</Value>
+                </>
+              ) : null}
+              . Once approved the payout is initiated and can&apos;t be undone.
+            </>
+          ) : (
+            <>
+              This rejects the <Value>{settlement.amount.label}</Value> settlement from wallet{" "}
+              <Value>{sourceLabel}</Value>. No funds will move, and this can&apos;t be undone.
+            </>
+          )}
+        </AlertDialogDescription>
+      </AlertDialogHeader>
 
-      <div className="space-y-3">
-        <div className="rounded-md bg-muted/50 px-3 py-2">
-          <SummaryRow label="Amount" value={settlement.amount.label} />
-          <SummaryRow label="Source Wallet" value={settlement.accountNo} />
-          <SummaryRow label="Description" value={settlement.description} />
-        </div>
-
-        {isApproval ? (
-          <div className="rounded-md border border-border px-3 py-2">
-            <p className="pb-1 text-xs font-medium tracking-wider text-muted-foreground">
-              DESTINATION BANK ACCOUNT
-            </p>
-            <SummaryRow label="Account Name" value={settlement.bankAccountName} />
-            <SummaryRow label="Account Number" value={settlement.bankAccountNo} />
-            <SummaryRow label="Bank" value={settlement.bankCode} />
-          </div>
-        ) : null}
-      </div>
-
-      <DialogFooter>
-        <Button disabled={actionMutation.isPending} onClick={onCancel} variant="ghost">
+      <AlertDialogFooter>
+        <AlertDialogCancel disabled={actionMutation.isPending} onClick={onCancel}>
           Cancel
-        </Button>
-        <Button
+        </AlertDialogCancel>
+        <AlertDialogAction
           disabled={actionMutation.isPending}
           onClick={() => {
             void handleConfirm();
@@ -124,8 +155,8 @@ export function ActionSettlementLayout({
             <X className="size-4" />
           )}
           {isApproval ? "Approve" : "Reject"}
-        </Button>
-      </DialogFooter>
+        </AlertDialogAction>
+      </AlertDialogFooter>
     </>
   );
 }

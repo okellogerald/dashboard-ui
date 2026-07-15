@@ -3,32 +3,23 @@
 import type { Settlement } from "@temboplus/tembo-dashboard";
 import { SETTLEMENT_ACTION } from "@temboplus/tembo-dashboard";
 import { Check, X } from "lucide-react";
-import type * as React from "react";
 import { useState } from "react";
 import { AuthQueries } from "@/domains/auth/queries";
 import { canActionSettlement } from "@/domains/settlement/permissions";
+import { useWalletByAccountNo } from "@/domains/wallet/use-wallet-lookup";
+import { type DetailItem, DetailSection } from "@/flows/_shared/detail-section";
+import { SettlementBankAccountSection } from "@/flows/_shared/settlement-bank-account-section";
 import { useActionSettlement } from "@/flows/action-settlement";
 import { SettlementStatusBadge } from "@/shared/components/settlement-status-badge";
 import { Button } from "@/shared/components/ui/button";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
-import {
-  DrawerBody,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/shared/components/ui/drawer";
+import { SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
 import { useFormatDateTimeWithSeconds } from "@/shared/lib/date/timezone";
 
 export interface ViewSettlementDetailsLayoutProps {
   onClose?: () => void;
   settlement: Settlement;
 }
-
-type DetailItem = {
-  label: string;
-  value: React.ReactNode;
-};
 
 function resolveText(value: string | null | undefined) {
   if (!value) {
@@ -39,27 +30,16 @@ function resolveText(value: string | null | undefined) {
   return trimmed ? trimmed : "—";
 }
 
-function CopyableOptionalValue({ value }: { value: string | null | undefined }) {
-  const resolved = resolveText(value);
-
-  if (resolved === "—") {
-    return <span>{resolved}</span>;
+function settlementBankDescription(settlement: Settlement): string {
+  if (settlement.isApproved()) {
+    return "Settlement paid out to this account.";
   }
 
-  return <CopyableValue compact={false} value={resolved} />;
-}
+  if (settlement.isRejected()) {
+    return "Settlement was rejected — no funds were paid out.";
+  }
 
-function DetailList({ items }: { items: DetailItem[] }) {
-  return (
-    <dl>
-      {items.map((item) => (
-        <div className="flex items-center gap-4 py-1.5" key={item.label}>
-          <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">{item.label}</dt>
-          <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">{item.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return "Settlement will be paid out to this account.";
 }
 
 export function ViewSettlementDetailsLayout({
@@ -75,6 +55,7 @@ export function ViewSettlementDetailsLayout({
   const [settlement, setSettlement] = useState(initialSettlement);
 
   const canAction = canActionSettlement(sessionQuery.data);
+  const sourceWallet = useWalletByAccountNo(settlement.accountNo);
 
   async function handleAction(action: SETTLEMENT_ACTION) {
     const result = await actionSettlement.start({ action, settlement });
@@ -99,7 +80,15 @@ export function ViewSettlementDetailsLayout({
     },
     {
       label: "Source Wallet",
-      value: <CopyableValue compact={false} value={settlement.accountNo} />,
+      value: (
+        <div className="flex flex-col gap-0.5">
+          <CopyableValue
+            className={sourceWallet ? "text-xs text-muted-foreground" : undefined}
+            compact={false}
+            value={settlement.accountNo}
+          />
+        </div>
+      ),
     },
     { label: "Description", value: resolveText(settlement.description) },
     {
@@ -116,55 +105,19 @@ export function ViewSettlementDetailsLayout({
     },
   ];
 
-  const bankItems: DetailItem[] = [
-    { label: "Account Name", value: resolveText(settlement.bankAccountName) },
-    {
-      label: "Account Number",
-      value: <CopyableOptionalValue value={settlement.bankAccountNo} />,
-    },
-    { label: "Bank", value: resolveText(settlement.bankCode) },
-  ];
-
-  const referenceItems: DetailItem[] = [
-    {
-      label: "Transaction ID",
-      value: <CopyableOptionalValue value={settlement.transactionId} />,
-    },
-    {
-      label: "Payout ID",
-      value: <CopyableOptionalValue value={settlement.payoutId} />,
-    },
-  ];
-
   return (
     <div className="flex h-full flex-col">
-      <DrawerHeader className="gap-1 border-b border-border/80 px-5 py-4">
-        <DrawerTitle>Settlement Details</DrawerTitle>
-        <DrawerDescription className="text-sm text-foreground">
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="text-muted-foreground">Reference:</span>
-            <CopyableValue className="-ml-1" compact={false} value={settlement.id} />
-          </div>
-        </DrawerDescription>
-      </DrawerHeader>
-      <DrawerBody className="space-y-5">
-        <section>
-          <DetailList items={detailItems} />
-        </section>
-        <section>
-          <p className="pb-1 text-xs font-medium tracking-wider text-muted-foreground">
-            DESTINATION BANK ACCOUNT
-          </p>
-          <DetailList items={bankItems} />
-        </section>
-        <section>
-          <p className="pb-1 text-xs font-medium tracking-wider text-muted-foreground">
-            REFERENCES
-          </p>
-          <DetailList items={referenceItems} />
-        </section>
-      </DrawerBody>
-      <DrawerFooter className="flex-row items-center justify-end gap-2 border-t border-border/80 bg-muted/40 px-5 py-4">
+      <SheetHeader>
+        <SheetTitle>Settlement Details</SheetTitle>
+      </SheetHeader>
+      <SheetBody className="flex flex-col gap-5">
+        <DetailSection items={detailItems} />
+        <SettlementBankAccountSection
+          description={settlementBankDescription(settlement)}
+          title="Settlement Bank Account"
+        />
+      </SheetBody>
+      <SheetFooter>
         <Button onClick={onClose} variant="outline">
           Close
         </Button>
@@ -198,7 +151,7 @@ export function ViewSettlementDetailsLayout({
             </Button>
           </>
         ) : null}
-      </DrawerFooter>
+      </SheetFooter>
     </div>
   );
 }

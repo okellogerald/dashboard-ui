@@ -4,6 +4,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import type { Settlement } from "@temboplus/tembo-dashboard";
 import { Check, X } from "lucide-react";
 import * as React from "react";
+import { WalletQueries } from "@/domains/wallet/queries";
 import { SettlementStatusBadge } from "@/shared/components/settlement-status-badge";
 import { AmountValue } from "@/shared/components/ui/amount-value";
 import { Button } from "@/shared/components/ui/button";
@@ -32,6 +33,15 @@ export function SettlementsTable({
   settlements,
 }: SettlementsTableProps) {
   const fmtDateTime = useFormatDateTimeWithSeconds();
+  const walletsQuery = WalletQueries.useFetchAllWallets();
+
+  const walletNamesByAccountNo = React.useMemo(() => {
+    const map = new Map<string, string>();
+    for (const wallet of walletsQuery.data ?? []) {
+      map.set(wallet.accountNo, wallet.accountName);
+    }
+    return map;
+  }, [walletsQuery.data]);
 
   const columns = React.useMemo<ColumnDef<Settlement, unknown>[]>(
     () => [
@@ -57,10 +67,19 @@ export function SettlementsTable({
       },
       {
         accessorKey: "accountNo",
-        cell: ({ row }) => <CopyableValue value={row.original.accountNo} />,
+        cell: ({ row }) => {
+          const name = walletNamesByAccountNo.get(row.original.accountNo);
+          return (
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="" title={name}>
+                {name}
+              </span>
+            </div>
+          );
+        },
         header: "Wallet",
-        meta: { label: "Wallet" },
-        size: 140,
+        meta: { label: "Source Wallet" },
+        size: 200,
       },
       {
         accessorKey: "amount",
@@ -138,7 +157,7 @@ export function SettlementsTable({
         size: 200,
       },
     ],
-    [canAction, fmtDateTime, onApprove, onReject],
+    [canAction, fmtDateTime, onApprove, onReject, walletNamesByAccountNo],
   );
 
   return (

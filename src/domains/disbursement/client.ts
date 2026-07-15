@@ -37,7 +37,7 @@ export const DisbursementClient = {
 
     return {
       pagination: response.pagination,
-      payouts: PayoutModel.createManyFromJson(response.payouts),
+      payouts: PayoutModel.createManyFromJSON(response.payouts),
     };
   },
 

@@ -36,7 +36,7 @@ export const CollectionClient = {
     );
 
     return {
-      collections: CollectionModel.createManyFromJson(response.collections),
+      collections: CollectionModel.createManyFromJSON(response.collections),
       pagination: response.pagination,
     };
   },

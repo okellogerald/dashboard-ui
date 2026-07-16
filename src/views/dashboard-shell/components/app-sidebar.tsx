@@ -1,10 +1,13 @@
 "use client";
 
+import type { Wallet } from "@temboplus/tembo-dashboard";
 import {
-  ArrowLeftRight,
+  ArrowDownToLine,
+  ArrowUpFromLine,
   Landmark,
   LoaderCircle,
   LogOut,
+  type LucideIcon,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
@@ -17,16 +20,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import { AuthQueries } from "@/domains/auth/queries";
-import { useTransferFunds } from "@/flows/transfer-funds";
+import { WalletQueries } from "@/domains/wallet/queries";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { buttonVariants } from "@/shared/components/ui/button-variants";
 import { Separator } from "@/shared/components/ui/separator";
 import { formatCompactName } from "@/shared/lib/formatters";
 import { cn } from "@/shared/lib/utils";
+import { getWalletKind } from "@/shared/lib/wallet-view/presenters";
 import pkg from "../../../../package.json";
 
-const sectionTitleClasses = "text-xs font-medium text-muted-foreground/70 tracking-wide";
 const navItemClasses = cn(
   buttonVariants({ size: "lg", variant: "ghost" }),
   "w-full justify-start gap-2.5 rounded-[var(--radius)] px-3 shadow-none",
@@ -40,23 +43,17 @@ const disabledNavClasses = cn(
   "cursor-not-allowed bg-transparent text-sidebar-foreground/70 hover:bg-muted/60 hover:text-sidebar-foreground/70",
 );
 
-const MAIN_NAV = [
-  {
-    href: "/wallets",
-    icon: WalletCards,
-    label: "Wallets",
-    match: (pathname: string) => pathname.startsWith("/wallets"),
-  },
-] as const;
+const EMPTY_WALLETS: Wallet[] = [];
 
-const MANAGEMENT_NAV = [
-  {
-    href: "/settlements",
-    icon: Landmark,
-    label: "Settlements",
-    match: (pathname: string) => pathname.startsWith("/settlements"),
-  },
-] as const;
+type MainNavItem = {
+  active?: boolean;
+  disabled?: boolean;
+  disabledTitle?: string;
+  href: string | null;
+  icon: LucideIcon;
+  key: string;
+  label: string;
+};
 
 const BOTTOM_NAV = [
   {
@@ -75,13 +72,73 @@ export function AppSidebar({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const transferFunds = useTransferFunds();
   const sessionQuery = AuthQueries.useFetchSession();
   const logoutAction = AuthQueries.useLogout();
+  const walletsQuery = WalletQueries.useFetchAllWallets();
 
   const user = sessionQuery.data;
   const displayName = user?.getDisplayName() ?? "User";
   const compactName = formatCompactName(displayName) || displayName;
+
+  const wallets = walletsQuery.data ?? EMPTY_WALLETS;
+  const walletsLoaded = !walletsQuery.isLoading;
+  const collectionWallets = wallets.filter((wallet) => getWalletKind(wallet) === "collection");
+  const payoutWallets = wallets.filter((wallet) => getWalletKind(wallet) === "disbursement");
+
+  // The wallet detail route (/balances/[accountNo]) serves both Collections and
+  // Payouts; the current wallet's kind decides which item is active.
+  const walletDetailMatch = /^\/balances\/([^/]+)/.exec(pathname);
+  const currentAccountNo = walletDetailMatch ? decodeURIComponent(walletDetailMatch[1]) : null;
+  const currentWallet = currentAccountNo
+    ? (wallets.find((wallet) => wallet.accountNo === currentAccountNo) ?? null)
+    : null;
+  const currentKind = currentWallet ? getWalletKind(currentWallet) : null;
+
+  // Stay on the current wallet when it already matches the kind; otherwise open
+  // the first wallet of that kind.
+  function walletKindHref(kind: "collection" | "disbursement", kindWallets: Wallet[]) {
+    if (currentKind === kind && currentAccountNo) {
+      return `/balances/${encodeURIComponent(currentAccountNo)}`;
+    }
+
+    const first = kindWallets[0];
+    return first ? `/balances/${encodeURIComponent(first.accountNo)}` : null;
+  }
+
+  const mainNav: MainNavItem[] = [
+    {
+      active: pathname === "/balances",
+      href: "/balances",
+      icon: WalletCards,
+      key: "balances",
+      label: "Balances",
+    },
+    {
+      active: currentKind === "collection",
+      disabled: walletsLoaded && collectionWallets.length === 0,
+      disabledTitle: "No collection wallets yet",
+      href: walletKindHref("collection", collectionWallets),
+      icon: ArrowDownToLine,
+      key: "collections",
+      label: "Collections",
+    },
+    {
+      active: currentKind === "disbursement",
+      disabled: walletsLoaded && payoutWallets.length === 0,
+      disabledTitle: "No disbursement wallets yet",
+      href: walletKindHref("disbursement", payoutWallets),
+      icon: ArrowUpFromLine,
+      key: "payouts",
+      label: "Disbursements",
+    },
+    {
+      active: pathname.startsWith("/settlements"),
+      href: "/settlements",
+      icon: Landmark,
+      key: "settlements",
+      label: "Settlements",
+    },
+  ];
 
   async function handleSignOut() {
     try {
@@ -108,7 +165,7 @@ export function AppSidebar({
           <Link
             aria-label="TemboPlus"
             className={cn("flex items-center", collapsed && "lg:justify-center")}
-            href="/wallets"
+            href="/balances"
             title="TemboPlus"
           >
             <Image
@@ -132,51 +189,22 @@ export function AppSidebar({
         </div>
 
         <div className={cn("flex flex-1 flex-col py-6", collapsed ? "px-3" : "px-4 sm:px-6")}>
-          <div className="space-y-6">
-            <div className="space-y-1.5">
-              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>Accounts</p>
-              <div className="space-y-0">
-                {MAIN_NAV.map((item) => (
-                  <NavLink collapsed={collapsed} item={item} key={item.href} pathname={pathname} />
-                ))}
-                <button
-                  className={cn(
-                    navItemClasses,
-                    inactiveNavClasses,
-                    collapsed && "justify-center px-0",
-                  )}
-                  onClick={() => {
-                    void transferFunds.start();
-                  }}
-                  title="Transfers"
-                  type="button"
-                >
-                  <ArrowLeftRight className="size-4" />
-                  <span className={cn(collapsed && "lg:hidden")}>Transfers</span>
-                </button>
-              </div>
+          <nav className="space-y-0">
+            {mainNav.map((item) => (
+              <MainNavLink collapsed={collapsed} item={item} key={item.key} />
+            ))}
+            <div
+              aria-disabled="true"
+              className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
+              title="Team is coming soon"
+            >
+              <Users className="size-4" />
+              <span className={cn("flex-1 text-left", collapsed && "lg:hidden")}>Team</span>
+              <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="secondary">
+                Soon
+              </Badge>
             </div>
-
-            <div className="space-y-1.5">
-              <p className={cn(sectionTitleClasses, collapsed && "lg:hidden")}>Management</p>
-              <div className="space-y-0">
-                {MANAGEMENT_NAV.map((item) => (
-                  <NavLink collapsed={collapsed} item={item} key={item.href} pathname={pathname} />
-                ))}
-                <div
-                  aria-disabled="true"
-                  className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
-                  title="Team is coming soon"
-                >
-                  <Users className="size-4" />
-                  <span className={cn(collapsed && "lg:hidden")}>Team</span>
-                  <Badge className={cn("ml-auto", collapsed && "lg:hidden")} variant="secondary">
-                    Soon
-                  </Badge>
-                </div>
-              </div>
-            </div>
-          </div>
+          </nav>
         </div>
 
         <div className={cn("pb-4", collapsed ? "px-3" : "px-4 sm:px-6")}>
@@ -256,10 +284,7 @@ export function AppSidebar({
   );
 }
 
-type NavItem =
-  | (typeof MAIN_NAV)[number]
-  | (typeof MANAGEMENT_NAV)[number]
-  | (typeof BOTTOM_NAV)[number];
+type NavItem = (typeof BOTTOM_NAV)[number];
 
 function NavLink({
   collapsed,
@@ -270,10 +295,7 @@ function NavLink({
   item: NavItem;
   pathname: string;
 }) {
-  const active =
-    "match" in item
-      ? item.match(pathname)
-      : pathname === item.href || pathname.startsWith(`${item.href}/`);
+  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
   const Icon = item.icon;
 
   return (
@@ -285,6 +307,39 @@ function NavLink({
         collapsed && "justify-center px-0",
       )}
       href={item.href}
+      title={item.label}
+    >
+      <Icon className="size-4" />
+      <span className={cn("flex-1 text-left", collapsed && "lg:hidden")}>{item.label}</span>
+    </Link>
+  );
+}
+
+function MainNavLink({ collapsed, item }: { collapsed: boolean; item: MainNavItem }) {
+  const Icon = item.icon;
+
+  if (item.disabled) {
+    return (
+      <div
+        aria-disabled="true"
+        className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
+        title={item.disabledTitle ?? item.label}
+      >
+        <Icon className="size-4" />
+        <span className={cn("flex-1 text-left", collapsed && "lg:hidden")}>{item.label}</span>
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      aria-current={item.active ? "page" : undefined}
+      className={cn(
+        navItemClasses,
+        item.active ? activeNavClasses : inactiveNavClasses,
+        collapsed && "justify-center px-0",
+      )}
+      href={item.href ?? "/balances"}
       title={item.label}
     >
       <Icon className="size-4" />

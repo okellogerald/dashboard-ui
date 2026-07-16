@@ -90,7 +90,7 @@ export function SignInForm() {
     loginAction.mutate(payload, {
       onSuccess: () => {
         startTransition(() => {
-          router.replace("/wallets");
+          router.replace("/balances");
           router.refresh();
         });
       },

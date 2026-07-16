@@ -6,6 +6,7 @@ import { type DetailItem, DetailSection } from "@/flows/_shared/detail-section";
 import { Button } from "@/shared/components/ui/button";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
+import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 
 export interface ViewWalletInfoLayoutProps {
@@ -20,7 +21,7 @@ function renderWalletInfoItems(wallet: Wallet): DetailItem[] {
 
   return [
     { label: "Name", value: viewModel.wallet.accountName },
-    { label: "Type", value: viewModel.typeLabel },
+    { label: "Type", value: <WalletTypeBadge wallet={wallet} /> },
     {
       label: "Country",
       value: countryLabel,

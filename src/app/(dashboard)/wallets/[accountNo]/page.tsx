@@ -1,17 +1,12 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { WalletDetailView } from "@/views/wallet-detail";
-
-export const metadata: Metadata = {
-  title: "Wallets — Transactions",
-};
-
-export default async function WalletDetailPage({
+/** Back-compat: wallet detail moved to /balances/[accountNo]. */
+export default async function LegacyWalletDetailPage({
   params,
 }: {
   params: Promise<{ accountNo: string }>;
 }) {
   const { accountNo } = await params;
 
-  return <WalletDetailView accountNo={accountNo} />;
+  redirect(`/balances/${encodeURIComponent(accountNo)}`);
 }

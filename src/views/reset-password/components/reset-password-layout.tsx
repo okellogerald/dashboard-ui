@@ -41,7 +41,7 @@ export function ResetPasswordLayout({ children }: { children: React.ReactNode })
             </span>
             <Button
               aria-label="Close change password"
-              onClick={() => router.push("/wallets")}
+              onClick={() => router.push("/balances")}
               size="icon-sm"
               title="Close"
               variant="outline"

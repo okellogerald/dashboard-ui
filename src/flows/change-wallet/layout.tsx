@@ -5,7 +5,6 @@ import { Check } from "lucide-react";
 import * as React from "react";
 import { AmountValue } from "@/shared/components/ui/amount-value";
 import { SheetBody, SheetDescription, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
-import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { cn } from "@/shared/lib/utils";
 import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 
@@ -62,15 +61,12 @@ export function ChangeWalletLayout({
                   {isActive ? <Check className="size-3" /> : null}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <p
-                      className="min-w-0 flex-1 truncate text-sm font-medium text-foreground"
-                      title={wallet.accountName}
-                    >
-                      {wallet.accountName}
-                    </p>
-                    <WalletTypeBadge wallet={wallet} />
-                  </div>
+                  <p
+                    className="truncate text-sm font-medium text-foreground"
+                    title={wallet.accountName}
+                  >
+                    {wallet.accountName}
+                  </p>
                   <p
                     className="mt-0.5 truncate text-xs text-muted-foreground"
                     title={`${vm.country} · Available: ${wallet.balance.label}`}

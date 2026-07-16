@@ -42,7 +42,7 @@ export async function proxy(request: NextRequest) {
 
   if (session && pathname === "/login") {
     const dashboardUrl = request.nextUrl.clone();
-    dashboardUrl.pathname = "/wallets";
+    dashboardUrl.pathname = "/balances";
     dashboardUrl.search = "";
 
     return NextResponse.redirect(dashboardUrl);

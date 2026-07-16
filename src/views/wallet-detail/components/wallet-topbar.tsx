@@ -8,7 +8,7 @@ import { useDownloadStatement } from "@/flows/download-statement";
 import { useViewWalletInfo } from "@/flows/view-wallet-info";
 import { PageTopbar } from "@/shared/components/page-topbar";
 import { Button } from "@/shared/components/ui/button";
-import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
+import { getWalletKind } from "@/shared/lib/wallet-view/presenters";
 
 export function WalletTopbar({
   selectedWallet,
@@ -22,22 +22,28 @@ export function WalletTopbar({
   const downloadStatement = useDownloadStatement();
   const viewWalletInfo = useViewWalletInfo();
 
-  const canChangeWallet = wallets.length > 1;
+  // Scope switching to wallets of the same kind, so the Collections view only
+  // offers other collection wallets and Payouts only offers payout wallets.
+  const selectedKind = selectedWallet ? getWalletKind(selectedWallet) : null;
+  const sameKindWallets = selectedKind
+    ? wallets.filter((wallet) => getWalletKind(wallet) === selectedKind)
+    : wallets;
+  const canChangeWallet = sameKindWallets.length > 1;
 
   async function handleChangeWallet() {
     const result = await changeWallet.start({
       selectedWalletId: selectedWallet?.id ?? null,
-      wallets,
+      wallets: sameKindWallets,
     });
 
     if (!result) {
       return;
     }
 
-    const wallet = wallets.find((candidate) => candidate.id === result.walletId);
+    const wallet = sameKindWallets.find((candidate) => candidate.id === result.walletId);
 
     if (wallet) {
-      router.push(`/wallets/${encodeURIComponent(wallet.accountNo)}`);
+      router.push(`/balances/${encodeURIComponent(wallet.accountNo)}`);
     }
   }
 
@@ -92,19 +98,16 @@ export function WalletTopbar({
       title={selectedWallet?.accountName ?? "Wallet"}
       titleAccessory={
         selectedWallet ? (
-          <>
-            <WalletTypeBadge wallet={selectedWallet} />
-            <Button
-              aria-label="View wallet information"
-              className="text-muted-foreground hover:text-foreground"
-              onClick={handleViewInfo}
-              size="icon-sm"
-              title="View wallet information"
-              variant="ghost"
-            >
-              <Info className="size-4" />
-            </Button>
-          </>
+          <Button
+            aria-label="View wallet information"
+            className="text-muted-foreground hover:text-foreground"
+            onClick={handleViewInfo}
+            size="icon-sm"
+            title="View wallet information"
+            variant="ghost"
+          >
+            <Info className="size-4" />
+          </Button>
         ) : undefined
       }
     />

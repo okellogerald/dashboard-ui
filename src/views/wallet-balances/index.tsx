@@ -2,10 +2,11 @@
 
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import type { Wallet } from "@temboplus/tembo-dashboard";
-import { Loader2, RefreshCw, RotateCw, WalletCards } from "lucide-react";
+import { ArrowLeftRight, Loader2, RefreshCw, RotateCw, WalletCards } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { authQueryKeys } from "@/domains/auth/queries";
 import { WalletQueries, walletQueryKeys } from "@/domains/wallet/queries";
+import { useTransferFunds } from "@/flows/transfer-funds";
 import { PageTopbar } from "@/shared/components/page-topbar";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -17,6 +18,7 @@ const EMPTY_WALLETS: Wallet[] = [];
 export function WalletBalancesView() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const transferFunds = useTransferFunds();
   const walletsQuery = WalletQueries.useFetchAllWallets();
   const wallets = walletsQuery.data ?? EMPTY_WALLETS;
 
@@ -30,7 +32,7 @@ export function WalletBalancesView() {
   const shouldShowState = isInitialLoading || walletsQuery.isError || wallets.length === 0;
 
   function openWalletDetails(wallet: Wallet) {
-    router.push(`/wallets/${encodeURIComponent(wallet.accountNo)}`);
+    router.push(`/balances/${encodeURIComponent(wallet.accountNo)}`);
   }
 
   async function refreshDashboard() {
@@ -44,21 +46,33 @@ export function WalletBalancesView() {
     <>
       <PageTopbar
         actions={
-          <Button
-            aria-label="Refresh wallets"
-            disabled={isRefreshing}
-            onClick={() => {
-              void refreshDashboard();
-            }}
-            size="sm"
-            title="Refresh wallets"
-            variant="outline"
-          >
-            <RotateCw className={isRefreshing ? "size-4 animate-spin" : "size-4"} />
-          </Button>
+          <>
+            <Button
+              onClick={() => {
+                void transferFunds.start();
+              }}
+              size="sm"
+              title="Transfer between wallets"
+            >
+              <ArrowLeftRight className="size-4" />
+              Transfer
+            </Button>
+            <Button
+              aria-label="Refresh wallets"
+              disabled={isRefreshing}
+              onClick={() => {
+                void refreshDashboard();
+              }}
+              size="sm"
+              title="Refresh wallets"
+              variant="outline"
+            >
+              <RotateCw className={isRefreshing ? "size-4 animate-spin" : "size-4"} />
+            </Button>
+          </>
         }
-        meta={<span>Linked accounts and balances</span>}
-        title="Wallets"
+        meta={<span>Available balances across all your linked wallets</span>}
+        title="Balances"
       />
       <div className="flex flex-1 flex-col overflow-visible p-4">
         <Card className="flex min-h-0 flex-1 flex-col shadow-[var(--card-glow)]">

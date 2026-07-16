@@ -260,6 +260,13 @@ export function CollectionHistoryTable({
         minSize: 224,
         size: 288,
       },
+      {
+        cell: ({ row }) => row.original.payerName,
+        header: "Payer Name".toUpperCase(),
+        id: "payerName",
+        meta: { label: "Payer Name" },
+        minSize: 144,
+      },
     ],
     [fmtDateTime, history.limit, history.page, walletCurrency],
   );

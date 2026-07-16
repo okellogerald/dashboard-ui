@@ -74,7 +74,7 @@ export function CopyableValue({
   }
 
   if (resolved === "—") {
-    return <span className={cn("text-muted-foreground font-medium", valueClassName)}>—</span>;
+    return <span className={cn(valueClassName)}>—</span>;
   }
 
   return (
@@ -89,7 +89,10 @@ export function CopyableValue({
       type="button"
     >
       <span
-        className={cn("min-w-0 text-muted-foreground font-medium text-sm", valueClassName)}
+        // Inherit size/weight/color from the surrounding cell or detail row so a
+        // copyable value matches its neighbours (text-sm in tables, text-xs in
+        // sheets) instead of forcing its own typography.
+        className={cn("min-w-0", valueClassName)}
         title={resolved}
       >
         {displayValue}

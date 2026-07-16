@@ -8,7 +8,6 @@ import { WalletQueries } from "@/domains/wallet/queries";
 import { SettlementStatusBadge } from "@/shared/components/settlement-status-badge";
 import { AmountValue } from "@/shared/components/ui/amount-value";
 import { Button } from "@/shared/components/ui/button";
-import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { DataTable } from "@/shared/components/ui/data-table";
 import { useFormatDateTimeWithSeconds } from "@/shared/lib/date/timezone";
 
@@ -103,7 +102,7 @@ export function SettlementsTable({
           row.original.actionedAt ? (
             <span className="whitespace-nowrap">{fmtDateTime(row.original.actionedAt)}</span>
           ) : (
-            <span className="text-muted-foreground">—</span>
+            <span>—</span>
           ),
         header: "Actioned",
         meta: { label: "Actioned" },

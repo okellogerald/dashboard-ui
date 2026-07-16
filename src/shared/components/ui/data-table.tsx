@@ -169,6 +169,13 @@ function getColumnLabel<TData>(column: Column<TData, unknown>) {
   return column.id.toUpperCase();
 }
 
+// Left-aligned header content is offset by the drag handle (size-5 = 20px) plus
+// the gap-1 (4px) that precedes the title. Indent left-aligned body cells by the
+// same amount so their content lines up with the column title rather than the
+// grip icon. Right/center columns need no offset — their content already tracks
+// the title. Base cell padding is px-2 (8px); pl-8 (32px) = 8px + 20px + 4px.
+const LEFT_CELL_TITLE_OFFSET = "pl-8";
+
 function getAlignClass(align: ColumnMetaAlign | undefined, target: "cell" | "headerContent") {
   if (align === "center") {
     return target === "cell" ? "text-center" : "justify-center text-center";
@@ -178,7 +185,7 @@ function getAlignClass(align: ColumnMetaAlign | undefined, target: "cell" | "hea
     return target === "cell" ? "text-right" : "justify-end text-right";
   }
 
-  return target === "cell" ? "text-left" : "justify-start text-left";
+  return target === "cell" ? `text-left ${LEFT_CELL_TITLE_OFFSET}` : "justify-start text-left";
 }
 
 function getPinnedSide(pinning: ColumnPinningState, columnId: string) {

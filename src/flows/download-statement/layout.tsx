@@ -7,6 +7,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { WalletClient } from "@/domains/wallet/client";
 import type { WalletStatementRange } from "@/domains/wallet/types";
+import { SummaryRow } from "@/flows/_shared/summary-row";
 import { AmountValue } from "@/shared/components/ui/amount-value";
 import { Button } from "@/shared/components/ui/button";
 import { DateRangePicker } from "@/shared/components/ui/date-picker";
@@ -100,21 +101,13 @@ export function DownloadStatementLayout({
       <SheetBody className="space-y-5">
         <PanelSection title="Wallet">
           <dl>
-            <div className="flex items-center gap-4 py-1.5">
-              <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">Account</dt>
-              <dd className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-foreground">
-                <span className="truncate">{wallet.accountName}</span>
-                <WalletTypeBadge wallet={wallet} />
-              </dd>
-            </div>
-            <div className="flex items-center gap-4 py-1.5">
-              <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">
-                Available Balance
-              </dt>
-              <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
-                <AmountValue amount={wallet.balance.numericValue} currency={wallet.currency} />
-              </dd>
-            </div>
+            <SummaryRow label="Account">
+              <span className="truncate">{wallet.accountName}</span>
+              <WalletTypeBadge wallet={wallet} />
+            </SummaryRow>
+            <SummaryRow label="Available Balance">
+              <AmountValue amount={wallet.balance.numericValue} currency={wallet.currency} />
+            </SummaryRow>
           </dl>
         </PanelSection>
 

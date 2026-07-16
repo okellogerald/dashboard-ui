@@ -13,7 +13,7 @@ function BankDetailRow({ label, value }: { label: string; value: string | null |
   return (
     <div className="flex flex-col items-start gap-1 py-1">
       <span className="w-36 shrink-0 text-xs font-normal text-muted-foreground">{label}</span>
-      <span className="min-w-0 flex-1 text-sm font-medium text-foreground">{value || "—"}</span>
+      <span className="min-w-0 flex-1 text-xs font-medium text-foreground">{value || "—"}</span>
     </div>
   );
 }

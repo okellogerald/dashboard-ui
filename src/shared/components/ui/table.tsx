@@ -71,7 +71,12 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "py-1.5 px-2 text-sm! align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        // Table body cells share one size/weight/color so every table reads
+        // consistently: text-sm, weight 400, and a single foreground color.
+        // Emphasis (amounts, running balance) opts into font-medium, and status
+        // / credit-debit badges bring their own color — everything else inherits
+        // from here rather than restating classes per column.
+        "py-1.5 px-2 text-sm! font-normal text-foreground align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}

@@ -63,10 +63,10 @@ function CopyableOptionalValue({ value }: { value: string | null | undefined }) 
   const resolved = resolveText(value);
 
   if (resolved === "—") {
-    return <span className="font-medium">{resolved}</span>;
+    return <span>{resolved}</span>;
   }
 
-  return <CopyableValue className="" compact value={resolved} valueClassName="font-medium" />;
+  return <CopyableValue className="" compact value={resolved} />;
 }
 
 function TruncatedValue({
@@ -142,7 +142,7 @@ export function CollectionHistoryTable({
         maxSize: 88,
         meta: {
           align: "center",
-          cellClassName: "tabular-nums text-muted-foreground",
+          cellClassName: "tabular-nums",
           label: "#",
         },
         minSize: 72,
@@ -154,7 +154,6 @@ export function CollectionHistoryTable({
         id: "createdAt",
         maxSize: 240,
         meta: {
-          cellClassName: "text-[#6D759D]! dark:text-slate-400!",
           label: "System Date",
         },
         minSize: 176,

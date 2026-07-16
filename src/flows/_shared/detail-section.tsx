@@ -21,7 +21,7 @@ export function DetailSection({ items, title = "Details" }: DetailSectionProps) 
             <dt className="shrink-0 text-left text-xs font-normal text-muted-foreground">
               {item.label}
             </dt>
-            <dd className="flex min-w-0 flex-1 justify-end text-right text-sm font-medium text-foreground">
+            <dd className="flex min-w-0 flex-1 justify-end text-right text-xs font-medium text-foreground">
               {item.value}
             </dd>
           </div>

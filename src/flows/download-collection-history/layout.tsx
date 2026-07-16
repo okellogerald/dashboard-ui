@@ -10,6 +10,7 @@ import {
   buildCollectionHistoryDownloadQuery,
   type CollectionHistoryFilters,
 } from "@/domains/collection/history";
+import { SummaryRow } from "@/flows/_shared/summary-row";
 import { Button } from "@/shared/components/ui/button";
 import { DateRangePicker } from "@/shared/components/ui/date-picker";
 import { PanelSection } from "@/shared/components/ui/panel-section";
@@ -129,66 +130,31 @@ export function DownloadCollectionHistoryLayout({
       <SheetBody className="space-y-5">
         <PanelSection title="Scope">
           <dl>
-            <div className="flex items-center gap-4 py-1.5">
-              <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">Wallet</dt>
-              <dd className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-foreground">
-                <span className="truncate">{wallet.accountName}</span>
-                <WalletTypeBadge wallet={wallet} />
-              </dd>
-            </div>
-            <div className="flex items-center gap-4 py-1.5">
-              <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">Channel</dt>
-              <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
-                {filters.channel ?? "Any Channel"}
-              </dd>
-            </div>
-            <div className="flex items-center gap-4 py-1.5">
-              <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">Status</dt>
-              <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
-                {filters.status ?? "Any Status"}
-              </dd>
-            </div>
+            <SummaryRow label="Wallet">
+              <span className="truncate">{wallet.accountName}</span>
+              <WalletTypeBadge wallet={wallet} />
+            </SummaryRow>
+            <SummaryRow label="Channel">{filters.channel ?? "Any Channel"}</SummaryRow>
+            <SummaryRow label="Status">{filters.status ?? "Any Status"}</SummaryRow>
             {filters.idIn.length || filters.id.trim() ? (
-              <div className="flex items-center gap-4 py-1.5">
-                <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">ID</dt>
-                <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
-                  {filters.idIn.length
-                    ? `${filters.idIn.length} ID${filters.idIn.length === 1 ? "" : "s"}`
-                    : filters.id.trim()}
-                </dd>
-              </div>
+              <SummaryRow label="ID">
+                {filters.idIn.length
+                  ? `${filters.idIn.length} ID${filters.idIn.length === 1 ? "" : "s"}`
+                  : filters.id.trim()}
+              </SummaryRow>
             ) : null}
             {filters.msisdn.trim() ? (
-              <div className="flex items-center gap-4 py-1.5">
-                <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">
-                  Account Number
-                </dt>
-                <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
-                  {filters.msisdn.trim()}
-                </dd>
-              </div>
+              <SummaryRow label="Account Number">{filters.msisdn.trim()}</SummaryRow>
             ) : null}
             {filters.referenceIn.length || filters.reference.trim() ? (
-              <div className="flex items-center gap-4 py-1.5">
-                <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">
-                  Partner Reference
-                </dt>
-                <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
-                  {filters.referenceIn.length
-                    ? `${filters.referenceIn.length} reference${filters.referenceIn.length === 1 ? "" : "s"}`
-                    : filters.reference.trim()}
-                </dd>
-              </div>
+              <SummaryRow label="Partner Reference">
+                {filters.referenceIn.length
+                  ? `${filters.referenceIn.length} reference${filters.referenceIn.length === 1 ? "" : "s"}`
+                  : filters.reference.trim()}
+              </SummaryRow>
             ) : null}
             {filters.partnerReference.trim() ? (
-              <div className="flex items-center gap-4 py-1.5">
-                <dt className="w-36 shrink-0 text-xs font-normal text-muted-foreground">
-                  Channel Reference
-                </dt>
-                <dd className="min-w-0 flex-1 text-sm font-medium text-foreground">
-                  {filters.partnerReference.trim()}
-                </dd>
-              </div>
+              <SummaryRow label="Channel Reference">{filters.partnerReference.trim()}</SummaryRow>
             ) : null}
           </dl>
         </PanelSection>

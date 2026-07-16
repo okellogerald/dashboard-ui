@@ -260,12 +260,10 @@ export function WalletStatementTable({
                         className="even:bg-muted/30 dark:even:bg-white/[0.03]"
                         key={`${entry.tranRefNo ?? "row"}-${index}`}
                       >
-                        <TableCell className="text-center tabular-nums text-muted-foreground">
+                        <TableCell className="text-center tabular-nums">
                           {(page - 1) * limit + index + 1}
                         </TableCell>
-                        <TableCell className="text-[#6D759D]! dark:text-slate-400!">
-                          {formatDate(entry.valueDate)}
-                        </TableCell>
+                        <TableCell>{formatDate(entry.valueDate)}</TableCell>
                         <TableCell>
                           <FlowBadge value={entry.debitOrCredit} />
                         </TableCell>

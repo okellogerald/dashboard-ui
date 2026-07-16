@@ -1,6 +1,5 @@
 "use client";
 
-import type { Wallet } from "@temboplus/tembo-dashboard";
 import * as React from "react";
 import {
   buildDisbursementHistoryQuery,
@@ -13,7 +12,7 @@ import {
 import { DisbursementQueries } from "@/domains/disbursement/queries";
 import { useTimezone } from "@/shared/lib/date/timezone";
 
-export function useDisbursementHistory(wallet: Wallet) {
+export function useDisbursements() {
   const [timezone] = useTimezone();
   const [filters, setFilters] = React.useState<DisbursementHistoryFilters>(
     INITIAL_DISBURSEMENT_HISTORY_FILTERS,
@@ -24,11 +23,14 @@ export function useDisbursementHistory(wallet: Wallet) {
   const [isFiltersOpen, setIsFiltersOpen] = React.useState(false);
 
   const historyQuery = React.useMemo(
-    () => buildDisbursementHistoryQuery(wallet.id, filters, timezone),
-    [wallet.id, filters, timezone],
+    () => buildDisbursementHistoryQuery(filters.walletId ?? undefined, filters, timezone),
+    [filters, timezone],
   );
 
-  const disbursementsQuery = DisbursementQueries.useFetchDisbursements(wallet.id, historyQuery);
+  const disbursementsQuery = DisbursementQueries.useFetchDisbursements(
+    filters.walletId,
+    historyQuery,
+  );
 
   const history = React.useMemo(() => {
     if (!disbursementsQuery.data) {

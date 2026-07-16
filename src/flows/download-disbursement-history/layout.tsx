@@ -35,7 +35,8 @@ export interface DownloadDisbursementHistoryLayoutProps {
   filters: DisbursementHistoryFilters;
   onCancel?: () => void;
   onComplete?: (result: DownloadDisbursementHistoryResult) => void;
-  wallet: Wallet;
+  /** Scope the export to one wallet; omit to export across all wallets. */
+  wallet?: Wallet;
 }
 
 type DownloadRange = {
@@ -105,7 +106,7 @@ export function DownloadDisbursementHistoryLayout({
     try {
       setIsPending(true);
       await DisbursementClient.downloadDisbursementHistory(
-        buildDisbursementHistoryDownloadQuery(wallet.id, filters, range, timezone),
+        buildDisbursementHistoryDownloadQuery(wallet?.id, filters, range, timezone),
         timezone,
       );
 
@@ -131,8 +132,14 @@ export function DownloadDisbursementHistoryLayout({
         <PanelSection title="Scope">
           <dl>
             <SummaryRow label="Wallet">
-              <span className="truncate">{wallet.accountName}</span>
-              <WalletTypeBadge wallet={wallet} />
+              {wallet ? (
+                <>
+                  <span className="truncate">{wallet.accountName}</span>
+                  <WalletTypeBadge wallet={wallet} />
+                </>
+              ) : (
+                <span className="truncate">All wallets</span>
+              )}
             </SummaryRow>
             <SummaryRow label="Channel">{filters.channel ?? "Any Service"}</SummaryRow>
             <SummaryRow label="Status">{filters.status ?? "Any Status"}</SummaryRow>

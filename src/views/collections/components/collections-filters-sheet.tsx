@@ -1,4 +1,4 @@
-import { COLLECTION_CHANNEL, COLLECTION_STATUS } from "@temboplus/tembo-dashboard";
+import { COLLECTION_CHANNEL, COLLECTION_STATUS, type Wallet } from "@temboplus/tembo-dashboard";
 import { format, parseISO } from "date-fns";
 import type * as React from "react";
 import {
@@ -28,6 +28,7 @@ import {
 import { Switch } from "@/shared/components/ui/switch";
 import { TextChipInput } from "@/shared/components/ui/text-chip-input";
 import { TimeInput } from "@/shared/components/ui/time-input";
+import { WalletSelect } from "@/shared/components/wallet-select";
 import { useTimezone } from "@/shared/lib/date/timezone";
 
 function parseFilterDate(value: string | null | undefined) {
@@ -45,6 +46,7 @@ type CollectionHistoryFiltersSheetProps = {
   onReset: () => void;
   open: boolean;
   setDraftFilters: React.Dispatch<React.SetStateAction<CollectionHistoryFilters>>;
+  wallets: Wallet[];
 };
 
 export function CollectionHistoryFiltersSheet({
@@ -54,6 +56,7 @@ export function CollectionHistoryFiltersSheet({
   onReset,
   open,
   setDraftFilters,
+  wallets,
 }: CollectionHistoryFiltersSheetProps) {
   const [timezone] = useTimezone();
 
@@ -106,6 +109,19 @@ export function CollectionHistoryFiltersSheet({
           <SheetTitle>Filter Transactions</SheetTitle>
         </SheetHeader>
         <SheetBody className="space-y-5">
+          <PanelSection title="Wallet">
+            <WalletSelect
+              allowAll
+              aria-label="Filter collections by wallet"
+              className="w-full"
+              onChange={(walletId) => {
+                updateDraftFilters({ walletId });
+              }}
+              value={draftFilters.walletId}
+              valueBy="id"
+              wallets={wallets}
+            />
+          </PanelSection>
           <PanelSection title="Status">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">

@@ -3,6 +3,7 @@ import {
   MOBILE_PAYOUT_CHANNEL,
   type PAYOUT_CHANNEL,
   PAYOUT_STATUS,
+  type Wallet,
 } from "@temboplus/tembo-dashboard";
 import { format, parseISO } from "date-fns";
 import type * as React from "react";
@@ -33,6 +34,7 @@ import {
 import { Switch } from "@/shared/components/ui/switch";
 import { TextChipInput } from "@/shared/components/ui/text-chip-input";
 import { TimeInput } from "@/shared/components/ui/time-input";
+import { WalletSelect } from "@/shared/components/wallet-select";
 import { useTimezone } from "@/shared/lib/date/timezone";
 
 function parseFilterDate(value: string | null | undefined) {
@@ -50,6 +52,7 @@ type DisbursementHistoryFiltersSheetProps = {
   onReset: () => void;
   open: boolean;
   setDraftFilters: React.Dispatch<React.SetStateAction<DisbursementHistoryFilters>>;
+  wallets: Wallet[];
 };
 
 const payoutChannelOptions: PAYOUT_CHANNEL[] = [
@@ -64,6 +67,7 @@ export function DisbursementHistoryFiltersSheet({
   onReset,
   open,
   setDraftFilters,
+  wallets,
 }: DisbursementHistoryFiltersSheetProps) {
   const [timezone] = useTimezone();
 
@@ -116,6 +120,19 @@ export function DisbursementHistoryFiltersSheet({
           <SheetTitle>Filter Disbursement Transactions</SheetTitle>
         </SheetHeader>
         <SheetBody className="space-y-5">
+          <PanelSection title="Wallet">
+            <WalletSelect
+              allowAll
+              aria-label="Filter disbursements by wallet"
+              className="w-full"
+              onChange={(walletId) => {
+                updateDraftFilters({ walletId });
+              }}
+              value={draftFilters.walletId}
+              valueBy="id"
+              wallets={wallets}
+            />
+          </PanelSection>
           <PanelSection title="Status">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">

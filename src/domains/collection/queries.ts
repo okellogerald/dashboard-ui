@@ -8,8 +8,8 @@ import { UnauthorizedError } from "@/shared/lib/api";
 
 export const collectionQueryKeys = {
   all: ["collections"] as const,
-  list: (walletId: string, queryString: string) =>
-    [...collectionQueryKeys.all, "list", walletId, queryString] as const,
+  list: (walletId: string | null, queryString: string) =>
+    [...collectionQueryKeys.all, "list", walletId ?? "all", queryString] as const,
   stats: () => [...collectionQueryKeys.all, "stats"] as const,
 };
 
@@ -20,12 +20,11 @@ export const CollectionQueries = {
     options?: { enabled?: boolean },
   ) {
     return useQuery({
-      enabled: Boolean(walletId && query) && options?.enabled !== false,
+      enabled: Boolean(query) && options?.enabled !== false,
       queryFn: () => CollectionClient.fetchCollections(query!),
-      queryKey:
-        walletId && query
-          ? collectionQueryKeys.list(walletId, query.toQueryString())
-          : ([...collectionQueryKeys.all, "list", "idle"] as const),
+      queryKey: query
+        ? collectionQueryKeys.list(walletId, query.toQueryString())
+        : ([...collectionQueryKeys.all, "list", "idle"] as const),
     });
   },
 

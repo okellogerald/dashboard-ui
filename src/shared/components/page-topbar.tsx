@@ -24,8 +24,8 @@ export function PageTopbar({
   titleAccessory?: React.ReactNode;
 }) {
   return (
-    <header className="sticky top-0 z-30 bg-card/95 pt-5 backdrop-blur supports-backdrop-filter:backdrop-blur">
-      <div className="flex h-14 items-center gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-30 bg-card/95 py-3 backdrop-blur supports-backdrop-filter:backdrop-blur">
+      <div className="flex min-h-14 items-center gap-4 px-4 sm:px-6">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 items-center gap-1.5">
             <h1 className="truncate text-lg font-medium text-foreground">{title}</h1>

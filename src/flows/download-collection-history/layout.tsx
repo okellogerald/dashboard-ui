@@ -35,7 +35,8 @@ export interface DownloadCollectionHistoryLayoutProps {
   filters: CollectionHistoryFilters;
   onCancel?: () => void;
   onComplete?: (result: DownloadCollectionHistoryResult) => void;
-  wallet: Wallet;
+  /** Scope the export to one wallet; omit to export across all wallets. */
+  wallet?: Wallet;
 }
 
 type DownloadRange = {
@@ -105,7 +106,7 @@ export function DownloadCollectionHistoryLayout({
     try {
       setIsPending(true);
       await CollectionClient.downloadCollectionHistory(
-        buildCollectionHistoryDownloadQuery(wallet.id, filters, range, timezone),
+        buildCollectionHistoryDownloadQuery(wallet?.id, filters, range, timezone),
         timezone,
       );
 
@@ -131,8 +132,14 @@ export function DownloadCollectionHistoryLayout({
         <PanelSection title="Scope">
           <dl>
             <SummaryRow label="Wallet">
-              <span className="truncate">{wallet.accountName}</span>
-              <WalletTypeBadge wallet={wallet} />
+              {wallet ? (
+                <>
+                  <span className="truncate">{wallet.accountName}</span>
+                  <WalletTypeBadge wallet={wallet} />
+                </>
+              ) : (
+                <span className="truncate">All wallets</span>
+              )}
             </SummaryRow>
             <SummaryRow label="Channel">{filters.channel ?? "Any Channel"}</SummaryRow>
             <SummaryRow label="Status">{filters.status ?? "Any Status"}</SummaryRow>

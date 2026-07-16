@@ -45,6 +45,8 @@ export type DisbursementHistoryFilters = {
   /** "HH:MM" wall-clock start time when `includeTime` is on; otherwise ignored. */
   startTime: string | null;
   status: PAYOUT_STATUS | null;
+  /** Scope to a single wallet (wallet.id); null = all wallets. */
+  walletId: string | null;
 };
 
 export type DisbursementHistoryRow = {
@@ -118,6 +120,7 @@ export const INITIAL_DISBURSEMENT_HISTORY_FILTERS: DisbursementHistoryFilters = 
   startDate: null,
   startTime: null,
   status: null,
+  walletId: null,
 };
 
 function trimToUndefined(value: string) {
@@ -170,7 +173,7 @@ function arrayToUndefined(values: string[] | undefined): string[] | undefined {
 }
 
 function toPayoutFilters(
-  walletId: string,
+  walletId: string | undefined,
   filters: DisbursementHistoryFilters,
   timezone: string,
   dateRange: DisbursementHistoryDateRange = filters,
@@ -205,7 +208,7 @@ function toPayoutFilters(
 }
 
 export function buildDisbursementHistoryQuery(
-  walletId: string,
+  walletId: string | undefined,
   filters: DisbursementHistoryFilters,
   timezone: string,
 ) {
@@ -213,7 +216,7 @@ export function buildDisbursementHistoryQuery(
 }
 
 export function buildDisbursementHistoryDownloadQuery(
-  walletId: string,
+  walletId: string | undefined,
   filters: DisbursementHistoryFilters,
   dateRange: DisbursementHistoryDateRange,
   timezone: string,
@@ -297,6 +300,7 @@ export function getDisbursementHistoryActiveFilterCount(filters: DisbursementHis
   if (filters.search.trim()) count += 1;
   if (filters.minAmount.trim() || filters.maxAmount.trim()) count += 1;
   if (filters.startDate || filters.endDate) count += 1;
+  if (filters.walletId) count += 1;
 
   return count;
 }

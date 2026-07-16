@@ -2,8 +2,8 @@
 
 import type { DisbursementHistoryRow } from "@/domains/disbursement/history";
 import { type DetailItem, DetailSection } from "@/flows/_shared/detail-section";
+import { StatusBadge } from "@/shared/components/status-badge";
 import { AmountValue } from "@/shared/components/ui/amount-value";
-import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
@@ -34,46 +34,6 @@ function CopyableOptionalValue({ value }: { value: string | null | undefined }) 
   return <CopyableValue compact={false} value={resolved} />;
 }
 
-function StatusBadge({
-  category,
-  value,
-}: {
-  category: DisbursementHistoryRow["statusCategory"];
-  value: string;
-}) {
-  const normalizedValue = value.trim().toLowerCase();
-
-  if (normalizedValue === "pending_ack") {
-    return (
-      <Badge className="bg-slate-500/12 text-slate-600 dark:bg-slate-500/20 dark:text-slate-300">
-        {value}
-      </Badge>
-    );
-  }
-
-  if (category === "success") {
-    return (
-      <Badge className="bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-        {value}
-      </Badge>
-    );
-  }
-
-  if (category === "pending") {
-    return (
-      <Badge className="bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
-        {value}
-      </Badge>
-    );
-  }
-
-  return (
-    <Badge className="bg-rose-500/15 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
-      {value}
-    </Badge>
-  );
-}
-
 export function ViewDisbursementDetailsLayout({
   onClose,
   transaction,
@@ -94,7 +54,9 @@ export function ViewDisbursementDetailsLayout({
     {
       label: "Status",
       value: (
-        <StatusBadge category={transaction.statusCategory} value={transaction.statusCodeText} />
+        <StatusBadge category={transaction.statusCategory}>
+          {transaction.statusCodeText}
+        </StatusBadge>
       ),
     },
     {

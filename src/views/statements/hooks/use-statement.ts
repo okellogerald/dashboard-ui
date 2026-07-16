@@ -42,25 +42,29 @@ function validateRange(range: WalletStatementRange): string | null {
   return null;
 }
 
-export function useWalletStatement(wallet: Wallet) {
+export function useStatement(wallet: Wallet | null) {
   const [range, setRangeState] = React.useState<WalletStatementRange>(getDefaultRange);
   const [page, setPageState] = React.useState(1);
   const [limit, setLimitState] = React.useState(DEFAULT_PAGE_SIZE);
+  const accountNo = wallet?.accountNo ?? null;
 
-  // Hydrate range from localStorage when wallet changes.
+  // Hydrate range from localStorage when the selected wallet changes.
   React.useEffect(() => {
-    const stored = UserPreferences.getWalletStatementRange(wallet.accountNo);
+    if (!accountNo) {
+      return;
+    }
+    const stored = UserPreferences.getWalletStatementRange(accountNo);
     if (stored) {
       setRangeState(stored);
     }
-  }, [wallet.accountNo]);
+  }, [accountNo]);
 
   const rangeError = React.useMemo(() => validateRange(range), [range]);
   const isRangeComplete = Boolean(range.startDate && range.endDate);
   const isRangeValid = isRangeComplete && rangeError === null;
 
-  const statementQuery = WalletQueries.useFetchWalletStatement(wallet.accountNo, range, {
-    enabled: isRangeValid,
+  const statementQuery = WalletQueries.useFetchWalletStatement(accountNo, range, {
+    enabled: isRangeValid && Boolean(accountNo),
   });
 
   const allEntries: StatementEntry[] = statementQuery.data ?? [];
@@ -92,8 +96,8 @@ export function useWalletStatement(wallet: Wallet) {
 
     // Only persist complete, valid ranges so a half-picked or out-of-range
     // selection doesn't overwrite the user's last good choice.
-    if (next.startDate && next.endDate && !validateRange(next)) {
-      UserPreferences.setWalletStatementRange(wallet.accountNo, next);
+    if (accountNo && next.startDate && next.endDate && !validateRange(next)) {
+      UserPreferences.setWalletStatementRange(accountNo, next);
     }
   }
 

@@ -46,6 +46,8 @@ export type CollectionHistoryFilters = {
   /** "HH:MM" wall-clock start time when `includeTime` is on; otherwise ignored. */
   startTime: string | null;
   status: COLLECTION_STATUS | null;
+  /** Scope to a single wallet (wallet.id); null = all wallets. */
+  walletId: string | null;
 };
 
 export type CollectionHistoryRow = {
@@ -114,6 +116,7 @@ export const INITIAL_COLLECTION_HISTORY_FILTERS: CollectionHistoryFilters = {
   startDate: null,
   startTime: null,
   status: null,
+  walletId: null,
 };
 
 function trimToUndefined(value: string) {
@@ -166,7 +169,7 @@ function arrayToUndefined(values: string[] | undefined): string[] | undefined {
 }
 
 function toCollectionFilters(
-  walletId: string,
+  walletId: string | undefined,
   filters: CollectionHistoryFilters,
   timezone: string,
   dateRange: CollectionHistoryDateRange = filters,
@@ -202,7 +205,7 @@ function toCollectionFilters(
 }
 
 export function buildCollectionHistoryQuery(
-  walletId: string,
+  walletId: string | undefined,
   filters: CollectionHistoryFilters,
   timezone: string,
 ) {
@@ -210,7 +213,7 @@ export function buildCollectionHistoryQuery(
 }
 
 export function buildCollectionHistoryDownloadQuery(
-  walletId: string,
+  walletId: string | undefined,
   filters: CollectionHistoryFilters,
   dateRange: CollectionHistoryDateRange,
   timezone: string,
@@ -289,6 +292,7 @@ export function getCollectionHistoryActiveFilterCount(filters: CollectionHistory
   if (filters.search.trim()) count += 1;
   if (filters.minAmount.trim() || filters.maxAmount.trim()) count += 1;
   if (filters.startDate || filters.endDate) count += 1;
+  if (filters.walletId) count += 1;
 
   return count;
 }

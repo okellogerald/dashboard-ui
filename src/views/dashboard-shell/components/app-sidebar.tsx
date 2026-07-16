@@ -1,13 +1,14 @@
 "use client";
 
-import type { Wallet } from "@temboplus/tembo-dashboard";
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
+  FileText,
   Landmark,
   LoaderCircle,
   LogOut,
   type LucideIcon,
+  MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
@@ -20,14 +21,19 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import { AuthQueries } from "@/domains/auth/queries";
-import { WalletQueries } from "@/domains/wallet/queries";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { buttonVariants } from "@/shared/components/ui/button-variants";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/shared/components/ui/dropdown-menu";
 import { Separator } from "@/shared/components/ui/separator";
 import { formatCompactName } from "@/shared/lib/formatters";
 import { cn } from "@/shared/lib/utils";
-import { getWalletKind } from "@/shared/lib/wallet-view/presenters";
 import pkg from "../../../../package.json";
 
 const navItemClasses = cn(
@@ -43,13 +49,9 @@ const disabledNavClasses = cn(
   "cursor-not-allowed bg-transparent text-sidebar-foreground/70 hover:bg-muted/60 hover:text-sidebar-foreground/70",
 );
 
-const EMPTY_WALLETS: Wallet[] = [];
-
 type MainNavItem = {
   active?: boolean;
-  disabled?: boolean;
-  disabledTitle?: string;
-  href: string | null;
+  href: string;
   icon: LucideIcon;
   key: string;
   label: string;
@@ -74,36 +76,10 @@ export function AppSidebar({
   const router = useRouter();
   const sessionQuery = AuthQueries.useFetchSession();
   const logoutAction = AuthQueries.useLogout();
-  const walletsQuery = WalletQueries.useFetchAllWallets();
 
   const user = sessionQuery.data;
   const displayName = user?.getDisplayName() ?? "User";
   const compactName = formatCompactName(displayName) || displayName;
-
-  const wallets = walletsQuery.data ?? EMPTY_WALLETS;
-  const walletsLoaded = !walletsQuery.isLoading;
-  const collectionWallets = wallets.filter((wallet) => getWalletKind(wallet) === "collection");
-  const payoutWallets = wallets.filter((wallet) => getWalletKind(wallet) === "disbursement");
-
-  // The wallet detail route (/balances/[accountNo]) serves both Collections and
-  // Payouts; the current wallet's kind decides which item is active.
-  const walletDetailMatch = /^\/balances\/([^/]+)/.exec(pathname);
-  const currentAccountNo = walletDetailMatch ? decodeURIComponent(walletDetailMatch[1]) : null;
-  const currentWallet = currentAccountNo
-    ? (wallets.find((wallet) => wallet.accountNo === currentAccountNo) ?? null)
-    : null;
-  const currentKind = currentWallet ? getWalletKind(currentWallet) : null;
-
-  // Stay on the current wallet when it already matches the kind; otherwise open
-  // the first wallet of that kind.
-  function walletKindHref(kind: "collection" | "disbursement", kindWallets: Wallet[]) {
-    if (currentKind === kind && currentAccountNo) {
-      return `/balances/${encodeURIComponent(currentAccountNo)}`;
-    }
-
-    const first = kindWallets[0];
-    return first ? `/balances/${encodeURIComponent(first.accountNo)}` : null;
-  }
 
   const mainNav: MainNavItem[] = [
     {
@@ -114,22 +90,25 @@ export function AppSidebar({
       label: "Balances",
     },
     {
-      active: currentKind === "collection",
-      disabled: walletsLoaded && collectionWallets.length === 0,
-      disabledTitle: "No collection wallets yet",
-      href: walletKindHref("collection", collectionWallets),
+      active: pathname.startsWith("/collections"),
+      href: "/collections",
       icon: ArrowDownToLine,
       key: "collections",
       label: "Collections",
     },
     {
-      active: currentKind === "disbursement",
-      disabled: walletsLoaded && payoutWallets.length === 0,
-      disabledTitle: "No disbursement wallets yet",
-      href: walletKindHref("disbursement", payoutWallets),
+      active: pathname.startsWith("/disbursements"),
+      href: "/disbursements",
       icon: ArrowUpFromLine,
-      key: "payouts",
+      key: "disbursements",
       label: "Disbursements",
+    },
+    {
+      active: pathname.startsWith("/statements"),
+      href: "/statements",
+      icon: FileText,
+      key: "statements",
+      label: "Statements",
     },
     {
       active: pathname.startsWith("/settlements"),
@@ -208,43 +187,31 @@ export function AppSidebar({
         </div>
 
         <div className={cn("pb-4", collapsed ? "px-3" : "px-4 sm:px-6")}>
-          <nav className="flex flex-col gap-1">
-            {BOTTOM_NAV.map((item) => (
-              <NavLink collapsed={collapsed} item={item} key={item.href} pathname={pathname} />
-            ))}
-          </nav>
+          {collapsed ? (
+            <>
+              <nav className="flex flex-col gap-1">
+                {BOTTOM_NAV.map((item) => (
+                  <NavLink collapsed={collapsed} item={item} key={item.href} pathname={pathname} />
+                ))}
+              </nav>
+              <Separator className="my-3 bg-sidebar-border" />
+            </>
+          ) : null}
 
-          <Separator className="my-3 bg-sidebar-border" />
-
-          <IdentityRow
+          <UserMenu
             collapsed={collapsed}
             compactName={compactName}
             displayName={displayName}
             email={user?.email}
-          />
-
-          <Button
-            className={cn(
-              "mt-1 w-full justify-start gap-2.5 rounded-[var(--radius)]",
-              collapsed && "justify-center px-0",
-            )}
-            disabled={logoutAction.isPending}
-            onClick={() => {
+            onSettings={() => {
+              router.push("/settings");
+            }}
+            onSignOut={() => {
               void handleSignOut();
             }}
-            size="lg"
-            title="Sign out"
-            variant="destructive"
-          >
-            {logoutAction.isPending ? (
-              <LoaderCircle className="size-4 animate-spin" />
-            ) : (
-              <LogOut className="size-4" />
-            )}
-            <span className={cn(collapsed && "lg:hidden")}>
-              {logoutAction.isPending ? "Signing out…" : "Sign out"}
-            </span>
-          </Button>
+            role={user?.role}
+            signingOut={logoutAction.isPending}
+          />
 
           <div
             className={cn(
@@ -261,7 +228,7 @@ export function AppSidebar({
           <Button
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             className={cn(
-              "hidden w-full justify-start gap-2.5 rounded-[var(--radius)] shadow-none lg:inline-flex",
+              "hidden w-full justify-start gap-2.5 rounded-[var(--radius)] px-3 shadow-none lg:inline-flex",
               collapsed && "justify-center px-0",
             )}
             onClick={onToggleCollapsed}
@@ -318,19 +285,6 @@ function NavLink({
 function MainNavLink({ collapsed, item }: { collapsed: boolean; item: MainNavItem }) {
   const Icon = item.icon;
 
-  if (item.disabled) {
-    return (
-      <div
-        aria-disabled="true"
-        className={cn(disabledNavClasses, collapsed && "justify-center px-0")}
-        title={item.disabledTitle ?? item.label}
-      >
-        <Icon className="size-4" />
-        <span className={cn("flex-1 text-left", collapsed && "lg:hidden")}>{item.label}</span>
-      </div>
-    );
-  }
-
   return (
     <Link
       aria-current={item.active ? "page" : undefined}
@@ -339,7 +293,7 @@ function MainNavLink({ collapsed, item }: { collapsed: boolean; item: MainNavIte
         item.active ? activeNavClasses : inactiveNavClasses,
         collapsed && "justify-center px-0",
       )}
-      href={item.href ?? "/balances"}
+      href={item.href}
       title={item.label}
     >
       <Icon className="size-4" />
@@ -348,30 +302,80 @@ function MainNavLink({ collapsed, item }: { collapsed: boolean; item: MainNavIte
   );
 }
 
-function IdentityRow({
+function formatRole(role: string) {
+  return role
+    .replace(/[_-]+/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function UserMenu({
   collapsed,
   compactName,
   displayName,
   email,
+  onSettings,
+  onSignOut,
+  role,
+  signingOut,
 }: {
   collapsed: boolean;
   compactName: string;
   displayName: string;
   email?: string;
+  onSettings: () => void;
+  onSignOut: () => void;
+  role?: string;
+  signingOut: boolean;
 }) {
   return (
-    <div
-      className={cn(
-        "flex w-full items-center gap-2.5 rounded-[var(--radius)] px-3 py-2",
-        collapsed && "justify-center px-0",
-      )}
-      title={email ? `${displayName} (${email})` : displayName}
-    >
-      <User className="size-4 shrink-0 text-sidebar-foreground/70" />
-      <div className={cn("flex min-w-0 flex-1 flex-col leading-tight", collapsed && "lg:hidden")}>
-        <span className="truncate text-sm font-medium text-sidebar-foreground">{compactName}</span>
-        {email ? <span className="truncate text-xs text-muted-foreground">{email}</span> : null}
-      </div>
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={cn(
+          navItemClasses,
+          inactiveNavClasses,
+          "text-left",
+          collapsed && "justify-center px-0",
+        )}
+        title={email ? `${displayName} (${email})` : displayName}
+      >
+        <User className="size-4 shrink-0 text-sidebar-foreground/70" />
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate text-sm font-medium text-sidebar-foreground",
+            collapsed && "lg:hidden",
+          )}
+        >
+          {compactName}
+        </span>
+        <MoreHorizontal
+          className={cn("size-4 shrink-0 text-muted-foreground", collapsed && "lg:hidden")}
+        />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-60" side="top" sideOffset={8}>
+        <div className="flex flex-col gap-1 px-2 py-1.5">
+          <span className="truncate text-sm font-medium text-foreground">{displayName}</span>
+          {email ? <span className="truncate text-xs text-muted-foreground">{email}</span> : null}
+          {role ? (
+            <Badge className="mt-1 w-fit" variant="secondary">
+              {formatRole(role)}
+            </Badge>
+          ) : null}
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={onSettings}>
+          <Settings className="size-4" />
+          Settings
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={signingOut} onClick={onSignOut} variant="destructive">
+          {signingOut ? (
+            <LoaderCircle className="size-4 animate-spin" />
+          ) : (
+            <LogOut className="size-4" />
+          )}
+          {signingOut ? "Signing out…" : "Sign out"}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

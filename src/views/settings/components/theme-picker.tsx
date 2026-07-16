@@ -4,7 +4,8 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import * as React from "react";
 
-import { Button } from "@/shared/components/ui/button";
+import { Field, FieldLabel } from "@/shared/components/ui/field";
+import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { cn } from "@/shared/lib/utils";
 
 type ThemeOption = "light" | "dark" | "system";
@@ -20,13 +21,10 @@ const OPTIONS: ReadonlyArray<{
 ];
 
 /**
- * Three-option segmented control wired to next-themes.
+ * Radio-button theme selector wired to next-themes.
  *
  * The active state defaults to "system" pre-mount to avoid a hydration
- * mismatch — `useTheme()` returns undefined on the server. Users who
- * have explicitly chosen a non-system theme will see a brief flicker
- * as the active pill snaps into place; acceptable trade vs. layout
- * shift from rendering a placeholder.
+ * mismatch — `useTheme()` returns undefined on the server.
  */
 export function ThemePicker({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
@@ -41,39 +39,27 @@ export function ThemePicker({ className }: { className?: string }) {
     : "system";
 
   return (
-    <div
+    <RadioGroup
       aria-label="Theme"
-      className={cn(
-        "inline-flex items-center gap-0.5 rounded-[var(--radius)] border border-border bg-card p-0.5",
-        className,
-      )}
-      role="radiogroup"
+      className={cn("flex flex-row flex-wrap items-center gap-x-6 gap-y-2", className)}
+      onValueChange={(value) => setTheme(value as ThemeOption)}
+      value={current}
     >
       {OPTIONS.map((opt) => {
-        const active = current === opt.value;
         const Icon = opt.icon;
         return (
-          <Button
-            aria-checked={active}
-            className={cn(
-              "h-7 gap-1.5 rounded-[calc(var(--radius)-4px)] px-2.5 shadow-none",
-              active
-                ? "bg-secondary text-foreground hover:bg-secondary"
-                : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-            )}
-            key={opt.value}
-            onClick={() => setTheme(opt.value)}
-            role="radio"
-            size="sm"
-            title={opt.label}
-            type="button"
-            variant="ghost"
-          >
-            <Icon className="size-3.5" />
-            <span>{opt.label}</span>
-          </Button>
+          <Field className="w-auto" key={opt.value} orientation="horizontal">
+            <RadioGroupItem id={`theme-${opt.value}`} value={opt.value} />
+            <FieldLabel
+              className="flex cursor-pointer items-center gap-1.5 font-normal"
+              htmlFor={`theme-${opt.value}`}
+            >
+              <Icon className="size-4 text-muted-foreground" />
+              {opt.label}
+            </FieldLabel>
+          </Field>
         );
       })}
-    </div>
+    </RadioGroup>
   );
 }

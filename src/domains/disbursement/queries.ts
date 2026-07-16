@@ -8,8 +8,8 @@ import { UnauthorizedError } from "@/shared/lib/api";
 
 export const disbursementQueryKeys = {
   all: ["disbursements"] as const,
-  list: (walletId: string, queryString: string) =>
-    [...disbursementQueryKeys.all, "list", walletId, queryString] as const,
+  list: (walletId: string | null, queryString: string) =>
+    [...disbursementQueryKeys.all, "list", walletId ?? "all", queryString] as const,
   stats: () => [...disbursementQueryKeys.all, "stats"] as const,
 };
 
@@ -20,12 +20,11 @@ export const DisbursementQueries = {
     options?: { enabled?: boolean },
   ) {
     return useQuery({
-      enabled: Boolean(walletId && query) && options?.enabled !== false,
+      enabled: Boolean(query) && options?.enabled !== false,
       queryFn: () => DisbursementClient.fetchDisbursements(query!),
-      queryKey:
-        walletId && query
-          ? disbursementQueryKeys.list(walletId, query.toQueryString())
-          : ([...disbursementQueryKeys.all, "list", "idle"] as const),
+      queryKey: query
+        ? disbursementQueryKeys.list(walletId, query.toQueryString())
+        : ([...disbursementQueryKeys.all, "list", "idle"] as const),
     });
   },
 

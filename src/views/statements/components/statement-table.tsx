@@ -1,12 +1,21 @@
 // biome-ignore-all lint/suspicious/noArrayIndexKey: Statement entries do not include a unique row ID, so the existing composite key is intentional.
 import type { StatementEntry } from "@temboplus/tembo-dashboard";
 import { format, parseISO } from "date-fns";
-import { AlertTriangle, ChevronLeft, ChevronRight, FileSpreadsheet, Loader2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  FileSpreadsheet,
+  Loader2,
+  RotateCw,
+} from "lucide-react";
+import type * as React from "react";
 import type { DateRange } from "react-day-picker";
 import type { WalletStatementRange } from "@/domains/wallet/types";
-import { Badge } from "@/shared/components/ui/badge";
+import { FlowBadge as StatusFlowBadge } from "@/shared/components/status-badge";
 import { Button } from "@/shared/components/ui/button";
-import { CardContent } from "@/shared/components/ui/card";
+import { CardContent, CardHeader } from "@/shared/components/ui/card";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { DateRangePicker } from "@/shared/components/ui/date-picker";
 import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
@@ -20,10 +29,8 @@ import {
 } from "@/shared/components/ui/table";
 import { useFormatDateTimeWithSeconds } from "@/shared/lib/date/timezone";
 import { formatCurrencyWithCode } from "@/shared/lib/formatters";
-import type { WalletHistoryView } from "../../types";
-import { WalletHistoryHeader } from "../wallet-history-header";
 
-type WalletStatementTableProps = {
+type StatementTableProps = {
   entries: StatementEntry[];
   isDownloadDisabled: boolean;
   isFetchingStatement: boolean;
@@ -34,14 +41,16 @@ type WalletStatementTableProps = {
   onRangeChange: (range: WalletStatementRange) => void;
   onRefresh: () => void;
   onRetry: () => void;
-  onViewChange: (view: WalletHistoryView) => void;
+  /** When true, no wallet is selected yet — prompt the user to pick one. */
+  noWalletSelected?: boolean;
+  /** Compact wallet filter rendered among the left-hand controls. */
+  walletFilter?: React.ReactNode;
   page: number;
   range: WalletStatementRange;
   rangeError: string | null;
   statementError: Error | null;
   totalCount: number;
   totalPages: number;
-  view: WalletHistoryView;
   walletCurrency: string | null;
 };
 
@@ -98,22 +107,14 @@ function TruncatedValue({
 }
 
 function FlowBadge({ value }: { value: "CR" | "DR" }) {
-  if (value === "CR") {
-    return (
-      <Badge className="bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-        Credit
-      </Badge>
-    );
-  }
-
-  return (
-    <Badge className="bg-rose-500/15 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
-      Debit
-    </Badge>
+  return value === "CR" ? (
+    <StatusFlowBadge direction="credit">Credit</StatusFlowBadge>
+  ) : (
+    <StatusFlowBadge direction="debit">Debit</StatusFlowBadge>
   );
 }
 
-export function WalletStatementTable({
+export function StatementTable({
   entries,
   isDownloadDisabled,
   isFetchingStatement,
@@ -124,22 +125,26 @@ export function WalletStatementTable({
   onRangeChange,
   onRefresh,
   onRetry,
-  onViewChange,
+  noWalletSelected = false,
+  walletFilter,
   page,
   range,
   rangeError,
   statementError,
   totalCount,
   totalPages,
-  view,
   walletCurrency,
-}: WalletStatementTableProps) {
+}: StatementTableProps) {
   const fmtDateTime = useFormatDateTimeWithSeconds();
   const formatDate = (value: Date | null | undefined) => (value ? fmtDateTime(value) : "—");
 
   const isInitialLoading = isFetchingStatement && entries.length === 0;
   const shouldShowState =
-    isInitialLoading || Boolean(rangeError) || Boolean(statementError) || entries.length === 0;
+    noWalletSelected ||
+    isInitialLoading ||
+    Boolean(rangeError) ||
+    Boolean(statementError) ||
+    entries.length === 0;
 
   const pageStart = totalCount ? (page - 1) * limit + 1 : 0;
   const pageEnd = totalCount ? Math.min(page * limit, totalCount) : 0;
@@ -162,33 +167,47 @@ export function WalletStatementTable({
 
   return (
     <>
-      <WalletHistoryHeader
-        contextualControls={
-          <DateRangePicker
-            className="w-auto"
-            helperText="Select a range of up to 1 month."
-            id="statement-date-range"
-            onValueChange={handleDateRangeChange}
-            value={selectedDateRange}
-            variant="outline"
-          />
-        }
-        downloadLabel="Export"
-        isDownloadDisabled={isDownloadDisabled}
-        isRefreshing={isFetchingStatement}
-        onDownload={onDownloadStatement}
-        onRefresh={onRefresh}
-        onViewChange={onViewChange}
-        subtitle="Debits, credits, and running balance over a date range"
-        view={view}
-        showDownload={false}
-      />
+      <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-end gap-2">
+        {walletFilter}
+        <DateRangePicker
+          className="w-auto"
+          helperText="Select a range of up to 1 month."
+          id="statement-date-range"
+          onValueChange={handleDateRangeChange}
+          value={selectedDateRange}
+          variant="outline"
+        />
+        <Button
+          disabled={isDownloadDisabled}
+          onClick={onDownloadStatement}
+          size="sm"
+          variant="outline"
+        >
+          <Download className="size-4" />
+          Export
+        </Button>
+        <Button disabled={isFetchingStatement} onClick={onRefresh} size="sm" variant="outline">
+          <RotateCw className={isFetchingStatement ? "size-4 animate-spin" : "size-4"} />
+        </Button>
+      </CardHeader>
 
       <CardContent className="flex min-h-0 flex-1 flex-col gap-4">
         <div className="min-h-0 flex-1 overflow-hidden rounded-lg border">
           {shouldShowState ? (
             <div className="flex h-full min-h-72 items-center justify-center px-4 py-10 text-center">
-              {rangeError ? (
+              {noWalletSelected ? (
+                <div className="flex flex-col items-center gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-full bg-muted">
+                    <FileSpreadsheet className="size-5 text-muted-foreground" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-foreground">Select a wallet</p>
+                    <p className="text-xs text-muted-foreground">
+                      Choose a wallet to view its statement.
+                    </p>
+                  </div>
+                </div>
+              ) : rangeError ? (
                 <div className="flex flex-col items-center gap-3">
                   <div className="flex size-10 items-center justify-center rounded-full bg-amber-500/15 dark:bg-amber-500/25">
                     <AlertTriangle className="size-5 text-amber-700 dark:text-amber-300" />

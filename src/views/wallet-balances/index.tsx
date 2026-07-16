@@ -32,7 +32,7 @@ export function WalletBalancesView() {
   const shouldShowState = isInitialLoading || walletsQuery.isError || wallets.length === 0;
 
   function openWalletDetails(wallet: Wallet) {
-    router.push(`/balances/${encodeURIComponent(wallet.accountNo)}`);
+    router.push(`/statements?wallet=${encodeURIComponent(wallet.accountNo)}`);
   }
 
   async function refreshDashboard() {
@@ -129,7 +129,7 @@ export function WalletBalancesView() {
 
                   return (
                     <Card
-                      aria-label={`Open transactions for ${wallet.accountName}`}
+                      aria-label={`Open statement for ${wallet.accountName}`}
                       className="min-h-50 cursor-pointer gap-1 border border-border/70 bg-surface py-4 shadow-none transition-[border-color,box-shadow] hover:border-border hover:shadow-[var(--surface-shadow)] dark:border-white/10 dark:bg-secondary dark:hover:border-white/15 dark:hover:shadow-[0_0_24px_0_rgba(255,255,255,0.04)]"
                       key={wallet.id}
                       onClick={() => {

@@ -1,37 +1,37 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight, Filter, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Filter, Loader2, RotateCw } from "lucide-react";
 import * as React from "react";
-import type { CollectionHistoryResult, CollectionHistoryRow } from "@/domains/collection/history";
+import type {
+  DisbursementHistoryResult,
+  DisbursementHistoryRow,
+} from "@/domains/disbursement/history";
+import { StatusBadge } from "@/shared/components/status-badge";
 import { AmountValue } from "@/shared/components/ui/amount-value";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { CardContent } from "@/shared/components/ui/card";
+import { CardContent, CardHeader } from "@/shared/components/ui/card";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { DataTable } from "@/shared/components/ui/data-table";
 import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
 import { useFormatDateTimeWithSeconds } from "@/shared/lib/date/timezone";
-import type { WalletHistoryView } from "../../types";
-import { WalletHistoryHeader } from "../wallet-history-header";
 
-type CollectionHistoryTableProps = {
+type DisbursementsTableProps = {
   activeFilterCount: number;
-  history: CollectionHistoryResult;
+  history: DisbursementHistoryResult;
   historyError: Error | null;
   isFetchingHistory: boolean;
   onClearFilters: () => void;
   onDownloadHistory: () => void;
   onLimitChange: (limit: number) => void;
   onOpenFilters: () => void;
-  onOpenTransaction: (transaction: CollectionHistoryRow) => void;
+  onOpenTransaction: (transaction: DisbursementHistoryRow) => void;
   onPageChange: (page: number) => void;
   onRefresh: () => void;
   onRetry: () => void;
-  onViewChange: (view: WalletHistoryView) => void;
-  view: WalletHistoryView;
   walletCurrency: string | null;
 };
 
-const COLLECTION_HISTORY_COLUMN_CONTROLS_ID = "collection-history-column-controls";
+const DISBURSEMENT_HISTORY_COLUMN_CONTROLS_ID = "disbursement-history-column-controls";
 
 function getVisiblePageNumbers(currentPage: number, totalPages: number) {
   if (totalPages <= 0) {
@@ -66,7 +66,7 @@ function CopyableOptionalValue({ value }: { value: string | null | undefined }) 
     return <span>{resolved}</span>;
   }
 
-  return <CopyableValue className="" compact value={resolved} />;
+  return <CopyableValue compact value={resolved} />;
 }
 
 function TruncatedValue({
@@ -85,37 +85,7 @@ function TruncatedValue({
   );
 }
 
-function StatusBadge({
-  category,
-  value,
-}: {
-  category: CollectionHistoryRow["statusCategory"];
-  value: string;
-}) {
-  if (category === "success") {
-    return (
-      <Badge className="bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-        {value}
-      </Badge>
-    );
-  }
-
-  if (category === "pending") {
-    return (
-      <Badge className="bg-gray-500/15 text-gray-700 dark:bg-gray-500/20 dark:text-gray-300">
-        {value}
-      </Badge>
-    );
-  }
-
-  return (
-    <Badge className="bg-rose-500/15 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
-      {value}
-    </Badge>
-  );
-}
-
-export function CollectionHistoryTable({
+export function DisbursementsTable({
   activeFilterCount,
   history,
   historyError,
@@ -128,12 +98,10 @@ export function CollectionHistoryTable({
   onPageChange,
   onRefresh,
   onRetry,
-  onViewChange,
-  view,
   walletCurrency,
-}: CollectionHistoryTableProps) {
+}: DisbursementsTableProps) {
   const fmtDateTime = useFormatDateTimeWithSeconds();
-  const collectionHistoryColumns = React.useMemo<ColumnDef<CollectionHistoryRow, unknown>[]>(
+  const disbursementHistoryColumns = React.useMemo<ColumnDef<DisbursementHistoryRow, unknown>[]>(
     () => [
       {
         cell: ({ row }) => (history.page - 1) * history.limit + row.index + 1,
@@ -170,19 +138,21 @@ export function CollectionHistoryTable({
       },
       {
         cell: ({ row }) => (
-          <StatusBadge category={row.original.statusCategory} value={row.original.status} />
+          <StatusBadge category={row.original.statusCategory}>
+            {row.original.statusCodeText}
+          </StatusBadge>
         ),
         header: "Status".toUpperCase(),
-        id: "status",
-        maxSize: 220,
+        id: "statusCodeText",
+        maxSize: 240,
         meta: { label: "Status" },
-        minSize: 160,
-        size: 160,
+        minSize: 176,
+        size: 176,
       },
       {
-        cell: ({ row }) => <TruncatedValue value={row.original.channel} />,
+        cell: ({ row }) => <TruncatedValue value={row.original.serviceCode} />,
         header: "Channel".toUpperCase(),
-        id: "channel",
+        id: "serviceCode",
         maxSize: 208,
         meta: { label: "Channel" },
         minSize: 176,
@@ -192,24 +162,35 @@ export function CollectionHistoryTable({
         cell: ({ row }) => <CopyableValue compact value={row.original.msisdn} />,
         header: "Account Number".toUpperCase(),
         id: "msisdn",
-        maxSize: 220,
+        maxSize: 240,
         meta: { label: "Account Number" },
-        minSize: 144,
-        size: 144,
+        minSize: 160,
+        size: 160,
       },
       {
-        cell: ({ row }) => <CopyableValue compact value={row.original.reference} />,
-        header: "Payment Reference".toUpperCase(),
-        id: "reference",
+        cell: ({ row }) => (
+          <TruncatedValue className="max-w-52" value={row.original.recipientNames} />
+        ),
+        header: "Payee Name".toUpperCase(),
+        id: "recipientNames",
+        maxSize: 208,
+        meta: { label: "Payee Name" },
+        minSize: 176,
+        size: 192,
+      },
+      {
+        cell: ({ row }) => <CopyableValue compact value={row.original.transactionRef} />,
+        header: "Partner Reference".toUpperCase(),
+        id: "transactionRef",
         maxSize: 260,
-        meta: { label: "Payment Reference" },
+        meta: { label: "Partner Reference" },
         minSize: 176,
         size: 176,
       },
       {
-        cell: ({ row }) => <CopyableOptionalValue value={row.original.partnerReference} />,
+        cell: ({ row }) => <CopyableOptionalValue value={row.original.beepTransactionId} />,
         header: "Channel Reference".toUpperCase(),
-        id: "partnerReference",
+        id: "beepTransactionId",
         maxSize: 260,
         meta: { label: "Channel Reference" },
         minSize: 176,
@@ -260,13 +241,6 @@ export function CollectionHistoryTable({
         minSize: 224,
         size: 288,
       },
-      {
-        cell: ({ row }) => row.original.payerName,
-        header: "Payer Name".toUpperCase(),
-        id: "payerName",
-        meta: { label: "Payer Name" },
-        minSize: 144,
-      },
     ],
     [fmtDateTime, history.limit, history.page, walletCurrency],
   );
@@ -283,32 +257,32 @@ export function CollectionHistoryTable({
 
   return (
     <>
-      <WalletHistoryHeader
-        contextualControls={
-          <>
-            <span className="contents" id={COLLECTION_HISTORY_COLUMN_CONTROLS_ID} />
-            <Button onClick={onOpenFilters} size="sm" variant="outline">
-              <Filter className="size-4" />
-              Filters
-              {activeFilterCount ? (
-                <Badge
-                  className="ml-1 border-primary/20 bg-primary/10 text-primary"
-                  variant="outline"
-                >
-                  {activeFilterCount}
-                </Badge>
-              ) : null}
-            </Button>
-          </>
-        }
-        downloadLabel="Download"
-        isRefreshing={isFetchingHistory}
-        onDownload={onDownloadHistory}
-        onRefresh={onRefresh}
-        onViewChange={onViewChange}
-        subtitle="Transaction history for this wallet"
-        view={view}
-      />
+      <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="contents" id={DISBURSEMENT_HISTORY_COLUMN_CONTROLS_ID} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={onOpenFilters} size="sm" variant="outline">
+            <Filter className="size-4" />
+            Filters
+            {activeFilterCount ? (
+              <Badge
+                className="ml-1 border-primary/20 bg-primary/10 text-primary"
+                variant="outline"
+              >
+                {activeFilterCount}
+              </Badge>
+            ) : null}
+          </Button>
+          <Button onClick={onDownloadHistory} size="sm" variant="outline">
+            <Download className="size-4" />
+            Download
+          </Button>
+          <Button disabled={isFetchingHistory} onClick={onRefresh} size="sm" variant="outline">
+            <RotateCw className={isFetchingHistory ? "size-4 animate-spin" : "size-4"} />
+          </Button>
+        </div>
+      </CardHeader>
 
       <CardContent className="flex min-h-0 flex-1 flex-col gap-4">
         <div className="min-h-0 flex-1 overflow-hidden rounded-lg border">
@@ -340,8 +314,8 @@ export function CollectionHistoryTable({
                   <div className="space-y-1">
                     <p className="text-sm font-medium text-foreground">
                       {activeFilterCount > 0
-                        ? "No transactions match your filters."
-                        : "No transactions on this wallet yet."}
+                        ? "No disbursements match your filters."
+                        : "No disbursements yet."}
                     </p>
                   </div>
 
@@ -355,13 +329,13 @@ export function CollectionHistoryTable({
             </div>
           ) : (
             <DataTable
-              columnControlsId={COLLECTION_HISTORY_COLUMN_CONTROLS_ID}
-              columns={collectionHistoryColumns}
+              columnControlsId={DISBURSEMENT_HISTORY_COLUMN_CONTROLS_ID}
+              columns={disbursementHistoryColumns}
               data={history.rows}
               getRowId={(transaction) => transaction.id}
               layoutVersion={2}
               onRowClick={onOpenTransaction}
-              tableId="collection-history"
+              tableId="disbursement-history"
             />
           )}
         </div>

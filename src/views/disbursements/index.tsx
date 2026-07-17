@@ -50,7 +50,7 @@ export function DisbursementsView() {
 
   return (
     <>
-      <PageTopbar meta={<span>All disbursements across your wallets</span>} title="Disbursements" />
+      <PageTopbar meta={<span>Outgoing payments from your wallets</span>} title="Disbursements" />
       <div className="flex flex-1 flex-col overflow-visible p-4">
         <Card className="flex min-h-0 flex-1 flex-col shadow-[var(--card-glow)]">
           <DisbursementsTable

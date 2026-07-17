@@ -50,7 +50,7 @@ export function CollectionsView() {
 
   return (
     <>
-      <PageTopbar meta={<span>All collections across your wallets</span>} title="Collections" />
+      <PageTopbar meta={<span>Incoming payments to your wallets</span>} title="Collections" />
       <div className="flex flex-1 flex-col overflow-visible p-4">
         <Card className="flex min-h-0 flex-1 flex-col shadow-[var(--card-glow)]">
           <CollectionsTable

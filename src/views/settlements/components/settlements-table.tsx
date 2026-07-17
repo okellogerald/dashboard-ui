@@ -1,14 +1,25 @@
 "use client";
 
-import type { ColumnDef } from "@tanstack/react-table";
 import type { Settlement } from "@temboplus/tembo-dashboard";
-import { Check, X } from "lucide-react";
-import * as React from "react";
-import { WalletQueries } from "@/domains/wallet/queries";
+import { Check, EllipsisVertical, Eye, X } from "lucide-react";
 import { SettlementStatusBadge } from "@/shared/components/settlement-status-badge";
 import { AmountValue } from "@/shared/components/ui/amount-value";
 import { Button } from "@/shared/components/ui/button";
-import { DataTable } from "@/shared/components/ui/data-table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/shared/components/ui/dropdown-menu";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/components/ui/table";
 import { useFormatDateTimeWithSeconds } from "@/shared/lib/date/timezone";
 
 // Settlement payloads carry no currency; the settlement API operates in TZS.
@@ -16,157 +27,140 @@ const SETTLEMENT_CURRENCY = "TZS";
 
 type SettlementsTableProps = {
   canAction: boolean;
-  columnControlsId?: string;
   onApprove: (settlement: Settlement) => void;
   onOpenSettlement: (settlement: Settlement) => void;
   onReject: (settlement: Settlement) => void;
   settlements: Settlement[];
 };
 
+type SettlementActionsMenuProps = Pick<
+  SettlementsTableProps,
+  "canAction" | "onApprove" | "onOpenSettlement" | "onReject"
+> & {
+  settlement: Settlement;
+};
+
+function SettlementActionsMenu({
+  canAction,
+  onApprove,
+  onOpenSettlement,
+  onReject,
+  settlement,
+}: SettlementActionsMenuProps) {
+  const isPending = settlement.isPending();
+  const canUpdate = canAction && isPending;
+  const disabledReason = isPending
+    ? "Your role does not permit actioning settlements"
+    : "Only pending settlements can be actioned";
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label="Open settlement actions"
+        onClick={(event) => {
+          event.stopPropagation();
+        }}
+        render={<Button size="icon-sm" variant="ghost" />}
+        title="Open settlement actions"
+      >
+        <EllipsisVertical aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        className="min-w-44"
+        onClick={(event) => {
+          event.stopPropagation();
+        }}
+      >
+        <DropdownMenuGroup>
+          <DropdownMenuItem onClick={() => onOpenSettlement(settlement)}>
+            <Eye aria-hidden="true" />
+            View Details
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={!canUpdate}
+            onClick={() => onApprove(settlement)}
+            title={canUpdate ? "Approve settlement" : disabledReason}
+          >
+            <Check aria-hidden="true" />
+            Approve
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={!canUpdate}
+            onClick={() => onReject(settlement)}
+            title={canUpdate ? "Reject settlement" : disabledReason}
+            variant="destructive"
+          >
+            <X aria-hidden="true" />
+            Reject
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function SettlementsTable({
   canAction,
-  columnControlsId,
   onApprove,
   onOpenSettlement,
   onReject,
   settlements,
 }: SettlementsTableProps) {
   const fmtDateTime = useFormatDateTimeWithSeconds();
-  const walletsQuery = WalletQueries.useFetchAllWallets();
-
-  const walletNamesByAccountNo = React.useMemo(() => {
-    const map = new Map<string, string>();
-    for (const wallet of walletsQuery.data ?? []) {
-      map.set(wallet.accountNo, wallet.accountName);
-    }
-    return map;
-  }, [walletsQuery.data]);
-
-  const columns = React.useMemo<ColumnDef<Settlement, unknown>[]>(
-    () => [
-      {
-        accessorKey: "createdAt",
-        cell: ({ row }) => (
-          <span className="whitespace-nowrap">{fmtDateTime(row.original.createdAt)}</span>
-        ),
-        header: "Created",
-        meta: { label: "Created" },
-        size: 190,
-      },
-      {
-        accessorKey: "description",
-        cell: ({ row }) => (
-          <span className="block truncate" title={row.original.description}>
-            {row.original.description}
-          </span>
-        ),
-        header: "Description",
-        meta: { label: "Description" },
-        size: 280,
-      },
-      {
-        accessorKey: "accountNo",
-        cell: ({ row }) => {
-          const name = walletNamesByAccountNo.get(row.original.accountNo);
-          return (
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="block w-full truncate" title={name}>
-                {name}
-              </span>
-            </div>
-          );
-        },
-        header: "Wallet",
-        meta: { label: "Source Wallet" },
-        size: 200,
-      },
-      {
-        accessorKey: "amount",
-        cell: ({ row }) => (
-          <AmountValue amount={row.original.amount.numericValue} currency={SETTLEMENT_CURRENCY} />
-        ),
-        header: "Amount",
-        meta: { align: "right", label: "Amount" },
-        size: 150,
-      },
-      {
-        accessorKey: "status",
-        cell: ({ row }) => <SettlementStatusBadge status={row.original.status} />,
-        header: "Status",
-        meta: { align: "center", label: "Status" },
-        size: 110,
-      },
-      {
-        accessorKey: "actionedAt",
-        cell: ({ row }) =>
-          row.original.actionedAt ? (
-            <span className="whitespace-nowrap">{fmtDateTime(row.original.actionedAt)}</span>
-          ) : (
-            <span>—</span>
-          ),
-        header: "Actioned",
-        meta: { label: "Actioned" },
-        size: 190,
-      },
-      {
-        cell: ({ row }) =>
-          row.original.isPending() ? (
-            <div className="flex items-center justify-end gap-1.5">
-              <Button
-                disabled={!canAction}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onApprove(row.original);
-                }}
-                size="sm"
-                title={
-                  canAction
-                    ? "Approve settlement"
-                    : "Your role does not permit approving settlements"
-                }
-                variant="outline"
-              >
-                <Check className="size-3.5" />
-                Approve
-              </Button>
-              <Button
-                className="text-rose-600 hover:text-rose-600 dark:text-rose-400 dark:hover:text-rose-400"
-                disabled={!canAction}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onReject(row.original);
-                }}
-                size="sm"
-                title={
-                  canAction
-                    ? "Reject settlement"
-                    : "Your role does not permit rejecting settlements"
-                }
-                variant="outline"
-              >
-                <X className="size-3.5" />
-                Reject
-              </Button>
-            </div>
-          ) : null,
-        enableResizing: false,
-        header: "Actions",
-        id: "actions",
-        meta: { align: "right", label: "Actions" },
-        size: 200,
-      },
-    ],
-    [canAction, fmtDateTime, onApprove, onReject, walletNamesByAccountNo],
-  );
 
   return (
-    <DataTable
-      columnControlsId={columnControlsId}
-      columns={columns}
-      data={settlements}
-      getRowId={(settlement) => settlement.id}
-      onRowClick={onOpenSettlement}
-      tableId="settlements"
-    />
+    <div className="h-full overflow-auto">
+      <Table className="min-w-180 table-auto">
+        <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)] dark:bg-secondary dark:shadow-[0_1px_0_rgba(255,255,255,0.05)]">
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="w-18 text-center">#</TableHead>
+            <TableHead className="min-w-44">{"Created".toUpperCase()}</TableHead>
+            <TableHead className="min-w-64">{"Description".toUpperCase()}</TableHead>
+            <TableHead className="min-w-36 text-right">{"Amount".toUpperCase()}</TableHead>
+            <TableHead className="min-w-28 text-center">{"Status".toUpperCase()}</TableHead>
+            <TableHead className="w-20 text-right">{"Actions".toUpperCase()}</TableHead>
+          </TableRow>
+        </TableHeader>
+
+        <TableBody>
+          {settlements.map((settlement, index) => (
+            <TableRow
+              className="cursor-pointer"
+              key={settlement.id}
+              onClick={() => onOpenSettlement(settlement)}
+            >
+              <TableCell className="text-center tabular-nums">{index + 1}</TableCell>
+              <TableCell className="whitespace-nowrap">
+                {fmtDateTime(settlement.createdAt)}
+              </TableCell>
+              <TableCell className="min-w-64 max-w-96">
+                <span className="block truncate" title={settlement.description}>
+                  {settlement.description}
+                </span>
+              </TableCell>
+              <TableCell className="text-right">
+                <AmountValue
+                  amount={settlement.amount.numericValue}
+                  currency={SETTLEMENT_CURRENCY}
+                />
+              </TableCell>
+              <TableCell className="text-center">
+                <SettlementStatusBadge status={settlement.status} />
+              </TableCell>
+              <TableCell className="text-right">
+                <SettlementActionsMenu
+                  canAction={canAction}
+                  onApprove={onApprove}
+                  onOpenSettlement={onOpenSettlement}
+                  onReject={onReject}
+                  settlement={settlement}
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   );
 }

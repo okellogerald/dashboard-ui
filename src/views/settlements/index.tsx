@@ -18,7 +18,6 @@ import { WalletQueries } from "@/domains/wallet/queries";
 import { useActionSettlement } from "@/flows/action-settlement";
 import { useInitiateSettlement } from "@/flows/initiate-settlement";
 import { useViewSettlementDetails } from "@/flows/view-settlement-details";
-import { useViewSettlementInfo } from "@/flows/view-settlement-info";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/shared/components/ui/card";
@@ -28,7 +27,6 @@ import { SettlementsTopbar } from "@/views/settlements/components/settlements-to
 
 const EMPTY_SETTLEMENTS: Settlement[] = [];
 const EMPTY_WALLETS: Wallet[] = [];
-const SETTLEMENTS_COLUMN_CONTROLS_ID = "settlements-column-controls";
 
 export function SettlementsView() {
   const queryClient = useQueryClient();
@@ -107,40 +105,33 @@ export function SettlementsView() {
       />
       <div className="h-full overflow-visible p-4">
         <Card className="flex h-full gap-2 min-h-0 flex-1 flex-col shadow-[var(--card-glow)]">
-          <CardHeader className="flex shrink-0 flex-col gap-4">
-            <div className="flex w-full items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="contents" id={SETTLEMENTS_COLUMN_CONTROLS_ID} />
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button onClick={openFiltersPanel} size="sm" variant="outline">
-                  <Filter className="size-4" />
-                  Filters
-                  {activeFilterCount ? (
-                    <Badge
-                      className="ml-1 border-primary/20 bg-primary/10 text-primary"
-                      variant="outline"
-                    >
-                      {activeFilterCount}
-                    </Badge>
-                  ) : null}
-                </Button>
-                <Button
-                  aria-label="Refresh settlements"
-                  disabled={settlementsQuery.isFetching}
-                  onClick={() => {
-                    void refreshSettlements();
-                  }}
-                  size="sm"
-                  title="Refresh settlements"
+          <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-end gap-2">
+            <Button onClick={openFiltersPanel} size="sm" variant="outline">
+              <Filter className="size-4" />
+              Filters
+              {activeFilterCount ? (
+                <Badge
+                  className="ml-1 border-primary/20 bg-primary/10 text-primary"
                   variant="outline"
                 >
-                  <RotateCw
-                    className={settlementsQuery.isFetching ? "size-4 animate-spin" : "size-4"}
-                  />
-                </Button>
-              </div>
-            </div>
+                  {activeFilterCount}
+                </Badge>
+              ) : null}
+            </Button>
+            <Button
+              aria-label="Refresh settlements"
+              disabled={settlementsQuery.isFetching}
+              onClick={() => {
+                void refreshSettlements();
+              }}
+              size="sm"
+              title="Refresh settlements"
+              variant="outline"
+            >
+              <RotateCw
+                className={settlementsQuery.isFetching ? "size-4 animate-spin" : "size-4"}
+              />
+            </Button>
           </CardHeader>
 
           <CardContent className="flex min-h-0 flex-1 flex-col gap-4">
@@ -201,7 +192,6 @@ export function SettlementsView() {
               ) : (
                 <SettlementsTable
                   canAction={canAction}
-                  columnControlsId={SETTLEMENTS_COLUMN_CONTROLS_ID}
                   onApprove={approveSettlement}
                   onOpenSettlement={openSettlement}
                   onReject={rejectSettlement}

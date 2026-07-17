@@ -80,15 +80,7 @@ export function ViewSettlementDetailsLayout({
     },
     {
       label: "Source Wallet",
-      value: (
-        <div className="flex flex-col gap-0.5">
-          <CopyableValue
-            className={sourceWallet ? "text-xs text-muted-foreground" : undefined}
-            compact={false}
-            value={settlement.accountNo}
-          />
-        </div>
-      ),
+      value: sourceWallet?.accountName,
     },
     { label: "Description", value: resolveText(settlement.description) },
     {

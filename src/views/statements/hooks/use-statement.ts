@@ -8,7 +8,7 @@ import type { WalletStatementRange } from "@/domains/wallet/types";
 import { inclusiveDayCount, statementDefaultRange, toDateInputValue } from "@/shared/lib/date/date";
 import { UserPreferences } from "@/shared/lib/user-preferences";
 
-const DEFAULT_PAGE_SIZE = 10;
+const DEFAULT_PAGE_SIZE = 12;
 const MAX_RANGE_DAYS = 31;
 
 function getDefaultRange(): WalletStatementRange {

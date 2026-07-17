@@ -70,7 +70,7 @@ export function SettlementsTable({
           const name = walletNamesByAccountNo.get(row.original.accountNo);
           return (
             <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="" title={name}>
+              <span className="block w-full truncate" title={name}>
                 {name}
               </span>
             </div>

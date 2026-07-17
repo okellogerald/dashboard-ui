@@ -107,7 +107,7 @@ export const INITIAL_DISBURSEMENT_HISTORY_FILTERS: DisbursementHistoryFilters = 
   id: "",
   idIn: [],
   includeTime: false,
-  limit: 10,
+  limit: 12,
   maxAmount: "",
   minAmount: "",
   msisdn: "",

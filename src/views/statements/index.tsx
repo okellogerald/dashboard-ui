@@ -7,6 +7,7 @@ import { useDownloadStatement } from "@/flows/download-statement";
 import { PageTopbar } from "@/shared/components/page-topbar";
 import { Card } from "@/shared/components/ui/card";
 import { WalletSelect } from "@/shared/components/wallet-select";
+import { UserPreferences } from "@/shared/lib/user-preferences";
 import { StatementTable } from "./components/statement-table";
 import { useStatement } from "./hooks/use-statement";
 
@@ -18,6 +19,24 @@ export function StatementsView({ initialAccountNo }: { initialAccountNo: string 
 
   const [selectedAccountNo, setSelectedAccountNo] = React.useState<string | null>(initialAccountNo);
   const selectedWallet = wallets.find((wallet) => wallet.accountNo === selectedAccountNo) ?? null;
+
+  // An explicit ?wallet= param wins and is remembered; otherwise restore the
+  // last-used wallet so landing on Statements doesn't start from scratch.
+  React.useEffect(() => {
+    if (initialAccountNo) {
+      UserPreferences.setLastStatementWallet(initialAccountNo);
+      return;
+    }
+    const stored = UserPreferences.getLastStatementWallet();
+    if (stored) {
+      setSelectedAccountNo(stored);
+    }
+  }, [initialAccountNo]);
+
+  function handleWalletChange(accountNo: string | null) {
+    setSelectedAccountNo(accountNo);
+    UserPreferences.setLastStatementWallet(accountNo);
+  }
 
   const downloadStatement = useDownloadStatement();
 
@@ -77,8 +96,8 @@ export function StatementsView({ initialAccountNo }: { initialAccountNo: string 
             walletFilter={
               <WalletSelect
                 aria-label="Select wallet for statement"
-                className="h-8! text-primary!"
-                onChange={setSelectedAccountNo}
+                className="h-8! max-w-56 text-primary!"
+                onChange={handleWalletChange}
                 placeholder="Select Wallet"
                 value={selectedAccountNo}
                 wallets={wallets}

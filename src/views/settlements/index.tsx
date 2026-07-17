@@ -1,14 +1,20 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import type { Settlement } from "@temboplus/tembo-dashboard";
-import { SETTLEMENT_ACTION, SETTLEMENT_STATUS } from "@temboplus/tembo-dashboard";
-import { Landmark, Loader2 } from "lucide-react";
+import type { Settlement, Wallet } from "@temboplus/tembo-dashboard";
+import { SETTLEMENT_ACTION } from "@temboplus/tembo-dashboard";
+import { Filter, Landmark, Loader2, RotateCw } from "lucide-react";
 import * as React from "react";
 import { AuthQueries } from "@/domains/auth/queries";
+import {
+  getSettlementActiveFilterCount,
+  INITIAL_SETTLEMENT_FILTERS,
+  type SettlementFilterState,
+  settlementMatchesFilters,
+} from "@/domains/settlement/filters";
 import { canActionSettlement, canInitiateSettlement } from "@/domains/settlement/permissions";
 import { SettlementQueries, settlementQueryKeys } from "@/domains/settlement/queries";
-import { SETTLEMENT_STATUS_FILTERS, type SettlementStatusFilter } from "@/domains/settlement/types";
+import { WalletQueries } from "@/domains/wallet/queries";
 import { useActionSettlement } from "@/flows/action-settlement";
 import { useInitiateSettlement } from "@/flows/initiate-settlement";
 import { useViewSettlementDetails } from "@/flows/view-settlement-details";
@@ -16,11 +22,12 @@ import { useViewSettlementInfo } from "@/flows/view-settlement-info";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/shared/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
+import { SettlementsFiltersSheet } from "@/views/settlements/components/settlements-filters-sheet";
 import { SettlementsTable } from "@/views/settlements/components/settlements-table";
 import { SettlementsTopbar } from "@/views/settlements/components/settlements-topbar";
 
 const EMPTY_SETTLEMENTS: Settlement[] = [];
+const EMPTY_WALLETS: Wallet[] = [];
 const SETTLEMENTS_COLUMN_CONTROLS_ID = "settlements-column-controls";
 
 export function SettlementsView() {
@@ -31,29 +38,46 @@ export function SettlementsView() {
   const viewSettlementDetails = useViewSettlementDetails();
   const viewSettlementInfo = useViewSettlementInfo();
 
-  const [statusFilter, setStatusFilter] = React.useState<SettlementStatusFilter>("ALL");
+  const [filters, setFilters] = React.useState<SettlementFilterState>(INITIAL_SETTLEMENT_FILTERS);
+  const [draftFilters, setDraftFilters] = React.useState<SettlementFilterState>(
+    INITIAL_SETTLEMENT_FILTERS,
+  );
+  const [isFiltersOpen, setIsFiltersOpen] = React.useState(false);
 
-  // Always fetch the full list so the Pending tab count stays available on
-  // every tab; status filtering happens client-side.
+  // Fetch the full list once; all filtering (wallet, amount, status) happens
+  // client-side through the filter sheet.
   const settlementsQuery = SettlementQueries.useFetchSettlements();
   const allSettlements = settlementsQuery.data ?? EMPTY_SETTLEMENTS;
 
+  const walletsQuery = WalletQueries.useFetchAllWallets();
+  const wallets = walletsQuery.data ?? EMPTY_WALLETS;
+
+  const activeFilterCount = getSettlementActiveFilterCount(filters);
+
   const settlements = React.useMemo(
-    () =>
-      statusFilter === "ALL"
-        ? allSettlements
-        : allSettlements.filter((settlement) => settlement.status === statusFilter),
-    [allSettlements, statusFilter],
+    () => allSettlements.filter((settlement) => settlementMatchesFilters(settlement, filters)),
+    [allSettlements, filters],
   );
+
+  function openFiltersPanel() {
+    setDraftFilters(filters);
+    setIsFiltersOpen(true);
+  }
+
+  function applyFilters() {
+    setFilters(draftFilters);
+    setIsFiltersOpen(false);
+  }
+
+  function resetFilters() {
+    setDraftFilters(INITIAL_SETTLEMENT_FILTERS);
+    setFilters(INITIAL_SETTLEMENT_FILTERS);
+    setIsFiltersOpen(false);
+  }
 
   const user = sessionQuery.data;
   const canInitiate = canInitiateSettlement(user);
   const canAction = canActionSettlement(user);
-
-  const pendingCount = React.useMemo(
-    () => allSettlements.filter((settlement) => settlement.isPending()).length,
-    [allSettlements],
-  );
 
   const isInitialLoading = settlementsQuery.isLoading;
   const shouldShowState = isInitialLoading || settlementsQuery.isError || settlements.length === 0;
@@ -78,12 +102,8 @@ export function SettlementsView() {
     <>
       <SettlementsTopbar
         canInitiate={canInitiate}
-        isRefreshing={settlementsQuery.isFetching}
         onInitiate={() => {
           void initiateSettlement.start();
-        }}
-        onRefresh={() => {
-          void refreshSettlements();
         }}
         onShowInfo={() => {
           void viewSettlementInfo.start();
@@ -92,35 +112,37 @@ export function SettlementsView() {
       <div className="h-full overflow-visible p-4">
         <Card className="flex h-full gap-2 min-h-0 flex-1 flex-col shadow-[var(--card-glow)]">
           <CardHeader className="flex shrink-0 flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Tabs
-                onValueChange={(next) => {
-                  setStatusFilter(next as SettlementStatusFilter);
-                }}
-                value={statusFilter}
-              >
-                <TabsList className="h-7" variant="line">
-                  {SETTLEMENT_STATUS_FILTERS.map((filter) => (
-                    <TabsTrigger
-                      className="h-7 px-1 text-sm font-medium"
-                      key={filter.value}
-                      value={filter.value}
-                    >
-                      {filter.label}
-                      {filter.value === SETTLEMENT_STATUS.PENDING && pendingCount > 0 ? (
-                        <Badge className="ml-1 bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
-                          {pendingCount}
-                        </Badge>
-                      ) : null}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </Tabs>
-            </div>
-
-            <div className="flex w-full justify-between">
+            <div className="flex w-full items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="contents" id={SETTLEMENTS_COLUMN_CONTROLS_ID} />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button onClick={openFiltersPanel} size="sm" variant="outline">
+                  <Filter className="size-4" />
+                  Filters
+                  {activeFilterCount ? (
+                    <Badge
+                      className="ml-1 border-primary/20 bg-primary/10 text-primary"
+                      variant="outline"
+                    >
+                      {activeFilterCount}
+                    </Badge>
+                  ) : null}
+                </Button>
+                <Button
+                  aria-label="Refresh settlements"
+                  disabled={settlementsQuery.isFetching}
+                  onClick={() => {
+                    void refreshSettlements();
+                  }}
+                  size="sm"
+                  title="Refresh settlements"
+                  variant="outline"
+                >
+                  <RotateCw
+                    className={settlementsQuery.isFetching ? "size-4 animate-spin" : "size-4"}
+                  />
+                </Button>
               </div>
             </div>
           </CardHeader>
@@ -162,16 +184,21 @@ export function SettlementsView() {
 
                       <div className="space-y-1">
                         <p className="text-sm font-medium text-foreground">
-                          {statusFilter === "ALL"
-                            ? "No settlements yet."
-                            : "No settlements match this status."}
+                          {activeFilterCount > 0
+                            ? "No settlements match your filters."
+                            : "No settlements yet."}
                         </p>
-                        {statusFilter === "ALL" ? (
+                        {activeFilterCount === 0 ? (
                           <p className="text-xs text-muted-foreground">
                             Settlements you initiate will appear here.
                           </p>
                         ) : null}
                       </div>
+                      {activeFilterCount > 0 ? (
+                        <Button onClick={resetFilters} size="sm" variant="outline">
+                          Clear filters
+                        </Button>
+                      ) : null}
                     </div>
                   )}
                 </div>
@@ -195,6 +222,16 @@ export function SettlementsView() {
           </CardContent>
         </Card>
       </div>
+
+      <SettlementsFiltersSheet
+        draftFilters={draftFilters}
+        onApply={applyFilters}
+        onClose={() => setIsFiltersOpen(false)}
+        onReset={resetFilters}
+        open={isFiltersOpen}
+        setDraftFilters={setDraftFilters}
+        wallets={wallets}
+      />
     </>
   );
 }

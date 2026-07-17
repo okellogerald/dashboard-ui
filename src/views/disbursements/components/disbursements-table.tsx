@@ -109,7 +109,6 @@ export function DisbursementsTable({
         id: "rowNumber",
         maxSize: 88,
         meta: {
-          align: "center",
           cellClassName: "tabular-nums",
           label: "#",
         },

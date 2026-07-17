@@ -106,7 +106,6 @@ export function CollectionsTable({
         id: "rowNumber",
         maxSize: 88,
         meta: {
-          align: "center",
           cellClassName: "tabular-nums",
           label: "#",
         },

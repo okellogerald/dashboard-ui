@@ -199,6 +199,7 @@ export function AppSidebar({
           ) : null}
 
           <UserMenu
+            active={!collapsed && pathname.startsWith("/settings")}
             collapsed={collapsed}
             compactName={compactName}
             displayName={displayName}
@@ -310,6 +311,7 @@ function formatRole(role: string) {
 }
 
 function UserMenu({
+  active,
   collapsed,
   compactName,
   displayName,
@@ -319,6 +321,7 @@ function UserMenu({
   role,
   signingOut,
 }: {
+  active: boolean;
   collapsed: boolean;
   compactName: string;
   displayName: string;
@@ -331,9 +334,10 @@ function UserMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        aria-current={active ? "page" : undefined}
         className={cn(
           navItemClasses,
-          inactiveNavClasses,
+          active ? activeNavClasses : inactiveNavClasses,
           "text-left",
           collapsed && "justify-center px-0",
         )}

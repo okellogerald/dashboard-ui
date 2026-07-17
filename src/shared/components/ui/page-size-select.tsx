@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from "@/shared/components/ui/select";
 
-export const PAGE_SIZE_OPTIONS = [10, 15, 20, 30, 50] as const;
+export const PAGE_SIZE_OPTIONS = [12, 24, 36, 48] as const;
 
 type PageSizeSelectProps = {
   className?: string;

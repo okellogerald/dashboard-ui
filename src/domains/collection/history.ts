@@ -102,7 +102,7 @@ export const INITIAL_COLLECTION_HISTORY_FILTERS: CollectionHistoryFilters = {
   id: "",
   idIn: [],
   includeTime: false,
-  limit: 10,
+  limit: 12,
   maxAmount: "",
   minAmount: "",
   msisdn: "",

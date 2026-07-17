@@ -8,6 +8,8 @@ type SettlementStatusBadgeProps = {
 
 export function SettlementStatusBadge({ status }: SettlementStatusBadgeProps) {
   const info = SETTLEMENT_STATUS_INFO[status] ?? SETTLEMENT_STATUS_INFO[SETTLEMENT_STATUS.PENDING];
+  const category = status === SETTLEMENT_STATUS.PROCESSING ? "pending" : info.category;
+  const label = `${info.label.charAt(0).toLocaleUpperCase()}${info.label.slice(1).toLocaleLowerCase()}`;
 
-  return <StatusBadge category={info.category as StatusCategory}>{info.label}</StatusBadge>;
+  return <StatusBadge category={category as StatusCategory}>{label.toUpperCase()}</StatusBadge>;
 }

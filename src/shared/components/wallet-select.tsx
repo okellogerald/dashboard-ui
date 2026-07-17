@@ -69,12 +69,12 @@ export function WalletSelect({
       <SelectTrigger
         aria-label={ariaLabel}
         className={cn(
-          "w-fit border-border bg-background text-[0.8rem] text-foreground hover:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "w-fit border-transparent bg-background text-[0.8rem] text-foreground hover:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
           className,
         )}
         size="sm"
       >
-        <SelectValue placeholder={placeholder} />
+        <SelectValue className="block truncate" placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent align="start" alignItemWithTrigger={false} className="min-w-96 max-w-[24rem]">
         {allowAll ? (

@@ -51,10 +51,9 @@ export function ThemePicker({ className }: { className?: string }) {
           <Field className="w-auto" key={opt.value} orientation="horizontal">
             <RadioGroupItem id={`theme-${opt.value}`} value={opt.value} />
             <FieldLabel
-              className="flex cursor-pointer items-center gap-1.5 font-normal"
+              className="flex cursor-pointer items-center gap-1.5 font-normal text-sm"
               htmlFor={`theme-${opt.value}`}
             >
-              <Icon className="size-4 text-muted-foreground" />
               {opt.label}
             </FieldLabel>
           </Field>

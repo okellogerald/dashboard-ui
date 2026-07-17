@@ -3,7 +3,6 @@ import type {
   CREATE_SETTLEMENT_STATUS,
   Settlement,
 } from "@temboplus/tembo-dashboard";
-import { SETTLEMENT_STATUS } from "@temboplus/tembo-dashboard";
 
 export type SettlementJson = ReturnType<Settlement["toJSON"]>;
 
@@ -39,13 +38,3 @@ export type ActionSettlementResult = {
  * reject mismatches.
  */
 export const SETTLEMENT_CURRENCIES: readonly string[] = ["TZS", "KES"];
-
-/** UI filter for the settlements list. */
-export type SettlementStatusFilter = SETTLEMENT_STATUS | "ALL";
-
-export const SETTLEMENT_STATUS_FILTERS: { label: string; value: SettlementStatusFilter }[] = [
-  { label: "All", value: "ALL" },
-  { label: "Pending", value: SETTLEMENT_STATUS.PENDING },
-  { label: "Approved", value: SETTLEMENT_STATUS.APPROVED },
-  { label: "Rejected", value: SETTLEMENT_STATUS.REJECTED },
-];

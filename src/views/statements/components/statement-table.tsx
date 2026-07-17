@@ -275,10 +275,7 @@ export function StatementTable({
                     const debit = entry.amountDebited?.numericValue ?? null;
 
                     return (
-                      <TableRow
-                        className="even:bg-muted/30 dark:even:bg-white/[0.03]"
-                        key={`${entry.tranRefNo ?? "row"}-${index}`}
-                      >
+                      <TableRow key={`${entry.tranRefNo ?? "row"}-${index}`}>
                         <TableCell className="text-center tabular-nums">
                           {(page - 1) * limit + index + 1}
                         </TableCell>

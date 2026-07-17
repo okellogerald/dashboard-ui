@@ -12,6 +12,7 @@ export type UserTableLayout = {
 };
 
 const KEYS = {
+  lastStatementWallet: "temboplus.statement.last-wallet",
   sidebarCollapsed: "temboplus.sidebar.collapsed",
   tableLayouts: "temboplus.table-layouts",
   walletStatementRanges: "temboplus.wallet-statement.ranges",
@@ -154,6 +155,14 @@ export const UserPreferences = {
 
   setSidebarCollapsed(collapsed: boolean): void {
     write(KEYS.sidebarCollapsed, String(collapsed));
+  },
+
+  getLastStatementWallet(): string | null {
+    return read(KEYS.lastStatementWallet);
+  },
+
+  setLastStatementWallet(accountNo: string | null): void {
+    write(KEYS.lastStatementWallet, accountNo);
   },
 
   getWalletStatementRange(accountNo: string): WalletStatementRange | null {

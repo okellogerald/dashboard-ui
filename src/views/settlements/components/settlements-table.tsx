@@ -110,57 +110,50 @@ export function SettlementsTable({
   const fmtDateTime = useFormatDateTimeWithSeconds();
 
   return (
-    <div className="h-full overflow-auto">
-      <Table className="min-w-180 table-auto">
-        <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)] dark:bg-secondary dark:shadow-[0_1px_0_rgba(255,255,255,0.05)]">
-          <TableRow className="hover:bg-transparent">
-            <TableHead className="w-18 text-center">#</TableHead>
-            <TableHead className="min-w-44">{"Created".toUpperCase()}</TableHead>
-            <TableHead className="min-w-64">{"Description".toUpperCase()}</TableHead>
-            <TableHead className="min-w-36 text-right">{"Amount".toUpperCase()}</TableHead>
-            <TableHead className="min-w-28 text-center">{"Status".toUpperCase()}</TableHead>
-            <TableHead className="w-20 text-right">{"Actions".toUpperCase()}</TableHead>
-          </TableRow>
-        </TableHeader>
+    <Table className="min-w-180 table-auto" containerClassName="h-full">
+      <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)] dark:bg-secondary dark:shadow-[0_1px_0_rgba(255,255,255,0.05)]">
+        <TableRow className="hover:bg-transparent">
+          <TableHead className="w-18 text-center">#</TableHead>
+          <TableHead className="min-w-44">{"Created".toUpperCase()}</TableHead>
+          <TableHead className="min-w-64">{"Description".toUpperCase()}</TableHead>
+          <TableHead className="min-w-36 text-right">{"Amount".toUpperCase()}</TableHead>
+          <TableHead className="min-w-28 text-center">{"Status".toUpperCase()}</TableHead>
+          <TableHead className="w-20 text-right">{"Actions".toUpperCase()}</TableHead>
+        </TableRow>
+      </TableHeader>
 
-        <TableBody>
-          {settlements.map((settlement, index) => (
-            <TableRow
-              className="cursor-pointer"
-              key={settlement.id}
-              onClick={() => onOpenSettlement(settlement)}
-            >
-              <TableCell className="text-center tabular-nums">{index + 1}</TableCell>
-              <TableCell className="whitespace-nowrap">
-                {fmtDateTime(settlement.createdAt)}
-              </TableCell>
-              <TableCell className="min-w-64 max-w-96">
-                <span className="block truncate" title={settlement.description}>
-                  {settlement.description}
-                </span>
-              </TableCell>
-              <TableCell className="text-right">
-                <AmountValue
-                  amount={settlement.amount.numericValue}
-                  currency={SETTLEMENT_CURRENCY}
-                />
-              </TableCell>
-              <TableCell className="text-center">
-                <SettlementStatusBadge status={settlement.status} />
-              </TableCell>
-              <TableCell className="text-right">
-                <SettlementActionsMenu
-                  canAction={canAction}
-                  onApprove={onApprove}
-                  onOpenSettlement={onOpenSettlement}
-                  onReject={onReject}
-                  settlement={settlement}
-                />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+      <TableBody>
+        {settlements.map((settlement, index) => (
+          <TableRow
+            className="cursor-pointer"
+            key={settlement.id}
+            onClick={() => onOpenSettlement(settlement)}
+          >
+            <TableCell className="text-center tabular-nums">{index + 1}</TableCell>
+            <TableCell className="whitespace-nowrap">{fmtDateTime(settlement.createdAt)}</TableCell>
+            <TableCell className="min-w-64 max-w-96">
+              <span className="block truncate" title={settlement.description}>
+                {settlement.description}
+              </span>
+            </TableCell>
+            <TableCell className="text-right">
+              <AmountValue amount={settlement.amount.numericValue} currency={SETTLEMENT_CURRENCY} />
+            </TableCell>
+            <TableCell className="text-center">
+              <SettlementStatusBadge status={settlement.status} />
+            </TableCell>
+            <TableCell className="text-right">
+              <SettlementActionsMenu
+                canAction={canAction}
+                onApprove={onApprove}
+                onOpenSettlement={onOpenSettlement}
+                onReject={onReject}
+                settlement={settlement}
+              />
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }

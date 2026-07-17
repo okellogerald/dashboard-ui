@@ -253,57 +253,55 @@ export function StatementTable({
               )}
             </div>
           ) : (
-            <div className="h-full overflow-auto">
-              <Table className="min-w-350 table-auto">
-                <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)] dark:bg-secondary dark:shadow-[0_1px_0_rgba(255,255,255,0.05)]">
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className="w-18 text-center">#</TableHead>
-                    <TableHead className="min-w-44">{"Date".toUpperCase()}</TableHead>
-                    <TableHead className="min-w-24">{"Type".toUpperCase()}</TableHead>
-                    <TableHead className="w-44">{"Transaction Ref".toUpperCase()}</TableHead>
-                    <TableHead className="min-w-56 max-w-72">{"Narration".toUpperCase()}</TableHead>
-                    <TableHead className="min-w-32 text-right">{"Credit".toUpperCase()}</TableHead>
-                    <TableHead className="min-w-32 text-right">{"Debit".toUpperCase()}</TableHead>
-                    <TableHead className="min-w-32 text-right">{"Balance".toUpperCase()}</TableHead>
-                  </TableRow>
-                </TableHeader>
+            <Table className="min-w-350 table-auto" containerClassName="h-full">
+              <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_rgba(15,23,42,0.06)] dark:bg-secondary dark:shadow-[0_1px_0_rgba(255,255,255,0.05)]">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="w-18 text-center">#</TableHead>
+                  <TableHead className="min-w-44">{"Date".toUpperCase()}</TableHead>
+                  <TableHead className="min-w-24">{"Type".toUpperCase()}</TableHead>
+                  <TableHead className="w-44">{"Transaction Ref".toUpperCase()}</TableHead>
+                  <TableHead className="min-w-56 max-w-72">{"Narration".toUpperCase()}</TableHead>
+                  <TableHead className="min-w-32 text-right">{"Credit".toUpperCase()}</TableHead>
+                  <TableHead className="min-w-32 text-right">{"Debit".toUpperCase()}</TableHead>
+                  <TableHead className="min-w-32 text-right">{"Balance".toUpperCase()}</TableHead>
+                </TableRow>
+              </TableHeader>
 
-                <TableBody>
-                  {entries.map((entry, index) => {
-                    const currency = walletCurrency ?? entry.currency ?? "TZS";
-                    const credit = entry.amountCredited?.numericValue ?? null;
-                    const debit = entry.amountDebited?.numericValue ?? null;
+              <TableBody>
+                {entries.map((entry, index) => {
+                  const currency = walletCurrency ?? entry.currency ?? "TZS";
+                  const credit = entry.amountCredited?.numericValue ?? null;
+                  const debit = entry.amountDebited?.numericValue ?? null;
 
-                    return (
-                      <TableRow key={`${entry.tranRefNo ?? "row"}-${index}`}>
-                        <TableCell className="text-center tabular-nums">
-                          {(page - 1) * limit + index + 1}
-                        </TableCell>
-                        <TableCell>{formatDate(entry.valueDate)}</TableCell>
-                        <TableCell>
-                          <FlowBadge value={entry.debitOrCredit} />
-                        </TableCell>
-                        <TableCell>
-                          <CopyableOptionalValue value={entry.tranRefNo} />
-                        </TableCell>
-                        <TableCell>
-                          <TruncatedValue className="max-w-72" value={entry.narration} />
-                        </TableCell>
-                        <TableCell className="text-right font-medium text-emerald-700 dark:text-emerald-400">
-                          {credit !== null ? formatCurrencyWithCode(credit, currency) : "—"}
-                        </TableCell>
-                        <TableCell className="text-right font-medium text-rose-700 dark:text-rose-400">
-                          {debit !== null ? formatCurrencyWithCode(debit, currency) : "—"}
-                        </TableCell>
-                        <TableCell className="text-right font-medium">
-                          {formatCurrencyWithCode(entry.balance.numericValue, currency)}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
+                  return (
+                    <TableRow key={`${entry.tranRefNo ?? "row"}-${index}`}>
+                      <TableCell className="text-center tabular-nums">
+                        {(page - 1) * limit + index + 1}
+                      </TableCell>
+                      <TableCell>{formatDate(entry.valueDate)}</TableCell>
+                      <TableCell>
+                        <FlowBadge value={entry.debitOrCredit} />
+                      </TableCell>
+                      <TableCell>
+                        <CopyableOptionalValue value={entry.tranRefNo} />
+                      </TableCell>
+                      <TableCell>
+                        <TruncatedValue className="max-w-72" value={entry.narration} />
+                      </TableCell>
+                      <TableCell className="text-right font-medium text-emerald-700 dark:text-emerald-400">
+                        {credit !== null ? formatCurrencyWithCode(credit, currency) : "—"}
+                      </TableCell>
+                      <TableCell className="text-right font-medium text-rose-700 dark:text-rose-400">
+                        {debit !== null ? formatCurrencyWithCode(debit, currency) : "—"}
+                      </TableCell>
+                      <TableCell className="text-right font-medium">
+                        {formatCurrencyWithCode(entry.balance.numericValue, currency)}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
           )}
         </div>
 

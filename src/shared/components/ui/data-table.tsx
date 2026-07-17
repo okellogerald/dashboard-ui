@@ -581,11 +581,12 @@ export function DataTable<TData>({
           {columnControls}
         </div>
       ) : null}
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div className="min-h-0 flex-1">
         <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd} sensors={sensors}>
           <SortableContext items={visibleColumnIds} strategy={horizontalListSortingStrategy}>
             <Table
               className={cn("table-fixed", tableClassName)}
+              containerClassName="h-full"
               style={{
                 minWidth: table.getTotalSize(),
                 width: table.getTotalSize(),

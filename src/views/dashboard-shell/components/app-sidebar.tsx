@@ -137,7 +137,7 @@ export function AppSidebar({
       <div className="flex h-full flex-col">
         <div
           className={cn(
-            "flex h-20 items-center justify-start",
+            "flex h-20 items-center justify-start lg:h-[var(--dashboard-header-height)] lg:items-start lg:pt-[var(--dashboard-header-content-top)]",
             collapsed ? "px-4 lg:justify-center" : "px-4 sm:px-6",
           )}
         >
@@ -167,7 +167,12 @@ export function AppSidebar({
           </Link>
         </div>
 
-        <div className={cn("flex flex-1 flex-col py-6", collapsed ? "px-3" : "px-4 sm:px-6")}>
+        <div
+          className={cn(
+            "flex flex-1 flex-col py-6 lg:pb-6 lg:pt-[var(--dashboard-content-gutter)]",
+            collapsed ? "px-3" : "px-4 sm:px-6",
+          )}
+        >
           <nav className="space-y-0">
             {mainNav.map((item) => (
               <MainNavLink collapsed={collapsed} item={item} key={item.key} />

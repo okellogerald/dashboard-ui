@@ -36,7 +36,6 @@ export function SettlementsView() {
   const initiateSettlement = useInitiateSettlement();
   const actionSettlement = useActionSettlement();
   const viewSettlementDetails = useViewSettlementDetails();
-  const viewSettlementInfo = useViewSettlementInfo();
 
   const [filters, setFilters] = React.useState<SettlementFilterState>(INITIAL_SETTLEMENT_FILTERS);
   const [draftFilters, setDraftFilters] = React.useState<SettlementFilterState>(
@@ -104,9 +103,6 @@ export function SettlementsView() {
         canInitiate={canInitiate}
         onInitiate={() => {
           void initiateSettlement.start();
-        }}
-        onShowInfo={() => {
-          void viewSettlementInfo.start();
         }}
       />
       <div className="h-full overflow-visible p-4">

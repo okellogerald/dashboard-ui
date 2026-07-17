@@ -19,7 +19,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }, [isSidebarCollapsed]);
 
   return (
-    <div className="min-h-screen bg-card shadow-lg dark:bg-background dark:shadow-none">
+    <div className="min-h-screen bg-background shadow-lg [--dashboard-content-gutter:1rem] [--dashboard-header-content-top:1.25rem] [--dashboard-header-height:5rem] dark:shadow-none">
       <div
         className={cn(
           "mx-auto flex min-h-screen max-w-[1680px] flex-col lg:grid",
@@ -34,7 +34,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             setIsSidebarCollapsed((current) => !current);
           }}
         />
-        <div className="flex min-h-screen min-w-0 flex-col">
+        <div className="flex min-h-screen min-w-0 flex-col bg-background">
           <main className="flex min-h-0 flex-1 flex-col">{children}</main>
         </div>
       </div>

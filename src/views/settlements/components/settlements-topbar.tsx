@@ -7,11 +7,9 @@ import { Button } from "@/shared/components/ui/button";
 export function SettlementsTopbar({
   canInitiate,
   onInitiate,
-  onShowInfo,
 }: {
   canInitiate: boolean;
   onInitiate: () => void;
-  onShowInfo: () => void;
 }) {
   return (
     <PageTopbar
@@ -32,18 +30,7 @@ export function SettlementsTopbar({
         </Button>
       }
       title="Settlements"
-      titleAccessory={
-        <Button
-          aria-label="About settlements"
-          className="text-muted-foreground hover:text-foreground"
-          onClick={onShowInfo}
-          size="icon-sm"
-          title="About settlements"
-          variant="ghost"
-        >
-          <Info className="size-4" />
-        </Button>
-      }
+      meta="Transfers to your settlement account and their status"
     />
   );
 }

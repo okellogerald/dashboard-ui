@@ -96,7 +96,7 @@ export function StatementsView({ initialAccountNo }: { initialAccountNo: string 
             walletFilter={
               <WalletSelect
                 aria-label="Select wallet for statement"
-                className="h-8! max-w-56 text-primary!"
+                className="h-8! max-w-120 text-primary!"
                 onChange={handleWalletChange}
                 placeholder="Select Wallet"
                 value={selectedAccountNo}

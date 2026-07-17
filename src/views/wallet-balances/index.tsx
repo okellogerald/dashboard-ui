@@ -123,7 +123,7 @@ export function WalletBalancesView() {
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
                 {wallets.map((wallet) => {
                   const vm = toWalletViewModel(wallet);
 
@@ -146,15 +146,10 @@ export function WalletBalancesView() {
                       tabIndex={0}
                     >
                       <CardHeader className="gap-3">
-                        <CardTitle className="truncate text-[15px]">{wallet.accountName}</CardTitle>
+                        <CardTitle className="">{wallet.accountName}</CardTitle>
 
                         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                           <WalletTypeBadge wallet={wallet} />
-                          <span className="shrink-0 font-medium">{wallet.currency}</span>
-                          <span className="size-1 rounded-full bg-border" />
-                          <span className="truncate" title={vm.country}>
-                            {vm.country}
-                          </span>
                         </div>
                       </CardHeader>
 

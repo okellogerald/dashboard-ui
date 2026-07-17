@@ -104,7 +104,7 @@ export function SettlementsView() {
         }}
       />
       <div className="h-full overflow-visible p-4">
-        <Card className="flex h-full gap-2 min-h-0 flex-1 flex-col shadow-[var(--card-glow)]">
+        <Card className="flex h-full gap-3 min-h-0 flex-1 flex-col shadow-[var(--card-glow)]">
           <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-end gap-2">
             <Button onClick={openFiltersPanel} size="sm" variant="outline">
               <Filter className="size-4" />

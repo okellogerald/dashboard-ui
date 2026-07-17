@@ -1,5 +1,5 @@
-import { ResetPasswordView } from "@/views/reset-password";
+import { redirect } from "next/navigation";
 
 export default function ResetPasswordPage() {
-  return <ResetPasswordView />;
+  redirect("/settings");
 }

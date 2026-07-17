@@ -72,6 +72,7 @@ type DataTableProps<TData> = {
   columnControlsId?: string;
   columns: ColumnDef<TData, unknown>[];
   data: TData[];
+  enableColumnControls?: boolean;
   getRowId?: (originalRow: TData, index: number) => string;
   layoutVersion?: number;
   onRowClick?: (row: TData) => void;
@@ -81,7 +82,7 @@ type DataTableProps<TData> = {
 };
 
 const DEFAULT_LAYOUT_VERSION = 1;
-const DEFAULT_PINNING: ColumnPinningState = { left: [], right: [] };
+const DEFAULT_PINNING = { left: [], right: [] } satisfies UserTableLayout["columnPinning"];
 
 function getColumnDefId<TData>(column: ColumnDef<TData, unknown>): string | null {
   if (column.id) {
@@ -418,6 +419,7 @@ export function DataTable<TData>({
   columnControlsId,
   columns,
   data,
+  enableColumnControls = true,
   getRowId,
   layoutVersion = DEFAULT_LAYOUT_VERSION,
   onRowClick,
@@ -437,8 +439,10 @@ export function DataTable<TData>({
   const [hasHydratedLayout, setHasHydratedLayout] = React.useState(false);
 
   React.useEffect(() => {
-    setColumnControlsElement(columnControlsId ? document.getElementById(columnControlsId) : null);
-  }, [columnControlsId]);
+    setColumnControlsElement(
+      enableColumnControls && columnControlsId ? document.getElementById(columnControlsId) : null,
+    );
+  }, [columnControlsId, enableColumnControls]);
 
   React.useEffect(() => {
     const storedLayout = UserPreferences.getTableLayout(tableId);
@@ -447,11 +451,13 @@ export function DataTable<TData>({
       : null;
 
     setColumnOrder(sanitizedLayout?.columnOrder ?? defaultColumnOrder);
-    setColumnPinning(sanitizedLayout?.columnPinning ?? DEFAULT_PINNING);
+    setColumnPinning(
+      enableColumnControls ? (sanitizedLayout?.columnPinning ?? DEFAULT_PINNING) : DEFAULT_PINNING,
+    );
     setColumnSizing(sanitizedLayout?.columnSizing ?? {});
-    setColumnVisibility(sanitizedLayout?.columnVisibility ?? {});
+    setColumnVisibility(enableColumnControls ? (sanitizedLayout?.columnVisibility ?? {}) : {});
     setHasHydratedLayout(true);
-  }, [columnIds, defaultColumnOrder, layoutVersion, tableId]);
+  }, [columnIds, defaultColumnOrder, enableColumnControls, layoutVersion, tableId]);
 
   React.useEffect(() => {
     if (!hasHydratedLayout) {
@@ -459,12 +465,16 @@ export function DataTable<TData>({
     }
 
     const persistTimeout = window.setTimeout(() => {
-      const visibleColumnIds = columnIds.filter((columnId) => columnVisibility[columnId] !== false);
+      const visibleColumnIds = enableColumnControls
+        ? columnIds.filter((columnId) => columnVisibility[columnId] !== false)
+        : columnIds;
       UserPreferences.setTableLayout(tableId, {
         columnOrder: completeColumnOrder(columnOrder, columnIds),
-        columnPinning: sanitizePinning(columnPinning, visibleColumnIds),
+        columnPinning: enableColumnControls
+          ? sanitizePinning(columnPinning, visibleColumnIds)
+          : DEFAULT_PINNING,
         columnSizing: sanitizeRecord(columnSizing, columnIds),
-        columnVisibility: sanitizeRecord(columnVisibility, columnIds),
+        columnVisibility: enableColumnControls ? sanitizeRecord(columnVisibility, columnIds) : {},
         v: layoutVersion,
       });
     }, 150);
@@ -478,6 +488,7 @@ export function DataTable<TData>({
     columnPinning,
     columnSizing,
     columnVisibility,
+    enableColumnControls,
     hasHydratedLayout,
     layoutVersion,
     tableId,
@@ -569,14 +580,16 @@ export function DataTable<TData>({
     setColumnOrder((currentOrder) => reorderColumnIds(currentOrder, columnIds, activeId, overId));
   }
 
-  const columnControls = <ColumnVisibilityMenu onReset={resetLayout} table={table} />;
+  const columnControls = enableColumnControls ? (
+    <ColumnVisibilityMenu onReset={resetLayout} table={table} />
+  ) : null;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {columnControlsId && columnControlsElement
+      {enableColumnControls && columnControlsId && columnControlsElement
         ? createPortal(columnControls, columnControlsElement)
         : null}
-      {!columnControlsId ? (
+      {enableColumnControls && !columnControlsId ? (
         <div className="flex shrink-0 items-center justify-end border-b bg-card px-3 py-2">
           {columnControls}
         </div>

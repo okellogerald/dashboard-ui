@@ -31,8 +31,6 @@ type DisbursementsTableProps = {
   walletCurrency: string | null;
 };
 
-const DISBURSEMENT_HISTORY_COLUMN_CONTROLS_ID = "disbursement-history-column-controls";
-
 function getVisiblePageNumbers(currentPage: number, totalPages: number) {
   if (totalPages <= 0) {
     return [];
@@ -256,10 +254,7 @@ export function DisbursementsTable({
 
   return (
     <>
-      <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="contents" id={DISBURSEMENT_HISTORY_COLUMN_CONTROLS_ID} />
-        </div>
+      <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-end gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={onOpenFilters} size="sm" variant="outline">
             <Filter className="size-4" />
@@ -328,9 +323,9 @@ export function DisbursementsTable({
             </div>
           ) : (
             <DataTable
-              columnControlsId={DISBURSEMENT_HISTORY_COLUMN_CONTROLS_ID}
               columns={disbursementHistoryColumns}
               data={history.rows}
+              enableColumnControls={false}
               getRowId={(transaction) => transaction.id}
               layoutVersion={2}
               onRowClick={onOpenTransaction}

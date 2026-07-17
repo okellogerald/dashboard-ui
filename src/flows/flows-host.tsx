@@ -1,6 +1,7 @@
 "use client";
 
 import { ActionSettlementHost } from "@/flows/action-settlement";
+import { ChangePasswordHost } from "@/flows/change-password";
 import { ChangeWalletHost } from "@/flows/change-wallet";
 import { DownloadCollectionHistoryHost } from "@/flows/download-collection-history";
 import { DownloadDisbursementHistoryHost } from "@/flows/download-disbursement-history";
@@ -22,6 +23,7 @@ import { ViewWalletInfoHost } from "@/flows/view-wallet-info";
 export function FlowsHost() {
   return (
     <>
+      <ChangePasswordHost />
       <ChangeWalletHost />
       <DownloadCollectionHistoryHost />
       <DownloadDisbursementHistoryHost />

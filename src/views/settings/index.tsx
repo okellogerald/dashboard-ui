@@ -1,19 +1,18 @@
 "use client";
 
 import { LogOut } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type * as React from "react";
 import { useState } from "react";
 import { AuthQueries } from "@/domains/auth/queries";
+import { useChangePassword } from "@/flows/change-password";
 import { PageTopbar } from "@/shared/components/page-topbar";
 import { Avatar, AvatarFallback } from "@/shared/components/ui/avatar";
 import { Badge } from "@/shared/components/ui/badge";
-import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { useTimezone } from "@/shared/lib/date/timezone";
 import { getInitials } from "@/shared/lib/formatters";
-import { cn } from "@/shared/lib/utils";
 import { ThemePicker } from "./components/theme-picker";
 import { TimezoneDialog, timezoneLabel } from "./components/timezone-dialog";
 
@@ -28,6 +27,7 @@ export function SettingsView() {
   const router = useRouter();
   const [timezone, setTimezone] = useTimezone();
   const [tzDialogOpen, setTzDialogOpen] = useState(false);
+  const changePassword = useChangePassword();
   const sessionQuery = AuthQueries.useFetchSession();
   const logoutAction = AuthQueries.useLogout();
   const user = sessionQuery.data;
@@ -39,6 +39,15 @@ export function SettingsView() {
       router.replace("/login");
       router.refresh();
     } catch {}
+  }
+
+  async function handleChangePassword() {
+    const result = await changePassword.start();
+
+    if (result?.changed) {
+      router.replace("/login");
+      router.refresh();
+    }
   }
 
   return (
@@ -68,15 +77,16 @@ export function SettingsView() {
 
               <div className="divide-y divide-border border-t border-border">
                 <SettingsRow helper="Update the password you use to sign in" label="Password">
-                  <Link
-                    className={cn(
-                      buttonVariants({ size: "sm", variant: "outline" }),
-                      "w-full sm:w-auto",
-                    )}
-                    href="/reset-password"
+                  <Button
+                    className="w-full sm:w-auto"
+                    onClick={() => {
+                      void handleChangePassword();
+                    }}
+                    size="sm"
+                    variant="outline"
                   >
                     Change password
-                  </Link>
+                  </Button>
                 </SettingsRow>
                 <SettingsRow helper="End your session on this device" label="Sign out">
                   <Button

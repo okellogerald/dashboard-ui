@@ -110,14 +110,14 @@ export function DownloadCollectionHistoryLayout({
         timezone,
       );
 
-      toast.success("Collection history downloaded.");
+      toast.success("Collection history exported.");
       onComplete?.({ downloaded: true });
     } catch (error) {
       if (error instanceof UnauthorizedError) {
         return;
       }
 
-      toast.error(error instanceof Error ? error.message : "Collection history download failed.");
+      toast.error(error instanceof Error ? error.message : "Collection history export failed.");
     } finally {
       setIsPending(false);
     }
@@ -126,7 +126,7 @@ export function DownloadCollectionHistoryLayout({
   return (
     <div className="flex h-full flex-col">
       <SheetHeader>
-        <SheetTitle>Download Collection History</SheetTitle>
+        <SheetTitle>Export Collection History</SheetTitle>
       </SheetHeader>
       <SheetBody className="space-y-5">
         <PanelSection title="Scope">
@@ -254,11 +254,11 @@ export function DownloadCollectionHistoryLayout({
           }}
         >
           {isPending ? (
-            <Loader2 className="size-4 animate-spin" />
+            <Loader2 className="animate-spin" data-icon="inline-start" />
           ) : (
-            <Download className="size-4" />
+            <Download data-icon="inline-start" />
           )}
-          Download Results
+          Export Results
         </Button>
       </SheetFooter>
     </div>

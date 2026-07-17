@@ -80,14 +80,14 @@ export function DownloadStatementLayout({
     try {
       setIsPending(true);
       await WalletClient.downloadWalletStatement(wallet.accountNo, range, exportFormat, timezone);
-      toast.success("Wallet statement downloaded.");
+      toast.success("Wallet statement exported.");
       onComplete?.({ downloaded: true });
     } catch (error) {
       if (error instanceof UnauthorizedError) {
         return;
       }
 
-      toast.error(error instanceof Error ? error.message : "Wallet statement download failed.");
+      toast.error(error instanceof Error ? error.message : "Wallet statement export failed.");
     } finally {
       setIsPending(false);
     }
@@ -96,7 +96,7 @@ export function DownloadStatementLayout({
   return (
     <div className="flex h-full flex-col">
       <SheetHeader>
-        <SheetTitle>Download Statement</SheetTitle>
+        <SheetTitle>Export Statement</SheetTitle>
       </SheetHeader>
       <SheetBody className="space-y-5">
         <PanelSection title="Wallet">
@@ -168,11 +168,11 @@ export function DownloadStatementLayout({
           }}
         >
           {isPending ? (
-            <Loader2 className="size-4 animate-spin" />
+            <Loader2 className="animate-spin" data-icon="inline-start" />
           ) : (
-            <Download className="size-4" />
+            <Download data-icon="inline-start" />
           )}
-          Download Statement
+          Export Statement
         </Button>
       </SheetFooter>
     </div>

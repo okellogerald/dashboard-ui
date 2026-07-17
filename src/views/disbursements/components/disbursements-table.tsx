@@ -6,10 +6,11 @@ import type {
   DisbursementHistoryRow,
 } from "@/domains/disbursement/history";
 import { StatusBadge } from "@/shared/components/status-badge";
+import { TableToolbar } from "@/shared/components/table-toolbar";
 import { AmountValue } from "@/shared/components/ui/amount-value";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { CardContent, CardHeader } from "@/shared/components/ui/card";
+import { CardContent } from "@/shared/components/ui/card";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { DataTable } from "@/shared/components/ui/data-table";
 import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
@@ -254,10 +255,28 @@ export function DisbursementsTable({
 
   return (
     <>
-      <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-end gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <TableToolbar
+        actions={
+          <>
+            <Button onClick={onDownloadHistory} size="sm" variant="outline">
+              <Download data-icon="inline-start" />
+              Export
+            </Button>
+            <Button
+              aria-label="Refresh disbursements"
+              disabled={isFetchingHistory}
+              onClick={onRefresh}
+              size="sm"
+              title="Refresh disbursements"
+              variant="outline"
+            >
+              <RotateCw className={isFetchingHistory ? "animate-spin" : undefined} />
+            </Button>
+          </>
+        }
+        controls={
           <Button onClick={onOpenFilters} size="sm" variant="outline">
-            <Filter className="size-4" />
+            <Filter data-icon="inline-start" />
             Filters
             {activeFilterCount ? (
               <Badge
@@ -268,15 +287,8 @@ export function DisbursementsTable({
               </Badge>
             ) : null}
           </Button>
-          <Button onClick={onDownloadHistory} size="sm" variant="outline">
-            <Download className="size-4" />
-            Download
-          </Button>
-          <Button disabled={isFetchingHistory} onClick={onRefresh} size="sm" variant="outline">
-            <RotateCw className={isFetchingHistory ? "size-4 animate-spin" : "size-4"} />
-          </Button>
-        </div>
-      </CardHeader>
+        }
+      />
 
       <CardContent className="flex min-h-0 flex-1 flex-col gap-4">
         <div className="min-h-0 flex-1 overflow-hidden rounded-lg border">

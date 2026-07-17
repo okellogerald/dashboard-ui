@@ -14,8 +14,9 @@ import type * as React from "react";
 import type { DateRange } from "react-day-picker";
 import type { WalletStatementRange } from "@/domains/wallet/types";
 import { FlowBadge as StatusFlowBadge } from "@/shared/components/status-badge";
+import { TableToolbar } from "@/shared/components/table-toolbar";
 import { Button } from "@/shared/components/ui/button";
-import { CardContent, CardHeader } from "@/shared/components/ui/card";
+import { CardContent } from "@/shared/components/ui/card";
 import { CopyableValue } from "@/shared/components/ui/copyable-value";
 import { DateRangePicker } from "@/shared/components/ui/date-picker";
 import { PageSizeSelect } from "@/shared/components/ui/page-size-select";
@@ -167,29 +168,44 @@ export function StatementTable({
 
   return (
     <>
-      <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-end gap-2">
-        {walletFilter}
-        <DateRangePicker
-          className="w-auto"
-          helperText="Select a range of up to 1 month."
-          id="statement-date-range"
-          onValueChange={handleDateRangeChange}
-          value={selectedDateRange}
-          variant="outline"
-        />
-        <Button
-          disabled={isDownloadDisabled}
-          onClick={onDownloadStatement}
-          size="sm"
-          variant="outline"
-        >
-          <Download className="size-4" />
-          Export
-        </Button>
-        <Button disabled={isFetchingStatement} onClick={onRefresh} size="sm" variant="outline">
-          <RotateCw className={isFetchingStatement ? "size-4 animate-spin" : "size-4"} />
-        </Button>
-      </CardHeader>
+      <TableToolbar
+        actions={
+          <>
+            <Button
+              disabled={isDownloadDisabled}
+              onClick={onDownloadStatement}
+              size="sm"
+              variant="outline"
+            >
+              <Download data-icon="inline-start" />
+              Export
+            </Button>
+            <Button
+              aria-label="Refresh statement"
+              disabled={isFetchingStatement}
+              onClick={onRefresh}
+              size="sm"
+              title="Refresh statement"
+              variant="outline"
+            >
+              <RotateCw className={isFetchingStatement ? "animate-spin" : undefined} />
+            </Button>
+          </>
+        }
+        controls={
+          <>
+            {walletFilter}
+            <DateRangePicker
+              className="w-auto"
+              helperText="Select a range of up to 1 month."
+              id="statement-date-range"
+              onValueChange={handleDateRangeChange}
+              value={selectedDateRange}
+              variant="outline"
+            />
+          </>
+        }
+      />
 
       <CardContent className="flex min-h-0 flex-1 flex-col gap-4">
         <div className="min-h-0 flex-1 overflow-hidden rounded-lg border">

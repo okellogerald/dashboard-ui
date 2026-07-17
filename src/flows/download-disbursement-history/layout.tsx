@@ -110,14 +110,14 @@ export function DownloadDisbursementHistoryLayout({
         timezone,
       );
 
-      toast.success("Disbursement history downloaded.");
+      toast.success("Disbursement history exported.");
       onComplete?.({ downloaded: true });
     } catch (error) {
       if (error instanceof UnauthorizedError) {
         return;
       }
 
-      toast.error(error instanceof Error ? error.message : "Disbursement history download failed.");
+      toast.error(error instanceof Error ? error.message : "Disbursement history export failed.");
     } finally {
       setIsPending(false);
     }
@@ -126,7 +126,7 @@ export function DownloadDisbursementHistoryLayout({
   return (
     <div className="flex h-full flex-col">
       <SheetHeader>
-        <SheetTitle>Download Disbursement History</SheetTitle>
+        <SheetTitle>Export Disbursement History</SheetTitle>
       </SheetHeader>
       <SheetBody className="space-y-5">
         <PanelSection title="Scope">
@@ -251,11 +251,11 @@ export function DownloadDisbursementHistoryLayout({
           }}
         >
           {isPending ? (
-            <Loader2 className="size-4 animate-spin" />
+            <Loader2 className="animate-spin" data-icon="inline-start" />
           ) : (
-            <Download className="size-4" />
+            <Download data-icon="inline-start" />
           )}
-          Download Results
+          Export Results
         </Button>
       </SheetFooter>
     </div>

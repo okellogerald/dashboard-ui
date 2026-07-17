@@ -18,9 +18,10 @@ import { WalletQueries } from "@/domains/wallet/queries";
 import { useActionSettlement } from "@/flows/action-settlement";
 import { useInitiateSettlement } from "@/flows/initiate-settlement";
 import { useViewSettlementDetails } from "@/flows/view-settlement-details";
+import { TableToolbar } from "@/shared/components/table-toolbar";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/shared/components/ui/card";
+import { Card, CardContent } from "@/shared/components/ui/card";
 import { SettlementsFiltersSheet } from "@/views/settlements/components/settlements-filters-sheet";
 import { SettlementsTable } from "@/views/settlements/components/settlements-table";
 import { SettlementsTopbar } from "@/views/settlements/components/settlements-topbar";
@@ -105,34 +106,36 @@ export function SettlementsView() {
       />
       <div className="h-full overflow-visible p-4">
         <Card className="flex h-full gap-3 min-h-0 flex-1 flex-col shadow-[var(--card-glow)]">
-          <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-end gap-2">
-            <Button onClick={openFiltersPanel} size="sm" variant="outline">
-              <Filter className="size-4" />
-              Filters
-              {activeFilterCount ? (
-                <Badge
-                  className="ml-1 border-primary/20 bg-primary/10 text-primary"
-                  variant="outline"
-                >
-                  {activeFilterCount}
-                </Badge>
-              ) : null}
-            </Button>
-            <Button
-              aria-label="Refresh settlements"
-              disabled={settlementsQuery.isFetching}
-              onClick={() => {
-                void refreshSettlements();
-              }}
-              size="sm"
-              title="Refresh settlements"
-              variant="outline"
-            >
-              <RotateCw
-                className={settlementsQuery.isFetching ? "size-4 animate-spin" : "size-4"}
-              />
-            </Button>
-          </CardHeader>
+          <TableToolbar
+            actions={
+              <Button
+                aria-label="Refresh settlements"
+                disabled={settlementsQuery.isFetching}
+                onClick={() => {
+                  void refreshSettlements();
+                }}
+                size="sm"
+                title="Refresh settlements"
+                variant="outline"
+              >
+                <RotateCw className={settlementsQuery.isFetching ? "animate-spin" : undefined} />
+              </Button>
+            }
+            controls={
+              <Button onClick={openFiltersPanel} size="sm" variant="outline">
+                <Filter data-icon="inline-start" />
+                Filters
+                {activeFilterCount ? (
+                  <Badge
+                    className="ml-1 border-primary/20 bg-primary/10 text-primary"
+                    variant="outline"
+                  >
+                    {activeFilterCount}
+                  </Badge>
+                ) : null}
+              </Button>
+            }
+          />
 
           <CardContent className="flex min-h-0 flex-1 flex-col gap-4">
             <div className="min-h-0 flex-1 overflow-hidden rounded-lg border">

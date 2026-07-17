@@ -58,7 +58,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-9 px-2 text-left align-middle font-medium whitespace-nowrap text-muted-foreground text-xs [&:has([role=checkbox])]:pr-0",
+        "h-9 px-2 text-left align-middle font-medium whitespace-nowrap text-muted-foreground text-xs last:pr-4 [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}
@@ -76,7 +76,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
         // Emphasis (amounts, running balance) opts into font-medium, and status
         // / credit-debit badges bring their own color — everything else inherits
         // from here rather than restating classes per column.
-        "py-1.5 px-2 text-sm! font-normal text-foreground align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "py-1.5 px-2 text-sm! font-normal text-foreground align-middle whitespace-nowrap last:pr-4 [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}

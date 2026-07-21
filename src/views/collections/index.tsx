@@ -63,6 +63,7 @@ export function CollectionsView() {
               void downloadCollectionHistory.start({
                 filters,
                 wallet: selectedWallet,
+                wallets: collectionWallets,
               });
             }}
             onLimitChange={setLimit}

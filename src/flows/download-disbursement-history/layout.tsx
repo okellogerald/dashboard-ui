@@ -17,6 +17,7 @@ import { PanelSection } from "@/shared/components/ui/panel-section";
 import { SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
 import { Switch } from "@/shared/components/ui/switch";
 import { TimeInput } from "@/shared/components/ui/time-input";
+import { WalletSelect } from "@/shared/components/wallet-select";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
 import { UnauthorizedError } from "@/shared/lib/api";
 import {
@@ -35,8 +36,10 @@ export interface DownloadDisbursementHistoryLayoutProps {
   filters: DisbursementHistoryFilters;
   onCancel?: () => void;
   onComplete?: (result: DownloadDisbursementHistoryResult) => void;
-  /** Scope the export to one wallet; omit to export across all wallets. */
+  /** Prefills the wallet selection (e.g. the page's active wallet filter). */
   wallet?: Wallet;
+  /** Disbursement wallets available to export from. */
+  wallets: Wallet[];
 }
 
 type DownloadRange = {
@@ -82,10 +85,19 @@ export function DownloadDisbursementHistoryLayout({
   onCancel,
   onComplete,
   wallet,
+  wallets,
 }: DownloadDisbursementHistoryLayoutProps) {
   const [timezone] = useTimezone();
   const [range, setRange] = React.useState<DownloadRange>(() => getDefaultRange(filters));
   const [isPending, setIsPending] = React.useState(false);
+
+  // Export is always scoped to one wallet: auto-select when there's only one,
+  // otherwise require a choice (prefilled from the page's wallet filter).
+  const needsWalletChoice = wallets.length > 1;
+  const [selectedWalletId, setSelectedWalletId] = React.useState<string | null>(
+    () => wallet?.id ?? (wallets.length === 1 ? wallets[0].id : null),
+  );
+  const selectedWallet = wallets.find((candidate) => candidate.id === selectedWalletId) ?? null;
 
   const validationMessage = getValidationMessage(range);
 
@@ -98,6 +110,11 @@ export function DownloadDisbursementHistoryLayout({
   }
 
   async function handleDownload() {
+    if (!selectedWallet) {
+      toast.error("Select a wallet to export.");
+      return;
+    }
+
     if (validationMessage) {
       toast.error(validationMessage);
       return;
@@ -106,7 +123,7 @@ export function DownloadDisbursementHistoryLayout({
     try {
       setIsPending(true);
       await DisbursementClient.downloadDisbursementHistory(
-        buildDisbursementHistoryDownloadQuery(wallet?.id, filters, range, timezone),
+        buildDisbursementHistoryDownloadQuery(selectedWallet.id, filters, range, timezone),
         timezone,
       );
 
@@ -129,18 +146,32 @@ export function DownloadDisbursementHistoryLayout({
         <SheetTitle>Export Disbursement History</SheetTitle>
       </SheetHeader>
       <SheetBody className="space-y-5">
+        <PanelSection
+          description={needsWalletChoice ? "Choose the wallet to export." : undefined}
+          title="Wallet"
+        >
+          {needsWalletChoice ? (
+            <WalletSelect
+              aria-label="Wallet to export"
+              className="w-full"
+              onChange={setSelectedWalletId}
+              placeholder="Select wallet"
+              value={selectedWalletId}
+              valueBy="id"
+              wallets={wallets}
+            />
+          ) : selectedWallet ? (
+            <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <span className="truncate">{selectedWallet.accountName}</span>
+              <WalletTypeBadge wallet={selectedWallet} />
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">No disbursement wallets available.</p>
+          )}
+        </PanelSection>
+
         <PanelSection title="Scope">
           <dl>
-            <SummaryRow label="Wallet">
-              {wallet ? (
-                <>
-                  <span className="truncate">{wallet.accountName}</span>
-                  <WalletTypeBadge wallet={wallet} />
-                </>
-              ) : (
-                <span className="truncate">All wallets</span>
-              )}
-            </SummaryRow>
             <SummaryRow label="Channel">{filters.channel ?? "Any Service"}</SummaryRow>
             <SummaryRow label="Status">{filters.status ?? "Any Status"}</SummaryRow>
             {filters.idIn.length || filters.id.trim() ? (
@@ -245,7 +276,7 @@ export function DownloadDisbursementHistoryLayout({
           Cancel
         </Button>
         <Button
-          disabled={Boolean(validationMessage) || isPending}
+          disabled={!selectedWallet || Boolean(validationMessage) || isPending}
           onClick={() => {
             void handleDownload();
           }}

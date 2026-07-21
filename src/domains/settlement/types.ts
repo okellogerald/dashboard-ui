@@ -37,4 +37,4 @@ export type ActionSettlementResult = {
  * wallets in any supported settlement currency and relies on the API to
  * reject mismatches.
  */
-export const SETTLEMENT_CURRENCIES: readonly string[] = ["TZS", "KES"];
+export const SETTLEMENT_CURRENCIES: readonly string[] = ["TZS"];

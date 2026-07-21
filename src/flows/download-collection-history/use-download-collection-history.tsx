@@ -15,8 +15,10 @@ const DownloadCollectionHistoryLayout = React.lazy(() =>
 export type DownloadCollectionHistoryStartOptions = {
   /** The filters currently applied to the history view; the export mirrors them. */
   filters: CollectionHistoryFilters;
-  /** Scope the export to one wallet; omit to export across all wallets. */
+  /** Prefills the wallet selection (e.g. the page's active wallet filter). */
   wallet?: Wallet;
+  /** Collection wallets available to export from. */
+  wallets: Wallet[];
 };
 
 export type DownloadCollectionHistoryController = {
@@ -56,6 +58,7 @@ export function DownloadCollectionHistoryHost() {
               onCancel={downloadCollectionHistoryDialog.dismiss}
               onComplete={downloadCollectionHistoryDialog.complete}
               wallet={state.params.wallet}
+              wallets={state.params.wallets}
             />
           ) : null}
         </React.Suspense>

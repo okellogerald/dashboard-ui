@@ -15,8 +15,10 @@ const DownloadDisbursementHistoryLayout = React.lazy(() =>
 export type DownloadDisbursementHistoryStartOptions = {
   /** The filters currently applied to the history view; the export mirrors them. */
   filters: DisbursementHistoryFilters;
-  /** Scope the export to one wallet; omit to export across all wallets. */
+  /** Prefills the wallet selection (e.g. the page's active wallet filter). */
   wallet?: Wallet;
+  /** Disbursement wallets available to export from. */
+  wallets: Wallet[];
 };
 
 export type DownloadDisbursementHistoryController = {
@@ -56,6 +58,7 @@ export function DownloadDisbursementHistoryHost() {
               onCancel={downloadDisbursementHistoryDialog.dismiss}
               onComplete={downloadDisbursementHistoryDialog.complete}
               wallet={state.params.wallet}
+              wallets={state.params.wallets}
             />
           ) : null}
         </React.Suspense>

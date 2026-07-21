@@ -63,6 +63,7 @@ export function DisbursementsView() {
               void downloadDisbursementHistory.start({
                 filters,
                 wallet: selectedWallet,
+                wallets: disbursementWallets,
               });
             }}
             onLimitChange={setLimit}

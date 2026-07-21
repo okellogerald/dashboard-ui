@@ -69,9 +69,9 @@ export function ChangeWalletLayout({
                   </p>
                   <p
                     className="mt-0.5 truncate text-xs text-muted-foreground"
-                    title={`${vm.country} · Available: ${wallet.balance.label}`}
+                    title={`${vm.country.name} · Available: ${wallet.balance.label}`}
                   >
-                    {vm.country} · Available:{" "}
+                    {vm.country.name} · Available:{" "}
                     <AmountValue
                       amount={wallet.balance.numericValue}
                       className="text-xs text-muted-foreground"

@@ -11,7 +11,6 @@ import { PageTopbar } from "@/shared/components/page-topbar";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { WalletTypeBadge } from "@/shared/components/wallet-type-badge";
-import { toWalletViewModel } from "@/shared/lib/wallet-view/presenters";
 
 const EMPTY_WALLETS: Wallet[] = [];
 
@@ -125,8 +124,6 @@ export function WalletBalancesView() {
             ) : (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
                 {wallets.map((wallet) => {
-                  const vm = toWalletViewModel(wallet);
-
                   return (
                     <Card
                       aria-label={`Open statement for ${wallet.accountName}`}

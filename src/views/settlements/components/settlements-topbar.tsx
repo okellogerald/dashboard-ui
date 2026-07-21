@@ -1,6 +1,6 @@
 "use client";
 
-import { Info, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { PageTopbar } from "@/shared/components/page-topbar";
 import { Button } from "@/shared/components/ui/button";
 

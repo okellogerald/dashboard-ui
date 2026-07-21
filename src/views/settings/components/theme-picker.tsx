@@ -46,7 +46,6 @@ export function ThemePicker({ className }: { className?: string }) {
       value={current}
     >
       {OPTIONS.map((opt) => {
-        const Icon = opt.icon;
         return (
           <Field className="w-auto" key={opt.value} orientation="horizontal">
             <RadioGroupItem id={`theme-${opt.value}`} value={opt.value} />

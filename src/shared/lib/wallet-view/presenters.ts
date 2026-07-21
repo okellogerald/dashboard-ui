@@ -1,7 +1,6 @@
-import type { Wallet } from "@temboplus/tembo-dashboard";
-
-import type { WalletKind, WalletViewModel } from "@/shared/lib/wallet-view/types";
 import { Country } from "@temboplus/frontend-core";
+import type { Wallet } from "@temboplus/tembo-dashboard";
+import type { WalletKind, WalletViewModel } from "@/shared/lib/wallet-view/types";
 
 export function resolveWalletKind(wallet: Wallet): WalletKind {
   const walletType = wallet.type.trim().toLowerCase();
@@ -19,7 +18,7 @@ export function getWalletKind(wallet: Wallet): WalletKind {
 
 export function toWalletViewModel(wallet: Wallet): WalletViewModel {
   const kind = resolveWalletKind(wallet);
-  const country = Country.fromCode(wallet.countryCode) ?? Country.fromCode("TZ")!
+  const country = Country.fromCode(wallet.countryCode) ?? Country.fromCode("TZ")!;
 
   return {
     country,

@@ -37,7 +37,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           # workflow_dispatch: use the user-supplied input.
           # tag push: GITHUB_REF already points at the tag — leave default.

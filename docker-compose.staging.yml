@@ -16,5 +16,9 @@ services:
       HOSTNAME: 0.0.0.0
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required (32+ bytes; generate with `openssl rand -base64 32`)}
       NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: ${NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN:?NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN is required (PostHog project token)}
+      # Optional upstream service base URLs. When empty, the app uses the
+      # defaults baked into src/shared/lib/env.ts.
+      API_BASE_URL: ${API_BASE_URL:-}
+      PDF_MAKER_BASE_URL: ${PDF_MAKER_BASE_URL:-}
     ports:
       - "127.0.0.1:${WEB_HOST_PORT:-8080}:3000"
